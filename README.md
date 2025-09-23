@@ -5,7 +5,7 @@ An online U-Fund system built in Java **24** and ___ _replace with other platfor
   
 ## Team
 
-- TEAM MEMBER 1
+- Ethan Chang
 - Kai Fan
 - Quang Huynh
 - Olivier Couthaud
