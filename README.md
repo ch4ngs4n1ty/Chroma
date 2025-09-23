@@ -8,7 +8,7 @@ An online U-Fund system built in Java **24** and ___ _replace with other platfor
 - TEAM MEMBER 1
 - Kai Fan
 - Quang Huynh
-- TEAM MEMBER 4
+- Olivier Couthaud
 
 
 ## Prerequisites
