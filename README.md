@@ -6,7 +6,7 @@ An online U-Fund system built in Java **24** and ___ _replace with other platfor
 ## Team
 
 - TEAM MEMBER 1
-- TEAM MEMBER 2
+- Kai Fan
 - Quang Huynh
 - TEAM MEMBER 4
 
