@@ -1,0 +1,41 @@
+commit ce781ba6148eec63b2b88d3dbee8fbf7f2c29a2f
+Author: Quang <qth9368@rit.edu>
+Date:   Tue Sep 23 17:48:51 2025 -0400
+
+    Resolved conflict
+
+commit 5a7e4954b174789d3af2ef7eb8bed53125f142d4
+Author: ch4ngs4n1ty <echang0970@gmail.com>
+Date:   Tue Sep 23 17:48:18 2025 -0400
+
+    Add name
+
+commit 3747ae25a8fd675efdb9647d0db0b94ce33dfb3a
+Author: forkei <olivier.couthaud@gmail.com>
+Date:   Tue Sep 23 17:39:29 2025 -0400
+
+    Olivier C
+
+commit 28d9d95305a1abdc2e9ced33ecba71b71766f11f
+Author: kf5601 <kf5601@rit.edu>
+Date:   Tue Sep 23 17:37:11 2025 -0400
+
+    Kai Added Himself
+
+commit 1a56fbe5b657c8816be90eeb0b95ec9737d534ac
+Author: Quang <qth9368@rit.edu>
+Date:   Tue Sep 23 17:33:23 2025 -0400
+
+    Quang's name
+
+commit 52c36ddcb91a6d92db97b42c6327e1fd35e7cfb1
+Author: Quang <qth9368@rit.edu>
+Date:   Tue Sep 23 17:25:22 2025 -0400
+
+    Update README.md
+
+commit dab580a5e583b82f0dbfd1c36df3b7aa2cdcdcaf
+Author: github-classroom[bot] <66690702+github-classroom[bot]@users.noreply.github.com>
+Date:   Thu Sep 18 03:59:58 2025 +0000
+
+    Initial commit
