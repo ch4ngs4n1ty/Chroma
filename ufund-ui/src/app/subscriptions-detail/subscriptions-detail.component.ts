@@ -27,9 +27,8 @@ export class SubscriptionDetailComponent {
   }
 
   getSubscription(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.subscriptionService.getSubscription(id)
-      .subscribe(s => (this.subscription = s));
+    const id = this.route.snapshot.paramMap.get('id')!;
+    this.subscriptionService.getSubscription(id).subscribe(s => (this.subscription = s));
   }
 
   goBack(): void {

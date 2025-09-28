@@ -1,6 +1,6 @@
 <div id="search-component">
-  <label for="search-box">Subscription Search</label>
-  <input #searchBox id="search-box" placeholder="Search subscriptions..." (input)="search(searchBox.value)" />
+  <label for="search-box">Product Search</label>
+  <input #searchBox id="search-box" placeholder="Search products..." (input)="search(searchBox.value)" />
 
   <ul class="search-result">
     <li *ngFor="let s of subscriptions$ | async">

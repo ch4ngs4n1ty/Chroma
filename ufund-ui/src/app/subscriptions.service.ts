@@ -22,7 +22,7 @@ export class SubscriptionService {
     );
   }
 
-  getSubscription(id: number): Observable<Subscription> {
+  getSubscription(id: string): Observable<Subscription> {
     const url = `${this.subscriptionsUrl}/${id}`;
     return this.http.get<Subscription>(url).pipe(
       tap(_ => this.log(`fetched subscription id=${id}`)),
@@ -44,7 +44,7 @@ export class SubscriptionService {
     );
   }
 
-  deleteSubscription(id: number): Observable<Subscription> {
+  deleteSubscription(id: string): Observable<Subscription> {
     const url = `${this.subscriptionsUrl}/${id}`;
     return this.http.delete<Subscription>(url, this.httpOptions).pipe(
       tap(_ => this.log(`deleted subscription id=${id}`)),
@@ -54,15 +54,16 @@ export class SubscriptionService {
 
   searchSubscriptions(term: string): Observable<Subscription[]> {
     if (!term.trim()) return of([]);
-    return this.http.get<Subscription[]>(`${this.subscriptionsUrl}/?name=${term}`).pipe(
-      tap(x =>
-        x.length
-          ? this.log(`found subscriptions matching "${term}"`)
-          : this.log(`no subscriptions matching "${term}"`)
-      ),
+    return this.http.get<Subscription[]>(
+      `${this.subscriptionsUrl}?name=${encodeURIComponent(term)}`
+    ).pipe(
+      tap(x => x.length
+        ? this.log(`found subscriptions matching "${term}"`)
+        : this.log(`no subscriptions matching "${term}"`)),
       catchError(this.handleError<Subscription[]>('searchSubscriptions', []))
     );
   }
+
 
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {

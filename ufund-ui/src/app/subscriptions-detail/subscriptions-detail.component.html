@@ -1,12 +1,25 @@
 <div *ngIf="subscription">
   <h2>{{ subscription.name | uppercase }} Details</h2>
-  <div><span>id: </span>{{ subscription.id }}</div>
 
-  <div>
-    <label for="subscription-name">Subscription name: </label>
-    <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
+  <div><strong>ID:</strong> {{ subscription.id }}</div>
+  <div><strong>Targets:</strong> {{ subscription.target?.join(', ') }}</div>
+  <div><strong>Speed:</strong> {{ subscription.down_up_mbps }}</div>
+  <div><strong>Data Policy:</strong> {{ subscription.data_policy }}</div>
+  <div><strong>Monthly Price:</strong> ${{ subscription.monthly_price_usd }}</div>
+  <div><strong>Subsidized Price:</strong> ${{ subscription.subsidized_price_usd }}</div>
+  <div><strong>Bundle Enhancement:</strong> 
+    {{ subscription.ten_percent_bundle_enhancement ? 'Yes (10%)' : 'No' }}
   </div>
 
-  <button type="button" (click)="goBack()">go back</button>
-  <button type="button" (click)="save()">save</button>
+  <hr />
+
+  <div>
+    <label for="subscription-name">Product name: </label>
+    <input id="subscription-name"
+           [(ngModel)]="subscription.name"
+           placeholder="name" />
+  </div>
+
+  <button type="button" (click)="goBack()">Go back</button>
+  <button type="button" (click)="save()">Save</button>
 </div>
