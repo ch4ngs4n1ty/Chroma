@@ -1,11 +1,10 @@
 export interface Subscription {
-  id: number;
+  id: string;
   name: string;
-
-  priceMonthlyCents?: number;
-  bandwidthMbpsDown?: number;
-  bandwidthMbpsUp?: number;
-  dataCapGB?: number;
-  eligibilityNote?: string; 
-  bundledMobile?: boolean;  
+  target: string[];                  
+  down_up_mbps: string;               
+  data_policy: string;                
+  monthly_price_usd: number;          
+  subsidized_price_usd: number;        
+  ten_percent_bundle_enhancement: boolean; 
 }
