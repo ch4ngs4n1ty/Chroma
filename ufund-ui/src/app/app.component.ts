@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
-import { HeroesComponent } from './heroes/heroes.component';
+import { SubscriptionsComponent } from './subscriptions/subscriptions.component';
 import { MessagesComponent } from './messages/messages.component'
-import { HeroDetailComponent } from './hero-detail/hero-detail.component';
+import { SubscriptionDetailComponent } from './subscriptions-detail/subscriptions-detail.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { HeroSearchComponent } from './hero-search/hero-search.component';
+import { SubscriptionSearchComponent } from './subscriptions-search/subscriptions-search.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, HeroesComponent, MessagesComponent, HeroDetailComponent, DashboardComponent, HeroSearchComponent],
+  imports: [RouterOutlet, RouterLink, SubscriptionsComponent, MessagesComponent, SubscriptionDetailComponent, DashboardComponent, SubscriptionSearchComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })

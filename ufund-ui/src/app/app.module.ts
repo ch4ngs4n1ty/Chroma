@@ -6,9 +6,9 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from "./app.component";
 import { MessagesComponent } from "./messages/messages.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
-import { HeroDetailComponent } from "./hero-detail/hero-detail.component";
-import { HeroesComponent } from "./heroes/heroes.component";
-import { HeroSearchComponent } from "./hero-search/hero-search.component";
+import { SubscriptionDetailComponent } from "./subscriptions-detail/subscriptions-detail.component";
+import { SubscriptionsComponent } from "./subscriptions/subscriptions.component";
+import { SubscriptionSearchComponent } from "./subscriptions-search/subscriptions-search.component";
 
 
 @NgModule({
@@ -25,9 +25,9 @@ import { HeroSearchComponent } from "./hero-search/hero-search.component";
         AppRoutingModule,
         MessagesComponent,
         DashboardComponent,
-        HeroDetailComponent,
-        HeroesComponent,
-        HeroSearchComponent,
+        SubscriptionDetailComponent,
+        SubscriptionsComponent,
+        SubscriptionSearchComponent,
     ],
     providers: [],
     bootstrap: []//AppComponent]

@@ -1,0 +1,12 @@
+<div *ngIf="subscription">
+  <h2>{{ subscription.name | uppercase }} Details</h2>
+  <div><span>id: </span>{{ subscription.id }}</div>
+
+  <div>
+    <label for="subscription-name">Subscription name: </label>
+    <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
+  </div>
+
+  <button type="button" (click)="goBack()">go back</button>
+  <button type="button" (click)="save()">save</button>
+</div>
