@@ -1,15 +1,17 @@
 :host { color: var(--uf-text); display: block; }
 
 input {
-  display: block;
-  width: 100%;
-  max-width: 560px;
   padding: .75rem 1rem;
-  margin: 1rem 0;
+  margin-right: 25px;
+  width: 100%;
+  max-width: 500px;
   border-radius: 12px;
-  border: 1px solid var(--uf-border);
+  border: 2px solid var(--uf-border);
   background: rgba(255,255,255,0.08);
   color: var(--uf-text);
+  outline: none;
+  transition: box-shadow .2s ease, border-color .2s ease;
+  box-shadow: 0 0 0 2px rgba(124,92,255,.12);
 }
 
 .subscriptions {

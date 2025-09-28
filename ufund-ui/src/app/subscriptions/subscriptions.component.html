@@ -1,11 +1,10 @@
-<h2>My Subscriptions</h2>
+<h2>My Products</h2>
 
 <div>
-  <label for="new-subscription">Subscription name: </label>
-  <input id="new-subscription" #subscriptionName />
-  <button type="button" class="add-button"
-          (click)="add(subscriptionName.value); subscriptionName.value=''">
-    Add Subscription
+  <label for="new-subscription">Product name: </label>
+  <input placeholder="Add product..." id="new-subscription" #subscriptionName />
+  <button type="button" class="add-button" (click)="add(subscriptionName.value); subscriptionName.value=''">
+    Add Product
   </button>
 </div>
 
