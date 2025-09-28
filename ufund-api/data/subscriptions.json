@@ -1,0 +1,28 @@
+[ {
+  "id" : "sub-100",
+  "name" : "Chroma Basic",
+  "target" : [ "Students", "Low-income" ],
+  "down_up_mbps" : "50/10",
+  "data_policy" : "Unlimited (network management above 500 GB)",
+  "monthly_price_usd" : 35,
+  "subsidized_price_usd" : 12,
+  "ten_percent_bundle_enhancement" : true
+}, {
+  "id" : "sub-200",
+  "name" : "Student Plus",
+  "target" : [ "Students" ],
+  "down_up_mbps" : "200/20",
+  "data_policy" : "Unlimited (network management above 1 TB)",
+  "monthly_price_usd" : 55,
+  "subsidized_price_usd" : 20,
+  "ten_percent_bundle_enhancement" : true
+}, {
+  "id" : "sub-300",
+  "name" : "Community Family",
+  "target" : [ "Families", "Shared housing" ],
+  "down_up_mbps" : "500/50",
+  "data_policy" : "Unlimited",
+  "monthly_price_usd" : 75,
+  "subsidized_price_usd" : 28,
+  "ten_percent_bundle_enhancement" : true
+} ]
