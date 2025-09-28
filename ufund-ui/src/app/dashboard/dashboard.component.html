@@ -1,5 +1,5 @@
-<h2>Top Heroes</h2>
-<div class="heroes-menu">
-    <a *ngFor="let hero of heroes" [routerLink]="['/detail', hero.id]">{{hero.name}}</a>
+<h2>Top Subscriptions</h2>
+<div class="subscriptions-menu">
+  <a *ngFor="let s of subscriptions" [routerLink]="['/detail', s.id]">{{ s.name }}</a>
 </div>
-<app-hero-search></app-hero-search>
+<app-subscription-search></app-subscription-search>

@@ -1,0 +1,46 @@
+import { Component } from '@angular/core';
+import { Subscription } from '../subscriptions';
+import { NgIf, UpperCasePipe, CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { SubscriptionService } from '../subscriptions.service';
+import { Location } from '@angular/common';
+
+@Component({
+  selector: 'app-subscription-detail',
+  standalone: true,
+  imports: [FormsModule, NgIf, UpperCasePipe, RouterModule, CommonModule],
+  templateUrl: './subscriptions-detail.component.html',
+  styleUrls: ['./subscriptions-detail.component.css']
+})
+export class SubscriptionDetailComponent {
+  subscription: Subscription | undefined;
+
+  constructor(
+    private route: ActivatedRoute,
+    private subscriptionService: SubscriptionService,
+    private location: Location
+  ) {}
+
+  ngOnInit(): void {
+    this.getSubscription();
+  }
+
+  getSubscription(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.subscriptionService.getSubscription(id)
+      .subscribe(s => (this.subscription = s));
+  }
+
+  goBack(): void {
+    this.location.back();
+  }
+
+  save(): void {
+    if (this.subscription) {
+      this.subscriptionService
+        .updateSubscription(this.subscription)
+        .subscribe(() => this.goBack());
+    }
+  }
+}

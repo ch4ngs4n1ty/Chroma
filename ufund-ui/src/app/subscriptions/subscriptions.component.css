@@ -1,0 +1,84 @@
+:host { color: var(--uf-text); display: block; }
+
+input {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  padding: .75rem 1rem;
+  margin: 1rem 0;
+  border-radius: 12px;
+  border: 1px solid var(--uf-border);
+  background: rgba(255,255,255,0.08);
+  color: var(--uf-text);
+}
+
+.subscriptions {
+  margin: 0 0 2rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: .75rem;
+}
+
+.subscriptions li { position: relative; }
+
+.subscriptions a {
+  display: block;
+  text-decoration: none;
+  color: var(--uf-text);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+  border: 1px solid var(--uf-border);
+  padding: .75rem .85rem .75rem .65rem;
+  transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+  min-height: 3.2rem;
+}
+
+.subscriptions a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(36,230,163,.16));
+}
+
+.subscriptions a:active { transform: translateY(-1px); }
+
+.subscriptions .badge {
+  display: inline-block;
+  font-size: .75rem;
+  color: #10131f;
+  padding: .4rem .55rem;
+  background: linear-gradient(135deg, var(--uf-accent), #8af1cc);
+  line-height: 1;
+  border-radius: 999px;
+  margin-right: .6rem;
+  font-weight: 800;
+}
+
+.add-button {
+  padding: .65rem 1.1rem;
+  font-size: .95rem;
+  margin-bottom: 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--uf-border);
+  background: linear-gradient(135deg, rgba(124,92,255,.25), rgba(36,230,163,.18));
+  color: var(--uf-text);
+  cursor: pointer;
+}
+
+.add-button:hover { filter: brightness(1.08); }
+
+button.delete {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  border-radius: 10px;
+  border: 1px solid var(--uf-border);
+  background: rgba(255,255,255,0.08);
+  color: var(--uf-text);
+  padding: 2px 10px 4px;
+  cursor: pointer;
+  transition: background .12s ease;
+}
+
+button.delete:hover { background: rgba(255,92,147,.25); }

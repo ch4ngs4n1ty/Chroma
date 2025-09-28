@@ -1,50 +1,36 @@
-/* DashboardComponent's private CSS styles */
+/* Dashboard tiles */
+:host { color: var(--uf-text); display: block; }
 
-h2 {
-  text-align: center;
-}
+h2 { text-align: center; margin-bottom: .75rem; }
 
-.heroes-menu {
+.subscriptions-menu {
   padding: 0;
-  margin: auto;
-  max-width: 1000px;
-
-  /* flexbox */
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  align-content: flex-start;
-  align-items: flex-start;
+  margin: 0 auto;
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: .75rem;
 }
 
-a {
-  background-color: #3f525c;
-  border-radius: 2px;
+.subscriptions-menu a {
+  background: linear-gradient(135deg, #3f525c, #2b3840);
+  border: 1px solid var(--uf-border);
+  border-radius: 16px;
   padding: 1rem;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   text-decoration: none;
-  display: inline-block;
+  display: block;
   color: #fff;
   text-align: center;
-  width: 100%;
-  min-width: 70px;
-  margin: .5rem auto;
-  box-sizing: border-box;
-
-  /* flexbox */
-  order: 0;
-  flex: 0 1 auto;
-  align-self: auto;
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
 }
 
 @media (min-width: 600px) {
-  a {
-    width: 18%;
-    box-sizing: content-box;
-  }
+  .subscriptions-menu a { font-size: 1.1rem; }
 }
 
-a:hover {
-  background-color: #000;
+.subscriptions-menu a:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 0 12px 28px rgba(0,0,0,.28);
 }
