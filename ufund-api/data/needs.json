@@ -1,0 +1,22 @@
+[ {
+  "id" : "need-001",
+  "name" : "Wi-Fi Router",
+  "type" : "hardware",
+  "cost_usd" : 44.99,
+  "quantity" : 12,
+  "subscription_id" : "sub-100"
+}, {
+  "id" : "need-002",
+  "name" : "Ethernet Cable (25ft)",
+  "type" : "accessory",
+  "cost_usd" : 9.5,
+  "quantity" : 100,
+  "subscription_id" : null
+}, {
+  "id" : "need-003",
+  "name" : "Monthly Service Credit",
+  "type" : "service",
+  "cost_usd" : 12.0,
+  "quantity" : 250,
+  "subscription_id" : "sub-100"
+} ]
