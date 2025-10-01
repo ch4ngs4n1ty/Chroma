@@ -64,7 +64,7 @@ main {
 .brand__logo {
   height: 32px;   
   width: auto;
-  margin-right: 8px;
+  margin-left: 8px;
 }
 
 .brand__text {
@@ -115,15 +115,16 @@ main {
   transform: translateY(-1px);
 }
 
-.btn--ghost {
+/* .btn-ghost {
   background: transparent;
   border-color: var(--border);
   color: var(--text);
-}
+} */
 
 .auth-buttons {
   background: transparent;
   border: 2px solid var(--brand);
+  border-color: var(--border);
   color: var(--brand);
   font-weight: 600;
   padding: 0.6rem 1rem;
