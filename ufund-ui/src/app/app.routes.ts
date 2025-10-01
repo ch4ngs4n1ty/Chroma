@@ -5,7 +5,7 @@ import { SubscriptionDetailComponent } from './subscriptions-detail/subscription
 import { HomepageComponent } from './homepage/homepage.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
   { path: 'dashboard', component: DashboardComponent },
   { path: 'subscriptions', component: SubscriptionsComponent },
   { path: 'detail/:id', component: SubscriptionDetailComponent },

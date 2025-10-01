@@ -10,7 +10,7 @@
 
 * { box-sizing: border-box; }
 
-:host, body { background: radial-gradient(1200px 800px at 20% -10%, #1a1f44 0%, #0f1226 60%, #0b0d1a 100%); }
+/* :host, body { background: radial-gradient(1200px 800px at 20% -10%, #1a1f44 0%, #0f1226 60%, #0b0d1a 100%); } */
 
 h1 {
   margin: 0 0 .25rem 0;
