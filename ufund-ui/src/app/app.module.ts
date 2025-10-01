@@ -9,6 +9,7 @@ import { DashboardComponent } from "./dashboard/dashboard.component";
 import { SubscriptionDetailComponent } from "./subscriptions-detail/subscriptions-detail.component";
 import { SubscriptionsComponent } from "./subscriptions/subscriptions.component";
 import { SubscriptionSearchComponent } from "./subscriptions-search/subscriptions-search.component";
+import { HomepageComponent } from "./homepage/homepage.component";
 
 
 @NgModule({
@@ -28,6 +29,7 @@ import { SubscriptionSearchComponent } from "./subscriptions-search/subscription
         SubscriptionDetailComponent,
         SubscriptionsComponent,
         SubscriptionSearchComponent,
+        HomepageComponent
     ],
     providers: [],
     bootstrap: []//AppComponent]
