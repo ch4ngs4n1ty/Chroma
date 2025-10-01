@@ -1,0 +1,81 @@
+<nav class="topbar">
+  <a class="brand" routerLink="/">
+    <img src="assets/brand_logo.png" alt="Chroma logo" class="brand__logo" />
+    <span class="brand__text">Chroma</span>
+  </a>
+  <div class="nav-actions">
+    <a class="link" routerLink="/dashboard">Needs</a>
+    <a class="link" routerLink="/subscriptions">Plans</a>
+    <a class="btn auth-buttons" routerLink="/register">Register</a>
+    <a class="btn auth-buttons" routerLink="/login">Login</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="hero__content container">
+    <p class="kicker">Charitable organization</p>
+    <h1>Chroma</h1>
+    <p class="subtitle">
+      We provide high-quality internet and cell service to college students living off-campus
+      and to people who cannot afford connectivity. We also help unhoused neighbors get connected
+      so they can get back on their feet - funded entirely by generous individuals
+    </p>
+    <div class="cta">
+    </div>
+    <div class="badges">
+      <span class="badge">501(c)(3) Nonprofit</span>
+      <span class="badge badge--accent">10% Enhancement: Bundle Need + Subscription</span>
+    </div>
+  </div>
+</header>
+
+<section class="features container">
+  <article class="card">
+    <div class="icon" aria-hidden="true">🌐</div>
+    <h3>Affordable Access</h3>
+    <p>Low-cost plans for students and subsidized options for those in need, powered by donors</p>
+    <!-- <a class="pill" routerLink="/subscriptions">Explore Plans →</a> -->
+  </article>
+
+  <article class="card">
+    <div class="icon" aria-hidden="true">🤝</div>
+    <h3>Needs Marketplace</h3>
+    <p>Give directly to specific “Needs” (hotspots, routers, SIMs) and see your impact</p>
+    <!-- <a class="pill" routerLink="/needs">Browse Needs →</a> -->
+  </article>
+
+  <article class="card">
+    <div class="icon" aria-hidden="true">🎁</div>
+    <h3>Bundle & Amplify</h3>
+    <p>Combine a Need with a Subscription at checkout. Chroma boosts bundles with an extra 10%</p>
+    <!-- <a class="pill" routerLink="/bundle">Bundle Now →</a> -->
+  </article>
+</section>
+
+<section class="impact container">
+  <div class="impact__card">
+    <strong class="stat">1,200,000,000+</strong>
+    <span class="label"> People connected</span>
+  </div>
+  <div class="impact__card">
+    <strong class="stat">8,500</strong>
+    <span class="label"> Campuses supported</span>
+  </div>
+  <div class="impact__card">
+    <strong class="stat">200%</strong>
+    <span class="label"> Coverage uptime</span>
+  </div>
+</section>
+
+<section class="callout container">
+  <h2>Be the signal that changes a life</h2>
+  <div class="cta">
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>© {{ currentYear }} Chroma - Connectivity for all!</p>
+  </div>
+</footer>
