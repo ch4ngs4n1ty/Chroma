@@ -1,54 +1,64 @@
 :root {
-  --uf-bg: #0f1226;
-  --uf-panel: rgba(255,255,255,0.06);
-  --uf-border: rgba(255,255,255,0.14);
-  --uf-primary: #7c5cff;  
-  --uf-accent: #24e6a3;    
-  --uf-warn: #ff5c93;     
-  --uf-text: #e8e8f2;
+  /* Theme variables (colors used across the app) */
+  --uf-bg: #0f1226;        /* background color */
+  --uf-panel: rgba(255,255,255,0.06); /* panel background (semi-transparent) */
+  --uf-border: rgba(255,255,255,0.14); /* border color */
+  --uf-primary: #7c5cff;   /* main brand purple */
+  --uf-accent: #24e6a3;    /* accent green */
+  --uf-warn: #ff5c93;      /* warning pink/red */
+  --uf-text: #e8e8f2;      /* main text color */
 }
 
+/* Use border-box so padding and borders don't affect element size */
 * { box-sizing: border-box; }
 
-/* :host, body { background: radial-gradient(1200px 800px at 20% -10%, #1a1f44 0%, #0f1226 60%, #0b0d1a 100%); } */
+/* Example gradient background (currently commented out) */
+/* :host, body { 
+  background: radial-gradient(1200px 800px at 20% -10%, #1a1f44 0%, #0f1226 60%, #0b0d1a 100%); 
+} */
 
+/* Headings (H1) */
 h1 {
-  margin: 0 0 .25rem 0;
-  font-weight: 800;
-  letter-spacing: .2px;
-  color: var(--uf-text);
+  margin: 0 0 .25rem 0;       /* small margin under */
+  font-weight: 800;           /* very bold */
+  letter-spacing: .2px;       /* slight spacing */
+  color: var(--uf-text);      /* theme text color */
 }
 
+/* Navigation bar container */
 nav {
-  display: flex;
-  gap: .5rem;
-  flex-wrap: wrap;
-  margin: 10px 0 20px;
+  display: flex;              /* horizontal layout */
+  gap: .5rem;                 /* space between links */
+  flex-wrap: wrap;            /* wrap to new line if needed */
+  margin: 10px 0 20px;        /* space above and below */
 }
 
+/* Navigation links */
 nav a {
   position: relative;
-  padding: .7rem 1rem;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  border-radius: 999px;
-  color: var(--uf-text);
-  background: linear-gradient(135deg, rgba(124,92,255,.16), rgba(36,230,163,.12));
-  border: 1px solid var(--uf-border);
-  backdrop-filter: blur(8px);
-  transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+  padding: .7rem 1rem;        /* button-like padding */
+  text-decoration: none;      /* remove underline */
+  display: inline-flex;       /* align icon + text side by side */
+  align-items: center;        /* vertically center items */
+  gap: .5rem;                 /* space between icon and text */
+  border-radius: 999px;       /* pill shape */
+  color: var(--uf-text);      /* white text */
+  background: linear-gradient(135deg, rgba(124,92,255,.16), rgba(36,230,163,.12)); /* subtle gradient */
+  border: 1px solid var(--uf-border); /* thin border */
+  backdrop-filter: blur(8px); /* frosted-glass look */
+  transition: transform .15s ease, box-shadow .15s ease, background .2s ease; /* smooth animations */
 }
 
+/* Hover effect for nav links */
 nav a:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(124,92,255,.22);
-  background: linear-gradient(135deg, rgba(124,92,255,.28), rgba(36,230,163,.22));
+  transform: translateY(-1px);  /* slight lift */
+  box-shadow: 0 8px 24px rgba(124,92,255,.22); /* glow effect */
+  background: linear-gradient(135deg, rgba(124,92,255,.28), rgba(36,230,163,.22)); /* brighter gradient */
 }
 
+/* Active (clicked) state */
 nav a:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 10px rgba(124,92,255,.24) inset;
-  background: linear-gradient(135deg, rgba(124,92,255,.4), rgba(36,230,163,.28));
+  transform: translateY(0);  /* reset lift */
+  box-shadow: 0 2px 10px rgba(124,92,255,.24) inset; /* inset shadow */
+  background: linear-gradient(135deg, rgba(124,92,255,.4), rgba(36,230,163,.28)); /* stronger gradient */
 }

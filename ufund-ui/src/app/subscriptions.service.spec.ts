@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SubscriptionService } from './subscriptions.service';
 
-describe('HeroService', () => {
+describe('SubscriptionService', () => {
   let service: SubscriptionService;
 
   beforeEach(() => {

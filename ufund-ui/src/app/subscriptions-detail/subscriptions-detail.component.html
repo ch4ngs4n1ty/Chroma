@@ -1,6 +1,8 @@
+<!-- Only show if subscription is loaded -->
 <div *ngIf="subscription">
   <h2>{{ subscription.name | uppercase }} Details</h2>
 
+  <!-- Display details -->
   <div><strong>ID:</strong> {{ subscription.id }}</div>
   <div><strong>Targets:</strong> {{ subscription.target?.join(', ') }}</div>
   <div><strong>Speed:</strong> {{ subscription.down_up_mbps }}</div>
@@ -13,13 +15,13 @@
 
   <hr />
 
+  <!-- Editable field -->
   <div>
     <label for="subscription-name">Product name: </label>
-    <input id="subscription-name"
-           [(ngModel)]="subscription.name"
-           placeholder="name" />
+    <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
   </div>
 
+  <!-- Buttons -->
   <button type="button" (click)="goBack()">Go back</button>
   <button type="button" (click)="save()">Save</button>
 </div>

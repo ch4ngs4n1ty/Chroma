@@ -1,4 +1,4 @@
-:root {
+:root {   /* theme colors used across homepage */
   --accent: #ffd166;
   --bg: #0b0b10;
   --border: rgba(255, 255, 255, 0.08);
@@ -10,11 +10,13 @@
   --text: #e9e9f1;
 }
 
-
+/* Reset box model for consistency */
 * {
   box-sizing: border-box;
 }
 
+
+/* Base body styling */
 html,
 body {
   height: 100%;
@@ -30,6 +32,7 @@ body {
   min-height: 100vh;
 }
 
+/* Layout helpers */
 main {
   flex: 1;
 }
@@ -40,6 +43,7 @@ main {
 }
 
 
+/* Navigation bar */
 .topbar {
   align-items: center;
   backdrop-filter: blur(8px);
@@ -91,6 +95,7 @@ main {
   color: var(--text);
 }
 
+/* Button styling */
 .btn {
   align-items: center;
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
@@ -121,6 +126,7 @@ main {
   color: var(--text);
 } */
 
+/* Login/Register buttons */
 .auth-buttons {
   background: transparent;
   border: 2px solid var(--brand);
@@ -140,7 +146,7 @@ main {
   box-shadow: 0 6px 20px -8px var(--brand);
 }
 
-
+/* Hero section (big intro area) */
 .hero {
   background:
     radial-gradient(1200px 700px at 20% -10%, rgba(140, 123, 255, 0.2), transparent 60%),
@@ -162,6 +168,7 @@ main {
   position: absolute;
 }
 
+/* Headings and subtitles */
 .kicker {
   color: var(--brand-2);
   font-size: 0.8rem;
@@ -214,7 +221,7 @@ main {
   color: #111;
 }
 
-
+/* Feature cards */
 .features {
   display: grid;
   gap: 1rem;
@@ -313,7 +320,7 @@ main {
   margin: 0 0 1rem;
 }
 
-
+/* Footer */
 .footer {
   color: var(--muted);
   padding: 1.6rem 0;
@@ -340,7 +347,7 @@ main {
   color: var(--text);
 }
 
-
+/* Responsive tweaks */
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .card {

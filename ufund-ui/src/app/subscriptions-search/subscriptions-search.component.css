@@ -1,65 +1,72 @@
+/* Container box for the search component */
 #search-component {
-  margin-top: 1rem;
-  padding: 1rem;
-  border-radius: 16px;
-  border: 1px solid var(--uf-border);
-  background: var(--uf-panel);
-  backdrop-filter: blur(8px);
-  color: var(--uf-text);
+  margin-top: 1rem;             /* space above */
+  padding: 1rem;                /* inner spacing */
+  border-radius: 16px;          /* rounded corners */
+  border: 1px solid var(--uf-border); /* subtle border */
+  background: var(--uf-panel);  /* dark panel background */
+  backdrop-filter: blur(8px);   /* blurred effect behind */
+  color: var(--uf-text);        /* text color from theme */
 }
 
+/* Label for input field */
 label {
-  display: block;
-  font-weight: 700;
-  font-size: 1rem;
-  margin-bottom: .5rem;
+  display: block;               /* forces new line */
+  font-weight: 700;             /* bold */
+  font-size: 1rem;              /* readable size */
+  margin-bottom: .5rem;         /* space under label */
 }
 
+/* Search box styling */
 input {
-  padding: .75rem 1rem;
-  width: 100%;
-  max-width: 640px;
-  border-radius: 12px;
-  border: 2px solid var(--uf-border);
-  background: rgba(255,255,255,0.08);
-  color: var(--uf-text);
-  outline: none;
-  transition: box-shadow .2s ease, border-color .2s ease;
-  box-shadow: 0 0 0 2px rgba(124,92,255,.12);
+  padding: .75rem 1rem;         /* space inside input */
+  width: 100%;                  /* take full width */
+  max-width: 640px;             /* but don’t get too wide */
+  border-radius: 12px;          /* rounded edges */
+  border: 2px solid var(--uf-border); /* subtle border */
+  background: rgba(255,255,255,0.08); /* transparent gray */
+  color: var(--uf-text);        /* theme text */
+  outline: none;                /* remove default blue outline */
+  transition: box-shadow .2s ease, border-color .2s ease; /* smooth changes */
+  box-shadow: 0 0 0 2px rgba(124,92,255,.12); /* subtle glow */
 }
 
+/* Placeholder text inside input */
 input::placeholder {
-  color: #c9c9df;
-  opacity: .7;
+  color: #c9c9df; /* light purple-gray */
+  opacity: .7;    /* make it semi-transparent */
 }
 
+/* Focus effect when typing */
 input:focus {
-  border-color: var(--uf-primary);
-  box-shadow: 0 0 0 4px rgba(124,92,255,.25); 
+  border-color: var(--uf-primary); /* highlight border */
+  box-shadow: 0 0 0 4px rgba(124,92,255,.25); /* bigger glow */
 }
 
+/* List of search results */
 ul.search-result {
-  margin: .5rem 0 0;
-  padding-left: 0;
-  list-style: none;
+  margin: .5rem 0 0;   /* space on top */
+  padding-left: 0;     /* remove default padding */
+  list-style: none;    /* remove bullets */
 }
 
+/* Each search result link */
 .search-result li a {
-  display: block;
-  width: 100%;
-  max-width: 640px;
-  padding: .75rem 1rem;
-  margin-top: .5rem;
-  text-decoration: none;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--uf-border);
-  color: var(--uf-text);
-  transition: transform .12s ease, background .2s ease, box-shadow .12s ease;
+  display: block;                     /* full clickable area */
+  width: 100%; max-width: 640px;      /* keep width controlled */
+  padding: .75rem 1rem;               /* inner spacing */
+  margin-top: .5rem;                  /* space between results */
+  text-decoration: none;              /* no underline */
+  border-radius: 12px;                /* rounded edges */
+  background: rgba(255,255,255,0.06); /* light panel */
+  border: 1px solid var(--uf-border); /* border */
+  color: var(--uf-text);              /* text color */
+  transition: transform .12s ease, background .2s ease, box-shadow .12s ease; /* animations */
 }
 
+/* Hover effect on result links */
 .search-result li a:hover {
-  transform: translateY(-1px);
-  background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(36,230,163,.16));
-  box-shadow: 0 8px 18px rgba(36,230,163,.18);
+  transform: translateY(-1px);  /* small lift */
+  background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(36,230,163,.16)); /* gradient */
+  box-shadow: 0 8px 18px rgba(36,230,163,.18); /* glowing shadow */
 }
