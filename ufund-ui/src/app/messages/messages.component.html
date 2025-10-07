@@ -1,8 +1,12 @@
+<!-- Only show if there are messages -->
 <div *ngIf="messageService.messages.length">
 
   <h2>Messages</h2>
+  <!-- Button clears all messages -->
   <button type="button" class="clear"
           (click)="messageService.clear()">Clear messages</button>
+
+  <!-- Loop through and display each message -->
   <div *ngFor='let message of messageService.messages'> {{message}} </div>
 
 </div>

@@ -1,7 +1,12 @@
 <div id="search-component">
+  <!-- Label for accessibility -->
   <label for="search-box">Product Search</label>
-  <input #searchBox id="search-box" placeholder="Search products..." (input)="search(searchBox.value)" />
 
+  <!-- Input triggers search() on typing -->
+  <input #searchBox id="search-box" placeholder="Search products..."
+         (input)="search(searchBox.value)" />
+
+  <!-- Show search results -->
   <ul class="search-result">
     <li *ngFor="let s of subscriptions$ | async">
       <a routerLink="/detail/{{s.id}}">

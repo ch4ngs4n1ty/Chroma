@@ -1,17 +1,26 @@
-/* Dashboard tiles */
-:host { color: var(--uf-text); display: block; }
+/* Base style for the component */
+:host { 
+  color: var(--uf-text); 
+  display: block; 
+}
 
-h2 { text-align: center; margin-bottom: .75rem; }
+/* Title centered at top */
+h2 { 
+  text-align: center; 
+  margin-bottom: .75rem; 
+}
 
+/* Grid layout for subscription links */
 .subscriptions-menu {
   padding: 0;
   margin: 0 auto;
   max-width: 1100px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* responsive */
   gap: .75rem;
 }
 
+/* Style for each subscription tile */
 .subscriptions-menu a {
   background: linear-gradient(135deg, #3f525c, #2b3840);
   border: 1px solid var(--uf-border);
@@ -25,12 +34,14 @@ h2 { text-align: center; margin-bottom: .75rem; }
   transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
 }
 
+/* Slightly bigger text on medium screens */
 @media (min-width: 600px) {
   .subscriptions-menu a { font-size: 1.1rem; }
 }
 
+/* Hover animation */
 .subscriptions-menu a:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.1);
+  transform: translateY(-2px);   /* small lift */
+  filter: brightness(1.1);       /* brighten */
   box-shadow: 0 12px 28px rgba(0,0,0,.28);
 }

@@ -1,18 +1,22 @@
 <h2>My Products</h2>
 
+<!-- Add product input + button -->
 <div>
   <label for="new-subscription">Product name: </label>
   <input placeholder="Add product..." id="new-subscription" #subscriptionName />
-  <button type="button" class="add-button" (click)="add(subscriptionName.value); subscriptionName.value=''">
+  <button type="button" class="add-button"
+          (click)="add(subscriptionName.value); subscriptionName.value=''">
     Add Product
   </button>
 </div>
 
+<!-- List all subscriptions -->
 <ul class="subscriptions">
   <li *ngFor="let s of subscriptions">
     <a [routerLink]="['/detail', s.id]">
       <span class="badge">{{ s.id }}</span> {{ s.name }}
     </a>
+    <!-- delete button -->
     <button type="button" class="delete" title="delete subscription" (click)="delete(s)">x</button>
   </li>
 </ul>
