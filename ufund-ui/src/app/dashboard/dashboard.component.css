@@ -11,7 +11,7 @@ h2 {
 }
 
 /* Grid layout for subscription links */
-.subscriptions-menu {
+.needs-menu {
   padding: 0;
   margin: 0 auto;
   max-width: 1100px;
@@ -21,7 +21,7 @@ h2 {
 }
 
 /* Style for each subscription tile */
-.subscriptions-menu a {
+.needs-menu a {
   background: linear-gradient(135deg, #3f525c, #2b3840);
   border: 1px solid var(--uf-border);
   border-radius: 16px;
@@ -36,11 +36,11 @@ h2 {
 
 /* Slightly bigger text on medium screens */
 @media (min-width: 600px) {
-  .subscriptions-menu a { font-size: 1.1rem; }
+  .needs-menu a { font-size: 1.1rem; }
 }
 
 /* Hover animation */
-.subscriptions-menu a:hover {
+.needs-menu a:hover {
   transform: translateY(-2px);   /* small lift */
   filter: brightness(1.1);       /* brighten */
   box-shadow: 0 12px 28px rgba(0,0,0,.28);

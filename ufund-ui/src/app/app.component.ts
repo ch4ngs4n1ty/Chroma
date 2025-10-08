@@ -12,7 +12,6 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { SubscriptionSearchComponent } from './subscriptions-search/subscriptions-search.component';
 import { HomepageComponent } from './homepage/homepage.component';
 
-import { NeedsComponent } from './needs/needs.component';
 import { NeedsSearchComponent } from './needs-search/needs-search.component';
 import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
 
@@ -29,7 +28,6 @@ import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
     DashboardComponent,
     SubscriptionSearchComponent,
     HomepageComponent,
-    NeedsComponent,
     NeedsSearchComponent,
     NeedsDetailComponent
   ],

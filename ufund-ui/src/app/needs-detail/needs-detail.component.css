@@ -1,0 +1,32 @@
+/* Style for form labels */
+label {
+  color: #435960;       /* dark bluish text */
+  font-weight: bold;    /* make labels stand out */
+}
+
+/* Style for text input fields */
+input {
+  font-size: 1em;       /* normal font size */
+  padding: .5rem;       /* space inside input */
+}
+
+/* Style for all buttons */
+button {
+  margin-top: 20px;     /* space above button */
+  background-color: #eee; /* light gray background */
+  padding: 1rem;        /* space inside button */
+  border-radius: 4px;   /* slightly rounded corners */
+  font-size: 1rem;      /* normal readable size */
+}
+
+/* Hover effect for buttons */
+button:hover {
+  background-color: #cfd8dc; /* darker gray when hovered */
+}
+
+/* Disabled button state */
+button:disabled {
+  background-color: #eee; /* keep light gray */
+  color: #ccc;            /* faded text */
+  cursor: auto;           /* no pointer hand */
+}
