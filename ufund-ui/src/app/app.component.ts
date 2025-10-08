@@ -1,6 +1,8 @@
 // Core Angular imports
-import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { ProgressService } from './progress.service';
+
 
 // Import app components (so they can be used in the root template if needed)
 import { SubscriptionsComponent } from './subscriptions/subscriptions.component';
@@ -9,6 +11,11 @@ import { SubscriptionDetailComponent } from './subscriptions-detail/subscription
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { SubscriptionSearchComponent } from './subscriptions-search/subscriptions-search.component';
 import { HomepageComponent } from './homepage/homepage.component';
+
+import { NeedsComponent } from './needs/needs.component';
+import { NeedsSearchComponent } from './needs-search/needs-search.component';
+import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
+
 
 @Component({
   selector: 'app-root', // root HTML tag → <app-root></app-root>
@@ -21,12 +28,24 @@ import { HomepageComponent } from './homepage/homepage.component';
     SubscriptionDetailComponent,
     DashboardComponent,
     SubscriptionSearchComponent,
-    HomepageComponent
+    HomepageComponent,
+    NeedsComponent,
+    NeedsSearchComponent,
+    NeedsDetailComponent
   ],
   templateUrl: './app.component.html',  // external HTML template
   styleUrls: ['./app.component.css']    // external CSS styles
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   // title property → can be displayed in the template
   title = 'Chroma';
+
+  constructor(private progress: ProgressService, private router: Router) {} //constructor for data persistence
+
+  ngOnInit() {
+    const url = this.progress.getLastRoute();
+    if(url && (this.router.url === '/' || this.router.url === '/home')) {
+      this.router.navigateByUrl(url);
+    }
+  }
 }
