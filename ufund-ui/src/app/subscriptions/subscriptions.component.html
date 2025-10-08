@@ -16,8 +16,9 @@
   <label for="new-subscription" class="visually-hidden">Subscription name</label>
   <input
     id="new-subscription"
-    placeholder="Add a new subscription…"
-    [(ngModel)]="draftName" />
+    placeholder="Add subscription..."
+    [(ngModel)]="draftName"
+    (ngModelChange)="onDraftChange($event)" />
   <button
     type="button"
     class="add-button"

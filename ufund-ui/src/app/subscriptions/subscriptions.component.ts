@@ -6,6 +6,7 @@ import { SubscriptionDetailComponent } from '../subscriptions-detail/subscriptio
 import { SubscriptionService } from '../subscriptions.service';
 import { MessageService } from '../message.service';
 import { RouterModule } from '@angular/router';
+import { ProgressService } from '../progress.service';
 
 @Component({
   selector: 'app-subscriptions', // HTML tag <app-subscriptions>
@@ -21,21 +22,27 @@ export class SubscriptionsComponent implements OnInit {
 
   constructor(
     private subscriptionService: SubscriptionService, // fetch data
-    private messageService: MessageService            // log messages
+    private messageService: MessageService ,           // log messages
+    private progress: ProgressService                 // data persistence
   ) {}
 
   ngOnInit(): void {
-    // restore draft
-    const snapshot = localStorage.getItem('chroma.subscriptions');
-    if (snapshot) {
-      const parsed = JSON.parse(snapshot);
-      if(parsed.draftName) this.draftName = parsed.draftName;
-      if(parsed.selectedId) {
-        this.subscriptionService.getSubscription(parsed.selectedId).subscribe(s => this.selected = s);
-      }
+    // restore small UI state from ProgressService
+    const snap = this.progress.load();
+    const feat = snap?.features?.subscriptions;
+    if (feat?.draftName) this.draftName = feat.draftName;
+    if (feat?.selectedId) {
+      this.subscriptionService.getSubscription(feat.selectedId)
+        .subscribe(s => (this.selected = s));
     }
 
     this.getSubscriptions();
+  }
+
+  // Update draftName as user types (bind in template via (ngModelChange))
+  onDraftChange(val: string) {
+    this.draftName = val;
+    this.progress.upsertFeature('subscriptions', { draftName: this.draftName, selectedId: this.selected?.id });
   }
 
     // save draft + selection
@@ -49,24 +56,24 @@ export class SubscriptionsComponent implements OnInit {
   // when a subscription is clicked
   onSelect(s: Subscription): void {
     this.selected = s;
-    this.persist();
+    this.progress.upsertFeature('subscriptions', { draftName: this.draftName, selectedId: s.id });
   }
 
   // fetch all subscriptions from service
   getSubscriptions(): void {
-    this.subscriptionService.getSubscriptions()
-      .subscribe(list => (this.subscriptions = list));
+    this.subscriptionService.getSubscriptions().subscribe(list => (this.subscriptions = list));
   }
 
   // add a new subscription by name
   add(name: string): void {
-    name = name.trim();
+    name = (name || '').trim();
     if (!name) return;
+
     this.subscriptionService.addSubscription({ name } as Subscription)
       .subscribe(s => {
         this.subscriptions.push(s);
-        this.draftName = ''; // clear draft after saving
-        this.persist();
+        this.draftName = ''; // clear input after saving
+        this.progress.upsertFeature('subscriptions', { draftName: '', selectedId: this.selected?.id });
       });
   }
 
@@ -74,5 +81,10 @@ export class SubscriptionsComponent implements OnInit {
   delete(s: Subscription): void {
     this.subscriptions = this.subscriptions.filter(x => x !== s);
     this.subscriptionService.deleteSubscription(s.id).subscribe();
+
+    // if we deleted the selected one, clear selection in progress
+    const selectedId = this.selected?.id === s.id ? undefined : this.selected?.id;
+    if (this.selected?.id === s.id) this.selected = undefined;
+    this.progress.upsertFeature('subscriptions', { draftName: this.draftName, selectedId });
   }
 }

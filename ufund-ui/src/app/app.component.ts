@@ -12,6 +12,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { SubscriptionSearchComponent } from './subscriptions-search/subscriptions-search.component';
 import { HomepageComponent } from './homepage/homepage.component';
 
+import { NeedsComponent } from './needs/needs.component';
 import { NeedsSearchComponent } from './needs-search/needs-search.component';
 import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
 
@@ -28,24 +29,23 @@ import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
     DashboardComponent,
     SubscriptionSearchComponent,
     HomepageComponent,
+    NeedsComponent,
     NeedsSearchComponent,
     NeedsDetailComponent
   ],
   templateUrl: './app.component.html',  // external HTML template
   styleUrls: ['./app.component.css']    // external CSS styles
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   // title property → can be displayed in the template
   title = 'Chroma';
 
   constructor(private progress: ProgressService, private router: Router) {} //constructor for data persistence
 
   ngOnInit() {
-    const snapshot = this.progress.load();
-    if(snapshot?.lastUrl) { //avoiding infinite loop
-      if(this.router.url === '/' || this.router.url ==='/home') {
-        this.router.navigateByUrl(snapshot?.lastUrl);
-      }
+    const url = this.progress.getLastRoute();
+    if(url && (this.router.url === '/' || this.router.url === '/home')) {
+      this.router.navigateByUrl(url);
     }
   }
 }

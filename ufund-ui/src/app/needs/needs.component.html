@@ -1,0 +1,16 @@
+<!-- Input row -->
+<input
+  id="new-need"
+  placeholder="Add a new need…"
+  [(ngModel)]="draftName"
+  (ngModelChange)="onDraftChange($event)" />
+
+<!-- Grid -->
+<ul class="needs" *ngIf="needs && needs.length">
+  <li *ngFor="let n of needs">
+    <a [routerLink]="['/need', n.id]" class="card" (click)="onSelect(n)">
+      <!-- …your existing card content… -->
+    </a>
+    <button class="delete" (click)="delete(n)">✕</button>
+  </li>
+</ul>

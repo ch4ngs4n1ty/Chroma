@@ -1,12 +1,10 @@
-// Angular imports for core features and common modules
 import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-
-//needs components
 import { NeedsService } from '../needs.service';
-import type { Need } from '../needs'; 
+import type { Need } from '../needs';
 import { NeedsSearchComponent } from '../needs-search/needs-search.component';
+import { ProgressService } from '../progress.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -18,14 +16,17 @@ import { NeedsSearchComponent } from '../needs-search/needs-search.component';
 export class DashboardComponent implements OnInit {
   needs: Need[] = [];
 
-  constructor(private needsService: NeedsService) {}
+  constructor(private needsService: NeedsService, private progress: ProgressService) {}
 
   ngOnInit(): void {
     this.getNeeds();
   }
 
   getNeeds(): void {
-    this.needsService.getNeeds()
-      .subscribe(list => (this.needs = list.slice(0, 4))); // top 4
+    this.needsService.getNeeds().subscribe(list => (this.needs = list.slice(0, 4)));
+  }
+
+  remember(n: Need) {
+    this.progress.upsertFeature('needs', { lastFromDashboardId: n.id });
   }
 }
