@@ -17,6 +17,7 @@ import { RouterModule } from '@angular/router';
 export class SubscriptionsComponent implements OnInit {
   selected?: Subscription;              // currently selected subscription
   subscriptions: Subscription[] = [];   // list of all subscriptions
+  draftName: string = '';  
 
   constructor(
     private subscriptionService: SubscriptionService, // fetch data
@@ -24,13 +25,31 @@ export class SubscriptionsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.getSubscriptions(); // load data when component starts
+    // restore draft
+    const snapshot = localStorage.getItem('chroma.subscriptions');
+    if (snapshot) {
+      const parsed = JSON.parse(snapshot);
+      if(parsed.draftName) this.draftName = parsed.draftName;
+      if(parsed.selectedId) {
+        this.subscriptionService.getSubscription(parsed.selectedId).subscribe(s => this.selected = s);
+      }
+    }
+
+    this.getSubscriptions();
+  }
+
+    // save draft + selection
+  private persist() {
+    localStorage.setItem('chroma.subscriptions', JSON.stringify({
+      draftName: this.draftName,
+      selectedId: this.selected?.id
+    }));
   }
 
   // when a subscription is clicked
   onSelect(s: Subscription): void {
     this.selected = s;
-    this.messageService.add(`SubscriptionsComponent: Selected subscription id=${s.id}`);
+    this.persist();
   }
 
   // fetch all subscriptions from service
@@ -42,9 +61,13 @@ export class SubscriptionsComponent implements OnInit {
   // add a new subscription by name
   add(name: string): void {
     name = name.trim();
-    if (!name) return; // ignore empty input
+    if (!name) return;
     this.subscriptionService.addSubscription({ name } as Subscription)
-      .subscribe(s => this.subscriptions.push(s)); // push into local list
+      .subscribe(s => {
+        this.subscriptions.push(s);
+        this.draftName = ''; // clear draft after saving
+        this.persist();
+      });
   }
 
   // delete a subscription

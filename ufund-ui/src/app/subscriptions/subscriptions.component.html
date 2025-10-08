@@ -3,12 +3,16 @@
 <!-- Add product input + button -->
 <div>
   <label for="new-subscription">Product name: </label>
-  <input placeholder="Add product..." id="new-subscription" #subscriptionName />
+  <input placeholder="Add product..."
+         id="new-subscription"
+         [(ngModel)]="draftName" />
+
   <button type="button" class="add-button"
-          (click)="add(subscriptionName.value); subscriptionName.value=''">
+          (click)="add(draftName); draftName=''">
     Add Product
   </button>
 </div>
+
 
 <!-- List all subscriptions -->
 <ul class="subscriptions">
