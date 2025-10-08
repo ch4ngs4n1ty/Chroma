@@ -12,6 +12,10 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { SubscriptionSearchComponent } from './subscriptions-search/subscriptions-search.component';
 import { HomepageComponent } from './homepage/homepage.component';
 
+import { NeedsComponent } from './needs/needs.component';
+import { NeedsSearchComponent } from './needs-search/needs-search.component';
+import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
+
 
 @Component({
   selector: 'app-root', // root HTML tag → <app-root></app-root>
@@ -24,7 +28,10 @@ import { HomepageComponent } from './homepage/homepage.component';
     SubscriptionDetailComponent,
     DashboardComponent,
     SubscriptionSearchComponent,
-    HomepageComponent
+    HomepageComponent,
+    NeedsComponent,
+    NeedsSearchComponent,
+    NeedsDetailComponent
   ],
   templateUrl: './app.component.html',  // external HTML template
   styleUrls: ['./app.component.css']    // external CSS styles
