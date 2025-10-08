@@ -1,1 +1,17 @@
-<p>needs-search works!</p>
+<div id="search-component">
+  <label for="search-box">Need Search</label>
+
+  <input
+    #searchBox
+    id="search-box"
+    placeholder="Search needs..."
+    (input)="search(searchBox.value)" />
+
+  <ul class="search-result">
+    <li *ngFor="let n of needs$ | async">
+      <a [routerLink]="['/need', n.id]">
+        {{ n.name }}
+      </a>
+    </li>
+  </ul>
+</div>
