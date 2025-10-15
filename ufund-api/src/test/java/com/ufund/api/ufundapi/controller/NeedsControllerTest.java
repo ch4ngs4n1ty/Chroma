@@ -1,6 +1,6 @@
 /**
  * Tests for NeedsController
- * @author
+ * @author Kai Fan
  */
 package com.ufund.api.ufundapi.controller;
 
@@ -21,6 +21,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+//test begins here
 @Tag("Controller-tier")
 public class NeedsControllerTest {
 
@@ -30,12 +31,12 @@ public class NeedsControllerTest {
 
     @BeforeEach
     void setup() {
-        needsDAO = mock(NeedsDAO.class);
-        uFundDAO = mock(UFundDAO.class);
-        controller = new NeedsController(needsDAO, uFundDAO);
+        needsDAO = mock(NeedsDAO.class); //set up needsDAO to access need
+        uFundDAO = mock(UFundDAO.class); //set up uFundDAO to access subscriptions
+        controller = new NeedsController(needsDAO, uFundDAO); //create centralized controller to manage needs with subscription
     }
 
-    // -------- GET /needs/{id} (no expand) --------
+    //GET(needs, no expand) success case
     @Test
     void get_found_noExpand() throws Exception {
         Need need = new Need("need-99", "Galactic Agent");
@@ -46,7 +47,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertSame(need, response.getBody());
     }
-
+    //GET(needs, no expand) not found case
     @Test
     void get_notFound() throws Exception {
         when(needsDAO.getNeed("missing")).thenReturn(null);
@@ -56,7 +57,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNull(response.getBody());
     }
-
+    //Get(needs, no expand) IO exception case
     @Test
     void get_handlesIOException() throws Exception {
         when(needsDAO.getNeed("boom")).thenThrow(new IOException("disk error"));
@@ -66,7 +67,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    // -------- GET /needs/{id}?expand=subscription --------
+    //Get(needs, subscription) success case
     @Test
     void get_withExpand_subscriptionPresent() throws Exception {
         Need need = new Need("need-1", "Food");
@@ -85,7 +86,7 @@ public class NeedsControllerTest {
         assertSame(need, body.get("need"));
         assertSame(sub, body.get("subscription"));
     }
-
+    //Get(needs, subscription) subscription = null case
     @Test
     void get_withExpand_noSubscriptionId_returnsNeedOnly() throws Exception {
         Need need = new Need("need-2", "Water");
@@ -98,7 +99,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertSame(need, response.getBody());
     }
-
+    //Get(needs, subscription) mismatch subscription case, only return the need
     @Test
     void get_withExpand_otherValue_returnsNeedOnly() throws Exception {
         Need need = new Need("need-3", "Shelter");
@@ -110,7 +111,7 @@ public class NeedsControllerTest {
         assertSame(need, response.getBody());
     }
 
-    // -------- GET /needs --------
+    //list() success case
     @Test
     void list_ok() throws Exception {
         Need[] needs = new Need[] {
@@ -124,7 +125,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertArrayEquals(needs, response.getBody());
     }
-
+    //list() IO exception case
     @Test
     void list_handlesIOException() throws Exception {
         when(needsDAO.getNeeds()).thenThrow(new IOException());
@@ -134,7 +135,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    // -------- GET /needs/search?q=... --------
+    //search(partial name) success case 
     @Test
     void search_ok() throws Exception {
         Need[] hits = new Need[] { new Need("n1", "Alpha") };
@@ -145,7 +146,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertArrayEquals(hits, response.getBody());
     }
-
+    //search(partial name) Not Found Exception
     @Test
     void search_handlesException() throws Exception {
         when(needsDAO.searchNeeds("x")).thenThrow(new RuntimeException("oops"));
@@ -155,7 +156,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    // -------- POST /needs --------
+    //create(need) success case
     @Test
     void create_ok_created() throws Exception {
         Need toCreate = new Need("n9","Create Me");
@@ -167,6 +168,7 @@ public class NeedsControllerTest {
         assertSame(toCreate, response.getBody());
     }
 
+    //create(need) IO Exception case
     @Test
     void create_handlesIOException() throws Exception {
         Need toCreate = new Need("n9","Create Me");
@@ -177,7 +179,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    // -------- PATCH /needs/{id} --------
+    //patch(id, update) success case
     @Test
     void patch_ok_updatesAndReturns() throws Exception {
         Need current = new Need("n7","OldName");
@@ -198,6 +200,7 @@ public class NeedsControllerTest {
         assertEquals(5, response.getBody().getQuantity());
     }
 
+    //patch(id, update) missing id case
     @Test
     void patch_notFound() throws Exception {
         when(needsDAO.getNeed("missing")).thenReturn(null);
@@ -207,6 +210,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
+    //patch(id, update) IO Exception case
     @Test
     void patch_handlesIOException() throws Exception {
         when(needsDAO.getNeed("n1")).thenThrow(new IOException());
@@ -216,7 +220,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    // -------- PUT /needs/{id} --------
+    //put(id, update) Success Case
     @Test
     void put_ok() throws Exception {
         Need incoming = new Need("ignored-by-test", "Name");
@@ -229,6 +233,7 @@ public class NeedsControllerTest {
         assertSame(updated, response.getBody());
     }
 
+    //put(id, update) need not found case
     @Test
     void put_notFound() throws Exception {
         when(needsDAO.updateNeed(any(Need.class))).thenReturn(null);
@@ -238,6 +243,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
+    //put(id, update) IO Exception case
     @Test
     void put_handlesIOException() throws Exception {
         when(needsDAO.updateNeed(any(Need.class))).thenThrow(new IOException());
@@ -247,7 +253,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    // -------- DELETE /needs/{id} --------
+    //delete(id) success case
     @Test
     void delete_noContent() throws Exception {
         when(needsDAO.deleteNeed("n1")).thenReturn(true);
@@ -257,6 +263,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
     }
 
+    //delete(id) need not found case
     @Test
     void delete_notFound() throws Exception {
         when(needsDAO.deleteNeed("n1")).thenReturn(false);
@@ -266,6 +273,7 @@ public class NeedsControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
+    //delete(id) IO Exception case
     @Test
     void delete_handlesIOException() throws Exception {
         when(needsDAO.deleteNeed("n1")).thenThrow(new IOException());
