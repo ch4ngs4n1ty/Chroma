@@ -48,8 +48,10 @@ public class UFundApiFileDAOTest {
         };
 
         // DAO.load() reads via InputStream, so stub that overload:
-        when(mockMapper.readValue(any(InputStream.class), eq(UFund[].class)))
-                .thenReturn(seed);
+        when(mockMapper.readValue(any(InputStream.class), eq(UFund[].class))).thenReturn(seed);
+        
+        ObjectWriter writer = mock(ObjectWriter.class);
+        when(mockMapper.writerWithDefaultPrettyPrinter()).thenReturn(writer);
 
         dao = new UFundApiFileDAO(DATA_FILE.toString(), mockMapper);
     }
