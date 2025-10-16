@@ -13,6 +13,7 @@ import { SubscriptionsComponent } from "./subscriptions/subscriptions.component"
 import { SubscriptionSearchComponent } from "./subscriptions-search/subscriptions-search.component";
 import { HomepageComponent } from "./homepage/homepage.component";
 
+
 // Root Angular module (used in older Angular setups)
 @NgModule({
     // Components declared in this module
@@ -27,6 +28,10 @@ import { HomepageComponent } from "./homepage/homepage.component";
 
     // Other Angular modules and standalone components to import
     imports: [
+        SubscriptionDetailComponent,
+        SubscriptionsComponent,
+        SubscriptionSearchComponent,
+        HomepageComponent
         BrowserModule,              // required for running app in browser
         FormsModule,                // for template-driven forms
         AppRoutingModule,           // routing setup
