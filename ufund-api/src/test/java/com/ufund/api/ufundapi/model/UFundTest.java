@@ -37,6 +37,7 @@ public class UFundTest {
                          TEST_PRICE, TEST_SUBSIDIZED, TEST_BUNDLE);
     }
 
+    // Edge case tests for setters
     @Test
     public void testSetTargetNull() {
         uFund.setTarget(null);
@@ -44,60 +45,70 @@ public class UFundTest {
     
     }
 
+    // Edge case test for empty values
     @Test
     public void testSetTargetEmpty() {
         uFund.setTarget(Arrays.asList());
         assertEquals(Arrays.asList(), uFund.getTarget(), "Should handle empty target list");
     }
 
+    // Edge case tests for set mbps
     @Test
     public void testSetMbpsEmpty() {
         uFund.setDownUpMbps("");
         assertEquals("", uFund.getDownUpMbps(), "Should handle empty Mbps string");
     }
 
+    // Edge case tests for set mbps
     @Test
     public void testSetPolicyEmpty() {
         uFund.setDataPolicy("");
         assertEquals("", uFund.getDataPolicy(), "Should handle empty policy string");
     }
 
+    // Edge case tests for set policy
     @Test
     public void testSetPolicyNull() {
         uFund.setDataPolicy(null);
         assertEquals(null, uFund.getDataPolicy(), "Should handle null policy");
     }
 
+    // Edge case tests for set bundle false
     @Test
     public void testSetBundleFalse() {
         uFund.setTenPercentBundleEnhancement(false);
         assertEquals(false, uFund.isTenPercentBundleEnhancement(), "Should handle false bundle");
     }
 
+    // Edge case tests for set bundle true
     @Test
     public void testSetBundleTrue() {
         uFund.setTenPercentBundleEnhancement(true);
         assertEquals(true, uFund.isTenPercentBundleEnhancement(), "Should handle true bundle");
     }
 
+    // Edge case tests for set id null
     @Test
     public void testSetIdNull() {
         uFund.setId(null);
         assertEquals(null, uFund.getId(), "Should handle null ID");
     }
 
+    // Edge case tests for set id empty
     @Test
     public void testSetIdEmpty() {
         uFund.setId("");
         assertEquals("", uFund.getId(), "Should handle empty ID");
     }
 
+    // Edge case tests for set name null
     @Test
     public void testSetNameNull() {
         uFund.setName(null);
         assertEquals(null, uFund.getName(), "Should handle null name");
     }
 
+    // Edge case tests for set name empty
     @Test
     public void testSetNameEmpty() {
         uFund.setName("");
@@ -105,6 +116,7 @@ public class UFundTest {
     }
 
 
+    // Verify state after initialization
 
     @Test 
     public void testGetters() {
