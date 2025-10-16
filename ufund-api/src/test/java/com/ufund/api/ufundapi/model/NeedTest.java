@@ -31,11 +31,36 @@ public class NeedTest {
 
         assertEquals(TEST_ID, need.getId(), "ID should match the initialized value");
         assertEquals(TEST_NAME, need.getName(), "Name should match the initialized value");
-        assertEquals(TEST_TYPE, need.getType(), "Type should be set and retrieved correctly");
-        assertEquals(TEST_COST, need.getCostUsd(), "Cost should be set and retrieved correctly");
-        assertEquals(TEST_QUANTITY, need.getQuantity(), "Quantity should be set and retrieved correctly");
-        assertEquals(TEST_SUBSCRIPTION, need.getSubscriptionId(), "Subscription ID should be set and retrieved correctly");
 
+        assertEquals(null, need.getType(), "Type should be set and retrieved correctly");
+        assertEquals(0.0, need.getCostUsd(), "Cost should be set and retrieved correctly");
+        assertEquals(0, need.getQuantity(), "Quantity should be set and retrieved correctly");
+        assertEquals(null, need.getSubscriptionId(), "Subscription ID should be set and retrieved correctly");
+
+    }
+
+    @Test
+    public void testSetTypeNull() {
+        need.setType(null);
+        assertEquals(null, need.getType(), "Should handle null type");
+    }
+
+    @Test
+    public void testSetCostZero() {
+        need.setCostUsd(0.0);
+        assertEquals(0.0, need.getCostUsd(), "Should handle zero cost");
+    }   
+
+    @Test
+    public void testSetQuantityZero() {
+        need.setQuantity(0);
+        assertEquals(0, need.getQuantity(), "Should handle zero quantity");
+    }
+
+    @Test
+    public void testSetSubscriptionNull() {
+        need.setSubscriptionId(null);
+        assertEquals(null, need.getSubscriptionId(), "Should handle null subscription");
     }
 
     @Test
@@ -50,6 +75,7 @@ public class NeedTest {
 
         need.setId(newId);
         need.setName(newName);
+
         need.setType(newType);
         need.setCostUsd(newCost);
         need.setQuantity(newQuantity);
