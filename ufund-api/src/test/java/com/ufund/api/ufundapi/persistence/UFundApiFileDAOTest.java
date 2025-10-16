@@ -4,11 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.ufund.api.ufundapi.model.UFund;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.*;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -29,6 +31,8 @@ public class UFundApiFileDAOTest {
     private ObjectMapper mockMapper;
     private UFund[] seed;
     private UFundApiFileDAO dao;
+    @TempDir
+    Path tmpDir;
 
      /**
      * Sets up a temporary file and seeds test subscriptions.
@@ -228,5 +232,123 @@ public class UFundApiFileDAOTest {
                 .thenThrow(new IOException("read failed"));
 
         assertThrows(IOException.class, () -> new UFundApiFileDAO(DATA_FILE.toString(), bad));
+    }
+
+    // ---------- load() behavior ----------
+
+    /**
+     * When the filesystem file exists and is non-empty, load() should read it and populate the DAO.
+     */
+    @Test
+    void load_fromExistingNonEmptyFile_readsAll() throws Exception {
+        ObjectMapper real = new ObjectMapper();
+
+        Path file = tmpDir.resolve("subs.json");
+        UFund[] seedData = new UFund[] {
+                make("sub-10", "Starter"),
+                make("sub-11", "Pro")
+        };
+        real.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), seedData);
+
+        UFundApiFileDAO fresh = new UFundApiFileDAO(file.toString(), real);
+        UFund[] loaded = fresh.getSubscriptions();
+
+        assertEquals(2, loaded.length);
+        assertNotNull(fresh.getSubscription("sub-10"));
+        assertEquals("Pro", fresh.getSubscription("sub-11").getName());
+    }
+
+    /**
+     * If some loaded items have blank/null IDs, load() should assign IDs and
+     * set the next numeric id strictly higher than any existing numeric suffix.
+     */
+    @Test
+    void load_assignsMissingIds_andAdvancesCounter() throws Exception {
+        ObjectMapper real = new ObjectMapper();
+
+        Path file = tmpDir.resolve("advance.json");
+        UFund[] seedData = new UFund[] {
+                make("sub-5", "Access"),
+                make(null,    "Controller (no id)")
+        };
+        real.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), seedData);
+
+        UFundApiFileDAO fresh = new UFundApiFileDAO(file.toString(), real);
+
+        // Both are present; the null-id entry now has a generated id.
+        UFund[] all = fresh.getSubscriptions();
+        assertEquals(2, all.length);
+        assertNotNull(fresh.getSubscription("sub-5"));
+
+        UFund assigned = Arrays.stream(all)
+                .filter(s -> "Controller (no id)".equals(s.getName()))
+                .findFirst().orElse(null);
+        assertNotNull(assigned);
+        assertNotNull(assigned.getId());
+        assertTrue(assigned.getId().matches("sub-\\d+"));
+
+        // Creating a new one should yield an id > 5
+        UFund created = fresh.createSubscription(new UFund());
+        assertTrue(created.getId().matches("sub-(\\d+)"));
+        int n = Integer.parseInt(created.getId().substring("sub-".length()));
+        assertTrue(n > 5, "Generated id must advance beyond existing maximum suffix");
+    }
+
+    /**
+     * If neither a file nor a classpath resource exists, load() creates the file and persists an empty array.
+     */
+    @Test
+    void load_createsFileWhenMissing() throws Exception {
+        ObjectMapper real = new ObjectMapper();
+
+        Path file = tmpDir.resolve("brand-new").resolve("subs.json");
+        assertFalse(Files.exists(file));
+
+        UFundApiFileDAO fresh = new UFundApiFileDAO(file.toString(), real);
+
+        assertEquals(0, fresh.getSubscriptions().length);
+        assertTrue(Files.exists(file), "File should be materialized by load/save()");
+
+        String content = Files.readString(file).trim();
+        assertTrue(content.startsWith("[") && content.endsWith("]"), "Should persist a JSON array");
+    }
+
+    /**
+     * If the file exists but is size 0, load() should not attempt to read it and should
+     * materialize an empty array (no classpath resource for this temp path).
+     */
+    @Test
+    void load_emptyExistingFile_materializesEmptyArray() throws Exception {
+        ObjectMapper real = new ObjectMapper();
+
+        Path file = tmpDir.resolve("empty.json");
+        Files.createDirectories(file.getParent());
+        Files.write(file, new byte[0]); // size = 0
+
+        UFundApiFileDAO fresh = new UFundApiFileDAO(file.toString(), real);
+
+        assertEquals(0, fresh.getSubscriptions().length);
+        assertTrue(Files.size(file) > 0, "Empty JSON array should have been written");
+    }
+
+    /**
+     * Malformed ids (e.g., "sub-abc") are ignored when computing next id.
+     * After load, generated ids should start at 1 if no valid numeric suffix exists.
+     */
+    @Test
+    void load_ignoresMalformedIdsForNextCounter() throws Exception {
+        ObjectMapper real = new ObjectMapper();
+
+        Path file = tmpDir.resolve("malformed.json");
+        UFund bad = make("sub-abc", "Bad id");
+        UFund blank = make("", "Blank id");
+        real.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), new UFund[]{ bad, blank });
+
+        UFundApiFileDAO fresh = new UFundApiFileDAO(file.toString(), real);
+
+        UFund created = fresh.createSubscription(new UFund());
+        assertTrue(created.getId().matches("sub-(\\d+)"));
+        int n = Integer.parseInt(created.getId().substring("sub-".length()));
+        assertTrue(n >= 1, "Counter should start from 1 when no valid numeric ids exist");
     }
 }
