@@ -117,7 +117,6 @@ public class UFundTest {
 
 
     // Verify state after initialization
-
     @Test 
     public void testGetters() {
 
