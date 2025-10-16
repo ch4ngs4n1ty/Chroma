@@ -148,6 +148,49 @@ public class UFundApiFileDAOTest {
         verify(writer, atLeastOnce()).writeValue(any(OutputStream.class), any(UFund[].class));
     }
 
+    /**
+     * If createSubscription is called with an id that already exists,
+     * the DAO should generate a new unique id and must not overwrite
+     * the existing subscription.
+     */
+    @Test
+    void createSubscription_conflictingId_generatesNew_andPreservesExisting() throws Exception {
+        // Arrange: make sure we can verify that save() wrote to disk
+        ObjectWriter writer = mock(ObjectWriter.class);
+        when(mockMapper.writerWithDefaultPrettyPrinter()).thenReturn(writer);
+
+        // Precondition: "sub-100" exists from seed ("Chroma Basic")
+        UFund existing = dao.getSubscription("sub-100");
+        assertNotNull(existing);
+        assertEquals("Chroma Basic", existing.getName());
+
+        // Act: attempt to create a *new* subscription that reuses "sub-100"
+        UFund dup = new UFund();
+        dup.setId("sub-100"); // conflicts with existing id
+        dup.setName("Should get a new id");
+        UFund created = dao.createSubscription(dup);
+
+        // Assert: a new id was generated (not the conflicting one)
+        assertNotNull(created.getId());
+        assertNotEquals("sub-100", created.getId(), "Conflicting id must be replaced with a new one");
+        assertTrue(created.getId().matches("sub-\\d+"));
+
+        // Assert: the newly created sub is persisted and retrievable by its *new* id
+        UFund fromDao = dao.getSubscription(created.getId());
+        assertNotNull(fromDao);
+        assertEquals("Should get a new id", fromDao.getName());
+
+        // Assert: the original "sub-100" entry remains untouched
+        UFund stillThere = dao.getSubscription("sub-100");
+        assertNotNull(stillThere);
+        assertEquals("Chroma Basic", stillThere.getName());
+
+        // Assert: total count increased by one and save() was invoked
+        assertEquals(4, dao.getSubscriptions().length);
+        verify(writer, atLeastOnce()).writeValue(any(OutputStream.class), any(UFund[].class));
+    }
+
+
 
     /**
      * Tests that updating an existing subscription persists the updated data to disk.

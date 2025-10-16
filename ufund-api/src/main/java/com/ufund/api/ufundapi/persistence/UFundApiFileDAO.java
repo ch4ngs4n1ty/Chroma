@@ -82,27 +82,27 @@ public class UFundApiFileDAO implements UFundDAO {
         }
 
         // Fallback to classpath resource (e.g., src/main/resources/data/subscriptions.json)
-        ClassPathResource cpr = new ClassPathResource(filename);
-        if (!cpr.exists() && filename.startsWith("data/")) {
-            cpr = new ClassPathResource("data/subscriptions.json");
-        }
-        if (cpr.exists()) {
-            try (InputStream is = cpr.getInputStream()) {
-                UFund[] list = objectMapper.readValue(is, UFund[].class);
-                for (UFund s : list) {
-                    if (s.getId() == null || s.getId().isBlank()) {
-                        s.setId(generateId());
-                    }
-                    subscriptions.put(s.getId(), s);
-                }
-                updateNextIdFromExisting(subscriptions.values());
+        // ClassPathResource cpr = new ClassPathResource(filename);
+        // if (!cpr.exists() && filename.startsWith("data/")) {
+        //     cpr = new ClassPathResource("data/subscriptions.json");
+        // }
+        // if (cpr.exists()) {
+        //     try (InputStream is = cpr.getInputStream()) {
+        //         UFund[] list = objectMapper.readValue(is, UFund[].class);
+        //         for (UFund s : list) {
+        //             if (s.getId() == null || s.getId().isBlank()) {
+        //                 s.setId(generateId());
+        //             }
+        //             subscriptions.put(s.getId(), s);
+        //         }
+        //         updateNextIdFromExisting(subscriptions.values());
 
-                // materialize to filesystem for future writes
-                ensureParentDirectoryExists(path);
-                save();
-                return;
-            }
-        }
+        //         // materialize to filesystem for future writes
+        //         ensureParentDirectoryExists(path);
+        //         save();
+        //         return;
+        //     }
+        // }
 
         // Nothing found: create empty file on disk
         ensureParentDirectoryExists(path);

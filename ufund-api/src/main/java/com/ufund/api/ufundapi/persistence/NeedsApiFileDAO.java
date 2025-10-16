@@ -68,22 +68,22 @@ public class NeedsApiFileDAO implements NeedsDAO {
                 return;
             }
         }
-        ClassPathResource cpr = new ClassPathResource(filename);
-        if (!cpr.exists() && filename.startsWith("data/")) cpr = new ClassPathResource("data/needs.json");
-        if (cpr.exists()) {
-            try (InputStream is = cpr.getInputStream()) {
-                Need[] list = objectMapper.readValue(is, Need[].class);
-                for (Need n : list) {
-                    if (n.getId() == null || n.getId().isBlank()) n.setId(generateId());
-                    needs.put(n.getId(), n);
-                }
-                updateNextIdFromExisting(needs.values());
-                // materialize to filesystem for future writes
-                ensureParentDirectoryExists(path);
-                save();
-                return;
-            }
-        }
+        // ClassPathResource cpr = new ClassPathResource(filename);
+        // if (!cpr.exists() && filename.startsWith("data/")) cpr = new ClassPathResource("data/needs.json");
+        // if (cpr.exists()) {
+        //     try (InputStream is = cpr.getInputStream()) {
+        //         Need[] list = objectMapper.readValue(is, Need[].class);
+        //         for (Need n : list) {
+        //             if (n.getId() == null || n.getId().isBlank()) n.setId(generateId());
+        //             needs.put(n.getId(), n);
+        //         }
+        //         updateNextIdFromExisting(needs.values());
+        //         // materialize to filesystem for future writes
+        //         ensureParentDirectoryExists(path);
+        //         save();
+        //         return;
+        //     }
+        // }
         ensureParentDirectoryExists(path);
         save();
     }
