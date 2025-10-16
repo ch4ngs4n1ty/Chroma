@@ -1,28 +1,32 @@
 import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
-import { Subscription } from '../subscriptions';
-import { SubscriptionService } from '../subscriptions.service';
 import { RouterModule } from '@angular/router';
-import { SubscriptionSearchComponent } from '../subscriptions-search/subscriptions-search.component';
+import { NeedsService } from '../needs.service';
+import type { Need } from '../needs';
+import { NeedsSearchComponent } from '../needs-search/needs-search.component';
+import { ProgressService } from '../progress.service';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [NgFor, NgIf, RouterModule, CommonModule, SubscriptionSearchComponent],
+  imports: [NgFor, NgIf, RouterModule, CommonModule, NeedsSearchComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
-  subscriptions: Subscription[] = [];
+  needs: Need[] = [];
 
-  constructor(private subscriptionService: SubscriptionService) {}
+  constructor(private needsService: NeedsService, private progress: ProgressService) {}
 
   ngOnInit(): void {
-    this.getSubscriptions();
+    this.getNeeds();
   }
 
-  getSubscriptions(): void {
-    this.subscriptionService.getSubscriptions()
-      .subscribe(list => (this.subscriptions = list.slice(1, 5)));
+  getNeeds(): void {
+    this.needsService.getNeeds().subscribe(list => (this.needs = list.slice(0, 4)));
+  }
+
+  remember(n: Need) {
+    this.progress.upsertFeature('needs', { lastFromDashboardId: n.id });
   }
 }

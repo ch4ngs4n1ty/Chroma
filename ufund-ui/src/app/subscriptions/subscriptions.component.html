@@ -1,18 +1,60 @@
-<h2>My Products</h2>
+<section class="subs-header">
+  <div class="title-wrap">
+    <h1>Subscriptions</h1>
+    <p class="subtitle">Create and manage internet plans with a clean, minimal UI.</p>
+  </div>
 
-<div>
-  <label for="new-subscription">Product name: </label>
-  <input placeholder="Add product..." id="new-subscription" #subscriptionName />
-  <button type="button" class="add-button" (click)="add(subscriptionName.value); subscriptionName.value=''">
-    Add Product
+  <div class="meta">
+    <div class="pill">
+      <span class="dot"></span>
+      <span>{{ subscriptions?.length || 0 }} total</span>
+    </div>
+  </div>
+</section>
+
+<div class="actions">
+  <label for="new-subscription" class="visually-hidden">Subscription name</label>
+  <input
+    id="new-subscription"
+    placeholder="Add subscription..."
+    [(ngModel)]="draftName"
+    (ngModelChange)="onDraftChange($event)" />
+  <button
+    type="button"
+    class="add-button"
+    (click)="add(draftName); draftName=''">
+    + Add
   </button>
 </div>
 
-<ul class="subscriptions">
+<!-- Empty state -->
+<div class="empty" *ngIf="!subscriptions || subscriptions.length === 0">
+  <div class="empty-card">
+    <div class="empty-icon">📦</div>
+    <h3>No subscriptions yet</h3>
+    <p>Start by creating your first subscription using the field above.</p>
+  </div>
+</div>
+
+<!-- Subscriptions grid -->
+<ul class="subscriptions" *ngIf="subscriptions && subscriptions.length">
   <li *ngFor="let s of subscriptions">
-    <a [routerLink]="['/detail', s.id]">
-      <span class="badge">{{ s.id }}</span> {{ s.name }}
+    <a [routerLink]="['/detail', s.id]" class="card">
+      <div class="card-top">
+        <span class="badge">{{ s.id }}</span>
+        <span class="chev">→</span>
+      </div>
+      <div class="card-title">{{ s.name }}</div>
+      <div class="card-meta">Open details</div>
+      <span class="shine" aria-hidden="true"></span>
     </a>
-    <button type="button" class="delete" title="delete subscription" (click)="delete(s)">x</button>
+
+    <button
+      type="button"
+      class="delete"
+      title="Delete subscription"
+      (click)="delete(s)">
+      ✕
+    </button>
   </li>
 </ul>

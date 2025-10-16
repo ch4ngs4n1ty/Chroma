@@ -1,5 +1,13 @@
+<!-- Section title -->
 <h2>Top Products</h2>
-<div class="subscriptions-menu">
-  <a *ngFor="let s of subscriptions" [routerLink]="['/detail', s.id]">{{ s.name }}</a>
+
+<!-- Loop through needs and make them clickable -->
+<div class="needs-menu">
+  <!-- routerLink = navigate to detail page -->
+  <a *ngFor="let n of needs" [routerLink]="['/need', n.id]">
+    {{ n.name }}
+  </a>
 </div>
-<app-subscription-search></app-subscription-search>
+
+<!-- Search bar component for needs -->
+<app-needs-search></app-needs-search>

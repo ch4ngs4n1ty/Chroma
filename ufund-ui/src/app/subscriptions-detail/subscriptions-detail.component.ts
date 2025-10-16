@@ -7,38 +7,41 @@ import { SubscriptionService } from '../subscriptions.service';
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'app-subscription-detail',
+  selector: 'app-subscription-detail', // HTML tag <app-subscription-detail>
   standalone: true,
   imports: [FormsModule, NgIf, UpperCasePipe, RouterModule, CommonModule],
   templateUrl: './subscriptions-detail.component.html',
   styleUrls: ['./subscriptions-detail.component.css']
 })
 export class SubscriptionDetailComponent {
-  subscription: Subscription | undefined;
+  subscription: Subscription | undefined; // holds selected subscription details
 
   constructor(
-    private route: ActivatedRoute,
-    private subscriptionService: SubscriptionService,
-    private location: Location
+    private route: ActivatedRoute,           // gets ID from URL
+    private subscriptionService: SubscriptionService, // fetch subscription
+    private location: Location               // go back to previous page
   ) {}
 
   ngOnInit(): void {
-    this.getSubscription();
+    this.getSubscription(); // load subscription info
   }
 
+  // fetch a subscription by ID from the route
   getSubscription(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
-    this.subscriptionService.getSubscription(id).subscribe(s => (this.subscription = s));
+    this.subscriptionService.getSubscription(id)
+      .subscribe(s => (this.subscription = s));
   }
 
+  // go back in history
   goBack(): void {
     this.location.back();
   }
 
+  // save updated subscription data
   save(): void {
     if (this.subscription) {
-      this.subscriptionService
-        .updateSubscription(this.subscription)
+      this.subscriptionService.updateSubscription(this.subscription)
         .subscribe(() => this.goBack());
     }
   }

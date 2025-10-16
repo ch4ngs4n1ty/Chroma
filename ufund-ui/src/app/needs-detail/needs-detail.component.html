@@ -1,0 +1,40 @@
+<!-- Only show when loaded -->
+<div *ngIf="need">
+  <h2>{{ need.name | uppercase }} Details</h2>
+
+  <!-- Read-only basics -->
+  <div><strong>ID:</strong> {{ need.id }}</div>
+
+  <hr />
+
+  <!-- Editable fields -->
+  <div class="field">
+    <label for="need-name"><strong>Name:</strong></label>
+    <input id="need-name" [(ngModel)]="need.name" placeholder="name" />
+  </div>
+
+  <div class="field">
+    <label for="need-type"><strong>Type:</strong></label>
+    <input id="need-type" [(ngModel)]="need.type" placeholder="hardware or service" />
+  </div>
+
+  <div class="field">
+    <label for="need-cost"><strong>Cost (USD):</strong></label>
+    <input id="need-cost" type="number" min="0" step="0.01" [(ngModel)]="need.cost_usd" />
+  </div>
+
+  <div class="field">
+    <label for="need-qty"><strong>Quantity:</strong></label>
+    <input id="need-qty" type="number" min="0" step="1" [(ngModel)]="need.quantity" />
+  </div>
+
+  <div class="field">
+    <label for="need-sub"><strong>Linked Subscription ID:</strong></label>
+    <input id="need-sub" [(ngModel)]="need.subscription_id" placeholder="e.g., sub-200" />
+  </div>
+
+  <hr />
+
+  <button type="button" (click)="goBack()">Go back</button>
+  <button type="button" (click)="save()">Save</button>
+</div>

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HeroSearchComponent } from './subscriptions-search.component';
+import { SubscriptionSearchComponent } from './subscriptions-search.component';
 
-describe('HeroSearchComponent', () => {
-  let component: HeroSearchComponent;
-  let fixture: ComponentFixture<HeroSearchComponent>;
+describe('SubscriptionSearchComponent', () => {
+  let component: SubscriptionSearchComponent;
+  let fixture: ComponentFixture<SubscriptionSearchComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeroSearchComponent]
+      imports: [SubscriptionSearchComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(HeroSearchComponent);
+    fixture = TestBed.createComponent(SubscriptionSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
