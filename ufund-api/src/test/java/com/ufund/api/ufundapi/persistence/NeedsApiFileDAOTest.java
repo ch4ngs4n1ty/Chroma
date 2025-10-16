@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -241,5 +242,132 @@ public class NeedsApiFileDAOTest {
                 .thenThrow(new IOException("read failed"));
 
         assertThrows(IOException.class, () -> new NeedsApiFileDAO(file.toString(), mapper));
+    }
+
+    // ---------- load() behavior ----------
+
+    /**
+     * When the filesystem file exists and is non-empty, load() should read it and populate the DAO.
+     */
+    @Test
+    public void testLoad_FromExistingNonEmptyFile() throws IOException {
+        ObjectMapper real = new ObjectMapper();
+
+        Need[] seed = new Need[] {
+                new Need("need-10", "Switch"),
+                new Need("need-11", "Patch cable")
+        };
+        // Write seed file directly (non-empty)
+        real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
+
+        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+        Need[] loaded = dao.getNeeds();
+
+        assertEquals(2, loaded.length, "Should read the two seeded needs from file");
+        assertNotNull(dao.getNeed("need-10"));
+        assertEquals("Patch cable", dao.getNeed("need-11").getName());
+    }
+
+    /**
+     * If some loaded items have blank/null IDs, load() should assign IDs and
+     * set the next numeric id strictly higher than any existing numeric suffix.
+     */
+    @Test
+    public void testLoad_AssignsMissingIdsAndAdvancesCounter() throws IOException {
+        ObjectMapper real = new ObjectMapper();
+
+        // One has a proper id (need-5), one has blank id to force assignment during load
+        Need[] seed = new Need[] {
+                new Need("need-5", "Access Point"),
+                new Need(null, "Controller (no id in file)")
+        };
+        real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
+
+        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+
+        // Both should be present, and the previously null id should now be non-null
+        Need[] afterLoad = dao.getNeeds();
+        assertEquals(2, afterLoad.length);
+
+        Need withId = dao.getNeed("need-5");
+        assertNotNull(withId, "Existing id must remain addressable");
+
+        // Find the other (the one that had null id) by name and verify it now has an id
+        Need assigned = Arrays.stream(afterLoad).filter(n -> "Controller (no id in file)".equals(n.getName())).findFirst().orElse(null);
+        assertNotNull(assigned, "Second item should be present");
+        assertNotNull(assigned.getId(), "Missing id should be assigned during load");
+        assertTrue(assigned.getId().matches("need-\\d+"), "Assigned id should follow 'need-<num>'");
+
+        // Now create a brand-new Need; its id should be > 5 (max existing numeric suffix)
+        Need created = dao.createNeed(new Need(null, "New Thing"));
+        assertTrue(created.getId().matches("need-(\\d+)"));
+        int k = Integer.parseInt(created.getId().substring("need-".length()));
+        assertTrue(k > 5, "Generated id must advance beyond existing maximum suffix");
+    }
+
+    /**
+     * If neither a file nor a classpath resource exists for the given filename,
+     * load() should create the file and persist an empty array.
+     */
+    @Test
+    public void testLoad_CreatesFileWhenMissing() throws IOException {
+        ObjectMapper real = new ObjectMapper();
+
+        // Use a file under the temp dir that doesn't exist yet
+        Path neverExisted = tmp.resolve("brand-new-folder").resolve("brand-new-needs.json");
+        assertFalse(Files.exists(neverExisted));
+
+        NeedsApiFileDAO dao = new NeedsApiFileDAO(neverExisted.toString(), real);
+
+        // DAO should be empty and the file should now exist with an empty array persisted
+        assertEquals(0, dao.getNeeds().length);
+        assertTrue(Files.exists(neverExisted), "File should be materialized by load/save()");
+
+        String content = Files.readString(neverExisted).trim();
+        // Jackson pretty printer will write either "[]\n" or pretty JSON for empty list
+        assertTrue(content.startsWith("[") && content.endsWith("]"), "Should persist a JSON array");
+    }
+
+    /**
+     * If the file exists but is size 0, load() should not try to read it and should
+     * fall through to saving an empty array (since no classpath resource matches our temp path).
+     */
+    @Test
+    public void testLoad_EmptyExistingFile_MaterializesEmptyArray() throws IOException {
+        ObjectMapper real = new ObjectMapper();
+
+        // Create an empty file (size 0)
+        Files.createDirectories(dataFile.getParent());
+        Files.write(dataFile, new byte[0]); // size = 0
+
+        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+        assertEquals(0, dao.getNeeds().length, "No items expected");
+
+        // File should now contain a valid empty JSON array instead of size 0
+        long size = Files.size(dataFile);
+        assertTrue(size > 0, "Empty array should have been written to the file");
+    }
+
+    /**
+     * Malformed ids (e.g., "need-abc") are ignored when computing the next id.
+     * After load, generated ids should start at 1 if no valid numeric suffixes exist.
+     */
+    @Test
+    public void testLoad_IgnoresMalformedIdsForNextCounter() throws IOException {
+        ObjectMapper real = new ObjectMapper();
+
+        Need[] seed = new Need[] {
+                new Need("need-abc", "Bad id"),
+                new Need("", "Blank id will be assigned on load")
+        };
+        real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
+
+        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+
+        // After load, one item got a new valid id; none had valid numeric suffixes originally
+        Need created = dao.createNeed(new Need(null, "First legit"));
+        assertTrue(created.getId().matches("need-(\\d+)"));
+        int n = Integer.parseInt(created.getId().substring("need-".length()));
+        assertTrue(n >= 1, "Counter should start from 1 when no valid numeric ids exist");
     }
 }
