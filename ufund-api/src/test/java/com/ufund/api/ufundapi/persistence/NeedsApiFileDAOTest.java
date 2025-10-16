@@ -64,8 +64,10 @@ public class NeedsApiFileDAOTest {
         testNeeds[1] = new Need("need-68", "Wifi USB adapter");
         testNeeds[2] = new Need("need-69", "Dual-band Mesh Wifi");
 
-        when(mockObjectMapper.readValue(any(InputStream.class), eq(Need[].class)))
-                .thenReturn(testNeeds);
+        when(mockObjectMapper.readValue(any(InputStream.class), eq(Need[].class))).thenReturn(testNeeds);
+
+        ObjectWriter writer = mock(ObjectWriter.class);
+        when(mockObjectMapper.writerWithDefaultPrettyPrinter()).thenReturn(writer);
 
         needsFileDAO = new NeedsApiFileDAO(dataFile.toString(), mockObjectMapper);
     }
