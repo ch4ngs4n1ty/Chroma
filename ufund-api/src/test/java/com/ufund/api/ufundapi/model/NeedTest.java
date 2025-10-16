@@ -1,3 +1,10 @@
+/**
+ * 
+ * Unit tests for the Need model class.
+ * @author Ethan Chang
+ * 
+ */
+
 package com.ufund.api.ufundapi.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -5,6 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+
+// Tagging this class as a Model-Test for categorization
 @Tag("Model-Test")
 public class NeedTest {
 
@@ -26,6 +35,7 @@ public class NeedTest {
 
     }
 
+    // Verify initial state after construction
     @Test
     public void testGetters() {
 
@@ -39,30 +49,35 @@ public class NeedTest {
 
     }
 
+    // Edge case tests for set type
     @Test
     public void testSetTypeNull() {
         need.setType(null);
         assertEquals(null, need.getType(), "Should handle null type");
     }
 
+    // Edge case tests for set test cost
     @Test
     public void testSetCostZero() {
         need.setCostUsd(0.0);
         assertEquals(0.0, need.getCostUsd(), "Should handle zero cost");
     }   
 
+    // Edge case tests for set quantity
     @Test
     public void testSetQuantityZero() {
         need.setQuantity(0);
         assertEquals(0, need.getQuantity(), "Should handle zero quantity");
     }
 
+    // Edge case tests for set subscription
     @Test
     public void testSetSubscriptionNull() {
         need.setSubscriptionId(null);
         assertEquals(null, need.getSubscriptionId(), "Should handle null subscription");
     }
 
+    // Verify state after using setters
     @Test
     public void testSetters() {
 
@@ -89,6 +104,5 @@ public class NeedTest {
         assertEquals(newSubscription, need.getSubscriptionId(), "Subscription ID should be updated correctly");
 
     }
-
 
 }

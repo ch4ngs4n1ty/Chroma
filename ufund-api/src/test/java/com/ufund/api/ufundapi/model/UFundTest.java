@@ -37,6 +37,75 @@ public class UFundTest {
                          TEST_PRICE, TEST_SUBSIDIZED, TEST_BUNDLE);
     }
 
+    @Test
+    public void testSetTargetNull() {
+        uFund.setTarget(null);
+        assertEquals(null, uFund.getTarget(), "Should handle null target");
+    
+    }
+
+    @Test
+    public void testSetTargetEmpty() {
+        uFund.setTarget(Arrays.asList());
+        assertEquals(Arrays.asList(), uFund.getTarget(), "Should handle empty target list");
+    }
+
+    @Test
+    public void testSetMbpsEmpty() {
+        uFund.setDownUpMbps("");
+        assertEquals("", uFund.getDownUpMbps(), "Should handle empty Mbps string");
+    }
+
+    @Test
+    public void testSetPolicyEmpty() {
+        uFund.setDataPolicy("");
+        assertEquals("", uFund.getDataPolicy(), "Should handle empty policy string");
+    }
+
+    @Test
+    public void testSetPolicyNull() {
+        uFund.setDataPolicy(null);
+        assertEquals(null, uFund.getDataPolicy(), "Should handle null policy");
+    }
+
+    @Test
+    public void testSetBundleFalse() {
+        uFund.setTenPercentBundleEnhancement(false);
+        assertEquals(false, uFund.isTenPercentBundleEnhancement(), "Should handle false bundle");
+    }
+
+    @Test
+    public void testSetBundleTrue() {
+        uFund.setTenPercentBundleEnhancement(true);
+        assertEquals(true, uFund.isTenPercentBundleEnhancement(), "Should handle true bundle");
+    }
+
+    @Test
+    public void testSetIdNull() {
+        uFund.setId(null);
+        assertEquals(null, uFund.getId(), "Should handle null ID");
+    }
+
+    @Test
+    public void testSetIdEmpty() {
+        uFund.setId("");
+        assertEquals("", uFund.getId(), "Should handle empty ID");
+    }
+
+    @Test
+    public void testSetNameNull() {
+        uFund.setName(null);
+        assertEquals(null, uFund.getName(), "Should handle null name");
+    }
+
+    @Test
+    public void testSetNameEmpty() {
+        uFund.setName("");
+        assertEquals("", uFund.getName(), "Should handle empty name");
+    }
+
+
+
     @Test 
     public void testGetters() {
 
@@ -51,6 +120,7 @@ public class UFundTest {
 
     }
 
+    // Verify state after using setters
     @Test
     public void testSetters() {
 
