@@ -1,7 +1,8 @@
 package com.ufund.api.ufundapi.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Domain object for a UFund subscription.
@@ -83,11 +84,5 @@ public class UFund {
     public boolean isTenPercentBundleEnhancement() { return tenPercentBundleEnhancement; }
     public void setTenPercentBundleEnhancement(boolean tenPercentBundleEnhancement) {
         this.tenPercentBundleEnhancement = tenPercentBundleEnhancement;
-    }
-
-    @Override
-    public String toString() {
-        return String.format(STRING_FORMAT, id, name, target, downUpMbps, dataPolicy,
-                monthlyPriceUsd, subsidizedPriceUsd, tenPercentBundleEnhancement);
     }
 }

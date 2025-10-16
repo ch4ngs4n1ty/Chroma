@@ -3,16 +3,24 @@
  * @author Kai Fan
  */
 package com.ufund.api.ufundapi.controller;
-import com.ufund.api.ufundapi.model.UFund;
-import com.ufund.api.ufundapi.persistence.UFundDAO;
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import java.io.IOException;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+
+import com.ufund.api.ufundapi.model.UFund;
+import com.ufund.api.ufundapi.persistence.UFundDAO;
 
 
 @Tag("Controller-tier")
