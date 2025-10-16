@@ -12,8 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.ufund.api.ufundapi.model.Need;
-
 // Tagging this class as a Model-Test for categorization
 @Tag("Model-Test")
 public class NeedTest {
