@@ -370,4 +370,58 @@ public class NeedsApiFileDAOTest {
         int n = Integer.parseInt(created.getId().substring("need-".length()));
         assertTrue(n >= 1, "Counter should start from 1 when no valid numeric ids exist");
     }
+
+
+        // ---------- createNeed id assignment rules ----------
+
+        /**
+         * If id is null, createNeed should assign a generated id.
+         */
+        @Test
+        public void testCreateNeed_AssignsId_WhenNull() throws IOException {
+            Need created = needsFileDAO.createNeed(new Need(null, "Ethernet coupler"));
+            assertNotNull(created.getId(), "Id should be generated when null");
+            assertTrue(created.getId().startsWith("need-"));
+            // And it should be retrievable by that id
+            assertEquals("Ethernet coupler", needsFileDAO.getNeed(created.getId()).getName());
+        }
+
+        /**
+         * If id is blank, createNeed should assign a generated id.
+         */
+        @Test
+        public void testCreateNeed_AssignsId_WhenBlank() throws IOException {
+            Need created = needsFileDAO.createNeed(new Need("   ", "RJ45 Crimper"));
+            assertNotNull(created.getId(), "Id should be generated when blank");
+            assertTrue(created.getId().startsWith("need-"));
+            assertEquals("RJ45 Crimper", needsFileDAO.getNeed(created.getId()).getName());
+        }
+
+        /**
+         * If id duplicates an existing one, createNeed should generate a new (different) id.
+         */
+        @Test
+        public void testCreateNeed_AssignsNewId_WhenDuplicate() throws IOException {
+            // "need-68" exists from setup
+            Need created = needsFileDAO.createNeed(new Need("need-68", "Another Wifi USB adapter"));
+            assertNotNull(created.getId());
+            assertTrue(created.getId().startsWith("need-"));
+            assertFalse("need-68".equals(created.getId()), "Duplicate id must be replaced");
+            // Original should remain intact
+            assertEquals("Wifi USB adapter", needsFileDAO.getNeed("need-68").getName());
+            // New one must also exist
+            assertEquals("Another Wifi USB adapter", needsFileDAO.getNeed(created.getId()).getName());
+        }
+
+        /**
+         * If id is provided and unique, createNeed should preserve it (no reassignment).
+         */
+        @Test
+        public void testCreateNeed_PreservesProvidedUniqueId() throws IOException {
+            Need withCustomId = new Need("need-777", "LTE Antenna");
+            Need created = needsFileDAO.createNeed(withCustomId);
+            assertEquals("need-777", created.getId(), "Unique caller-supplied id should be preserved");
+            assertNotNull(needsFileDAO.getNeed("need-777"));
+            assertEquals("LTE Antenna", needsFileDAO.getNeed("need-777").getName());
+        }
 }
