@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 //test begins here
@@ -192,12 +193,18 @@ public class NeedsControllerTest {
         Map<String,Object> patch = new HashMap<>();
         patch.put("name", "NewName");
         patch.put("quantity", 5);
+        patch.put("type", "t1");
+        patch.put("cost_usd", 100);
+        patch.put("subscription_id", "s1");
 
         ResponseEntity<Need> response = controller.patch("n7", patch);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("NewName", response.getBody().getName());
         assertEquals(5, response.getBody().getQuantity());
+        assertEquals("t1", response.getBody().getType());
+        assertEquals(100, response.getBody().getCostUsd());
+        assertEquals("s1", response.getBody().getSubscriptionId());
     }
 
     //patch(id, update) missing id case
