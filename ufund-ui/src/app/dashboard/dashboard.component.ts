@@ -5,6 +5,7 @@ import { NeedsService } from '../needs.service';
 import type { Need } from '../needs';
 import { NeedsSearchComponent } from '../needs-search/needs-search.component';
 import { ProgressService } from '../progress.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,7 +17,7 @@ import { ProgressService } from '../progress.service';
 export class DashboardComponent implements OnInit {
   needs: Need[] = [];
 
-  constructor(private needsService: NeedsService, private progress: ProgressService) {}
+  constructor(private needsService: NeedsService, private progress: ProgressService, private location: Location) {}
 
   ngOnInit(): void {
     this.getNeeds();
@@ -29,4 +30,10 @@ export class DashboardComponent implements OnInit {
   remember(n: Need) {
     this.progress.upsertFeature('needs', { lastFromDashboardId: n.id });
   }
+
+  goBack(): void {
+    this.location.back();
+  }
 }
+
+
