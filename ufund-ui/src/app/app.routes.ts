@@ -7,6 +7,8 @@ import { SubscriptionsComponent } from './subscriptions/subscriptions.component'
 import { SubscriptionDetailComponent } from './subscriptions-detail/subscriptions-detail.component';
 import { HomepageComponent } from './homepage/homepage.component';
 import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
+import { LoginComponent } from './login/login.component';
+import { RegisterComponent } from './register/register.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -20,6 +22,10 @@ export const routes: Routes = [
 
   // Needs
   { path: 'need/:id', component: NeedsDetailComponent },
+
+  // register / login
+  { path: 'register', component: RegisterComponent},
+  { path: 'login', component: LoginComponent},
 
   // Optional: simple 404 fallback
   { path: '**', redirectTo: 'home' },
