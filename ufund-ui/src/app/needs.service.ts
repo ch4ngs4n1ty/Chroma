@@ -3,20 +3,11 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { MessageService } from './message.service';
-
-// If you already have a Need model file, import it instead of redefining here.
-export interface Need {
-  id: string;                 // e.g., "need-001"
-  name: string;               // e.g., "4G/5G Hotspot"
-  type: string;               // e.g., "hardware" | "service"
-  cost_usd: number;           // e.g., 79.99
-  quantity: number;           // e.g., 15
-  subscription_id?: string;   // optional: link to a subscription (e.g., "sub-200")
-}
+import { Need } from './needs';
 
 @Injectable({ providedIn: 'root' })
 export class NeedsService {
-  // Match your backend controller path
+  // Match backend controller path
   private needsUrl = 'http://localhost:8080/needs';
 
   httpOptions = {
