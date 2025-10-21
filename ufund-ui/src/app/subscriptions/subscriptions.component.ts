@@ -7,6 +7,7 @@ import { SubscriptionService } from '../subscriptions.service';
 import { MessageService } from '../message.service';
 import { RouterModule } from '@angular/router';
 import { ProgressService } from '../progress.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-subscriptions', // HTML tag <app-subscriptions>
@@ -23,7 +24,8 @@ export class SubscriptionsComponent implements OnInit {
   constructor(
     private subscriptionService: SubscriptionService, // fetch data
     private messageService: MessageService ,           // log messages
-    private progress: ProgressService                 // data persistence
+    private progress: ProgressService,                 // data persistence
+    private location: Location                         // location
   ) {}
 
   ngOnInit(): void {
@@ -86,5 +88,11 @@ export class SubscriptionsComponent implements OnInit {
     const selectedId = this.selected?.id === s.id ? undefined : this.selected?.id;
     if (this.selected?.id === s.id) this.selected = undefined;
     this.progress.upsertFeature('subscriptions', { draftName: this.draftName, selectedId });
+  }
+
+
+  // back button
+  goBack(): void {
+    this.location.back();
   }
 }
