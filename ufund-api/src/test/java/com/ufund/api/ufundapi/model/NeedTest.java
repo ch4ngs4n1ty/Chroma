@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 // Tagging this class as a Model-Test for categorization
+// Testing all of the setters and getters of the Need class
 @Tag("Model-Test")
 public class NeedTest {
 

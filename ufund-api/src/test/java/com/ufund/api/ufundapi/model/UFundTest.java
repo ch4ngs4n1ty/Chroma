@@ -13,10 +13,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.ufund.api.ufundapi.model.UFund;
-
 
 //Model Test Initialization
+//Testing all of the setters and getters of the UFund class
+
 @Tag("Model-Test")
 public class UFundTest {
 
