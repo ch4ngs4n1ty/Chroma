@@ -1,4 +1,4 @@
-# U-Fund:  _____ _replace with your particular fundraising type_ _____
+# U-Fund:  Charitable Crowdfunding Platform
 # Modify this document to expand any and all sections that are applicable for a better understanding from your users/testers/collaborators (remove this comment and other instructions areas for your FINAL release)
 
 An online U-Fund system built in Java **24** and Angular
@@ -23,7 +23,7 @@ An online U-Fund system built in Java **24** and Angular
 
 1. Clone the repository and go to the root directory.
 2. Execute `mvn compile exec:java`  in root/ufund-api
-3. Open in your browser `http://localhost:8080/subscriptions`
+3. Open in your browser `http://localhost:8080/`
 4. Execute `ng serve --open` in root/ufund-ui
 
 ## Known bugs and disclaimers
