@@ -64,11 +64,11 @@ export class RegisterComponent {
       password,
       role: 'user'
     }).subscribe({
-      next: () => {
+      next: () => {  // after successful registration
         this.saving = false;
-        this.router.navigate(['/login']);
+        this.router.navigate(['/login'], { queryParams: {registered: 'true'} });  
       },
-      error: (e) => {
+      error: (e) => {  // error
         this.saving = false;
         const msg = e?.error?.error || 'Failed to register. Please try again.';
         this.error = msg;
