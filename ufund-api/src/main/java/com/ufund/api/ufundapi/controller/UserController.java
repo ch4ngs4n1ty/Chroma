@@ -1,287 +1,138 @@
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.model.User;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ufund.api.ufundapi.model.Users;
 import com.ufund.api.ufundapi.persistence.UserDAO;
-import org.springframework.http.*;
-import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * REST controller that handles HTTP requests related to {@link User} resources.
- * <p>
- * Provides CRUD operations for user accounts, along with validation logic to:
- * <ul>
- *   <li>Reserve the username {@code admin}</li>
- *   <li>Ensure that usernames and emails are unique (case-insensitive)</li>
- * </ul>
- * </p>
- *
- * <h2>Supported Endpoints</h2>
- * <ul>
- *   <li>GET /users — Retrieve all users</li>
- *   <li>GET /users/{id} — Retrieve a user by ID</li>
- *   <li>GET /users/search?q=term — Search users by name or email</li>
- *   <li>POST /users — Create a new user (with validation)</li>
- *   <li>PATCH /users/{id} — Partially update user information</li>
- *   <li>PUT /users/{id} — Fully update an existing user</li>
- *   <li>DELETE /users/{id} — Delete a user by ID</li>
- * </ul>
- *
- * <h2>Validation Rules</h2>
- * <ul>
- *   <li>Usernames and emails are unique (case-insensitive).</li>
- *   <li>The username {@code admin} is reserved and cannot be created or updated.</li>
- * </ul>
- *
- * <h2>HTTP Status Codes</h2>
- * <ul>
- *   <li>200 OK — Successful retrieval or update</li>
- *   <li>201 CREATED — User created successfully</li>
- *   <li>204 NO CONTENT — User deleted successfully</li>
- *   <li>404 NOT FOUND — User not found</li>
- *   <li>409 CONFLICT — Username or email already in use / reserved username</li>
- *   <li>500 INTERNAL SERVER ERROR — I/O or persistence error</li>
- * </ul>
- */
-@CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping("/users")
+@RequestMapping("users") 
 public class UserController {
     private static final Logger LOG = Logger.getLogger(UserController.class.getName());
-    private final UserDAO userDao;
+    private UserDAO userDAO;
 
-    /**
-     * Constructs a {@code UserController} with the specified DAO dependency.
-     *
-     * @param userDao the {@link UserDAO} used for user persistence
-     */
-    public UserController(UserDAO userDao) {
-        this.userDao = userDao;
+    
+    public UserController(UserDAO userDAO) {
+        this.userDAO = userDAO;
     }
 
-    /**
-     * Retrieves all existing {@link User} objects.
-     *
-     * @return HTTP 200 with a list of users, or 500 on server error
-     */
+    @CrossOrigin(origins = "http://localhost:4200")
+    @GetMapping("/login")
+
+    
+	public ResponseEntity<Users> loginUser(@RequestParam("username") String username, @RequestParam("password") String password){
+		LOG.info("GET /users/login?username=" + username + "&password=" + password);
+		Users user = userDAO.login(username, password);
+        if (user != null) {
+        	return new ResponseEntity<Users>(user, HttpStatus.OK);
+        } else {
+        	return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+	}
+
+
+    @GetMapping("/{username}")
+    public ResponseEntity<Users> getUser(@PathVariable String username) {
+        LOG.info("GET /users/" + username);
+        try {
+            Users user = userDAO.getUser(username);
+            if (user != null)
+                return new ResponseEntity<Users>(user,HttpStatus.OK);
+            else
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        catch(IOException e) {
+            LOG.log(Level.SEVERE,e.getLocalizedMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+  
     @GetMapping("")
-    public ResponseEntity<User[]> list() {
-        try {
-            return new ResponseEntity<>(userDao.getUsers(), HttpStatus.OK);
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
+    public ResponseEntity<Users[]> getUsers() {
+        LOG.info("GET /users");
 
-    /**
-     * Retrieves a specific {@link User} by ID.
-     *
-     * @param id the ID of the user to retrieve
-     * @return HTTP 200 with the user if found, 404 if not found, or 500 on error
-     */
-    @GetMapping("/{id}")
-    public ResponseEntity<User> get(@PathVariable String id) {
         try {
-            User u = userDao.getUser(id);
-            if (u == null)
+            Users[] user = userDAO.getUsers(null);
+            if (user!= null)
+                return new ResponseEntity<Users[]>(user,HttpStatus.OK);
+            else
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-            return new ResponseEntity<>(u, HttpStatus.OK);
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getMessage());
+        }
+        catch(IOException e) {
+            LOG.log(Level.SEVERE,e.getLocalizedMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    /**
-     * Searches for users whose username or email contains the provided query string.
-     *
-     * @param q optional search term (case-insensitive)
-     * @return HTTP 200 with matching users, or 500 on server error
-     */
-    @GetMapping("/search")
-    public ResponseEntity<User[]> search(@RequestParam(name = "q", required = false) String q) {
+    @GetMapping("/")
+    public ResponseEntity<Users[]> searchUsers(@RequestParam String username) {
+        LOG.info("GET /users/?username="+username);
         try {
-            return new ResponseEntity<>(userDao.searchUsers(q), HttpStatus.OK);
-        } catch (Exception e) {
-            LOG.log(Level.SEVERE, e.getMessage());
+            Users[] users = userDAO.getUsers(username);
+            if (users != null)
+                return new ResponseEntity<Users[]>(users,HttpStatus.OK);
+            else
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        catch(IOException e) {
+            LOG.log(Level.SEVERE,e.getLocalizedMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    /**
-     * Creates a new {@link User}, enforcing unique username/email and reserved-name rules.
-     *
-     * @param user the {@link User} object to create
-     * @return HTTP 201 with the created user, 409 on conflict, or 500 on error
-     */
     @PostMapping("")
-    public ResponseEntity<?> create(@RequestBody User user) {
+    public ResponseEntity<String> createUser(@RequestParam("username") String username, @RequestParam("password") String password) {
+        LOG.info("POST /users?username=" + username+"&password=" +password+"");
         try {
-            // Normalize and validate input
-            String username = user.getUsername() == null ? "" : user.getUsername().trim();
-            String email = user.getEmail() == null ? "" : user.getEmail().trim();
-
-            // Reserved username check
-            if ("admin".equalsIgnoreCase(username)) {
-                return conflict("Username 'admin' is reserved.");
+            Users checkUser = userDAO.getUser(username);
+            if(checkUser != null){
+                return new ResponseEntity<>(HttpStatus.CONFLICT);
             }
 
-            // Uniqueness validation
-            for (User existing : userDao.getUsers()) {
-                if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(username)) {
-                    return conflict("Username is already taken.");
-                }
-                if (existing.getEmail() != null && existing.getEmail().equalsIgnoreCase(email)) {
-                    return conflict("Email is already in use.");
-                }
-            }
-
-            // Proceed with creation
-            user.setUsername(username);
-            user.setEmail(email);
-            User created = userDao.createUser(user);
-            return new ResponseEntity<>(created, HttpStatus.CREATED);
-
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getMessage());
+            userDAO.createUser(username, password);
+            return new ResponseEntity<>(username, HttpStatus.CREATED);
+        }
+        catch(IOException e) {
+            LOG.log(Level.SEVERE,e.getLocalizedMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    /**
-     * Partially updates fields of an existing {@link User}.
-     * <p>
-     * Supports updates to username, email, password, and role. Reserved username and uniqueness
-     * validation are enforced.
-     * </p>
-     *
-     * @param id    the ID of the user to update
-     * @param patch a map of fields and new values to apply
-     * @return HTTP 200 with updated user, 404 if not found, 409 on conflict, or 500 on error
-     */
-    @PatchMapping("/{id}")
-    public ResponseEntity<?> patch(@PathVariable String id, @RequestBody Map<String, Object> patch) {
+    @DeleteMapping("/{username}")
+    public ResponseEntity<Users> deleteUser(@PathVariable String username) {
+        LOG.info("DELETE /users/" + username);
+
         try {
-            User current = userDao.getUser(id);
-            if (current == null)
-                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-
-            String newUsername = current.getUsername();
-            String newEmail = current.getEmail();
-
-            if (patch.containsKey("username"))
-                newUsername = String.valueOf(patch.get("username")).trim();
-            if (patch.containsKey("email"))
-                newEmail = String.valueOf(patch.get("email")).trim();
-
-            // Reserved username check
-            if ("admin".equalsIgnoreCase(newUsername)) {
-                return conflict("Username 'admin' is reserved.");
-            }
-
-            // Uniqueness validation
-            for (User existing : userDao.getUsers()) {
-                if (existing.getId() == null || existing.getId().equals(id)) continue;
-                if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(newUsername)) {
-                    return conflict("Username is already taken.");
+            Users existingUsers = userDAO.getUser(username);
+            if (existingUsers != null){
+                boolean delete = userDAO.deleteUser(username);
+                if (delete){
+                  return new ResponseEntity<>(HttpStatus.OK);
+                }           
+                 else{
+                    return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
                 }
-                if (existing.getEmail() != null && existing.getEmail().equalsIgnoreCase(newEmail)) {
-                    return conflict("Email is already in use.");
+            }else {
+                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
                 }
-            }
-
-            // Apply allowed updates
-            if (patch.containsKey("username"))
-                current.setUsername(newUsername);
-            if (patch.containsKey("email"))
-                current.setEmail(newEmail);
-            if (patch.containsKey("password"))
-                current.setPassword(String.valueOf(patch.get("password")));
-            if (patch.containsKey("role"))
-                current.setRole(String.valueOf(patch.get("role")));
-
-            User updated = userDao.updateUser(current);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
-
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getMessage());
+        }
+        catch(IOException e) {
+            LOG.log(Level.SEVERE,e.getLocalizedMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
-    }
-
-    /**
-     * Fully replaces an existing {@link User} with new data.
-     *
-     * @param id   the ID of the user to update
-     * @param user the new user data
-     * @return HTTP 200 with updated user, 404 if not found, 409 on conflict, or 500 on error
-     */
-    @PutMapping("/{id}")
-    public ResponseEntity<?> put(@PathVariable String id, @RequestBody User user) {
-        try {
-            // Reserved username
-            if (user.getUsername() != null && "admin".equalsIgnoreCase(user.getUsername().trim())) {
-                return conflict("Username 'admin' is reserved.");
-            }
-
-            // Normalize and validate uniqueness
-            String targetUsername = user.getUsername() == null ? "" : user.getUsername().trim();
-            String targetEmail = user.getEmail() == null ? "" : user.getEmail().trim();
-
-            for (User existing : userDao.getUsers()) {
-                if (existing.getId() == null || existing.getId().equals(id)) continue;
-                if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(targetUsername)) {
-                    return conflict("Username is already taken.");
-                }
-                if (existing.getEmail() != null && existing.getEmail().equalsIgnoreCase(targetEmail)) {
-                    return conflict("Email is already in use.");
-                }
-            }
-
-            user.setId(id);
-            user.setUsername(targetUsername);
-            user.setEmail(targetEmail);
-
-            User updated = userDao.updateUser(user);
-            if (updated == null)
-                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-            return new ResponseEntity<>(updated, HttpStatus.OK);
-
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    /**
-     * Deletes a {@link User} by ID.
-     *
-     * @param id the ID of the user to delete
-     * @return HTTP 204 if deleted, 404 if not found, or 500 on error
-     */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        try {
-            return new ResponseEntity<>(
-                    userDao.deleteUser(id) ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND);
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-    /**
-     * Helper method that returns an HTTP 409 CONFLICT response with a descriptive message.
-     *
-     * @param msg the conflict message to include in the response body
-     * @return a {@link ResponseEntity} containing a JSON body of the form {"error": msg}
-     */
-    private ResponseEntity<Map<String, String>> conflict(String msg) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", msg));
     }
 }
