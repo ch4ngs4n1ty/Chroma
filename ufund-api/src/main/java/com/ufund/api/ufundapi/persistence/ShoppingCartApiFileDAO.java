@@ -11,13 +11,13 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.api.ufundapi.model.ShoppingCart;
-import com.model.Need;
-import com.model.Users;
+import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.Users;
 
 @Component
-public class CartFileDAO implements CartDAO {
+public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
 
-    HashMap<String, DonationCart> usernameToCartMap;
+    HashMap<String, ShoppingCart> usernameToCartMap;
     ObjectMapper objectMapper; 
     String filename; 
 
@@ -29,75 +29,75 @@ public class CartFileDAO implements CartDAO {
      * 
      * @throws IOException when file cannot be accessed or read from
      */
-    public CartFileDAO(@Value("${carts.file}") String filename,ObjectMapper objectMapper) throws IOException {
+    public ShoppingCartApiFileDAO(@Value("${carts.file}") String filename,ObjectMapper objectMapper) throws IOException {
         this.filename = filename;
         this.objectMapper = objectMapper;
         load(); 
     }
 
     @Override
-    public DonationCart getDonationCart(String username) throws IOException {
+    public ShoppingCart getShoppingCart(String username) throws IOException {
         return usernameToCartMap.get(username);
     }
 
     @Override
-    public DonationCart addItemToDonationCart(String username, Need need) throws IOException {
-        DonationCart donationCart = getDonationCart(username);
-        if (donationCart == null) {
-            donationCart = new DonationCart();
-            usernameToCartMap.put(username, donationCart);
+    public ShoppingCart addItemToShoppingCart(String username, Need need) throws IOException {
+        ShoppingCart ShoppingCart = getShoppingCart(username);
+        if (ShoppingCart == null) {
+            ShoppingCart = new ShoppingCart();
+            usernameToCartMap.put(username, ShoppingCart);
         }
         if (need != null) {
             // Set the quantity to 1 when adding the item
             need.setCurrentQuantity(1);
-            donationCart.addItem(need);
+            ShoppingCart.addItem(need);
             save();
         }
-        return donationCart;
+        return ShoppingCart;
     }
     
 
     @Override
-    public DonationCart deleteItemFromDonationCart(String username, Need need) throws IOException {
-        DonationCart donationCart = getDonationCart(username);
-        if (donationCart == null){
-            donationCart = new DonationCart();
-            usernameToCartMap.put(username, donationCart);
+    public ShoppingCart deleteItemFromShoppingCart(String username, Need need) throws IOException {
+        ShoppingCart ShoppingCart = getShoppingCart(username);
+        if (ShoppingCart == null){
+            ShoppingCart = new ShoppingCart();
+            usernameToCartMap.put(username, ShoppingCart);
         }
         if( need != null ){
-            donationCart.removeItem(need);
+            ShoppingCart.removeItem(need);
             save();
         }
-        return donationCart; 
+        return ShoppingCart; 
     }
 
     @Override
-    public DonationCart incrementItemInDonationCart(String username, Need need) throws IOException {
-        DonationCart donationCart = getDonationCart(username);
-        if (donationCart == null) {
-            donationCart = new DonationCart();
-            usernameToCartMap.put(username, donationCart);
+    public ShoppingCart incrementItemInShoppingCart(String username, Need need) throws IOException {
+        ShoppingCart ShoppingCart = getShoppingCart(username);
+        if (ShoppingCart == null) {
+            ShoppingCart = new ShoppingCart();
+            usernameToCartMap.put(username, ShoppingCart);
         }
         if (need != null) {
-            donationCart.incrementItem(need, 1);
+            ShoppingCart.incrementItem(need, 1);
             save();
         }
-        return donationCart;
+        return ShoppingCart;
     }
 
     @Override
-    public DonationCart decrementItemInDonationCart(String username, Need need) throws IOException {
-    DonationCart donationCart = getDonationCart(username);
+    public ShoppingCart decrementItemInShoppingCart(String username, Need need) throws IOException {
+    ShoppingCart ShoppingCart = getShoppingCart(username);
     if (need != null) {
-        donationCart.decrementItem(need, 1);
+        ShoppingCart.decrementItem(need, 1);
         save();
     }
-    return donationCart;
+    return ShoppingCart;
     }
 
 
     private void load() throws IOException{
-        TypeReference<HashMap<String,DonationCart>> typeRef = new TypeReference<HashMap<String,DonationCart>>() {};
+        TypeReference<HashMap<String,ShoppingCart>> typeRef = new TypeReference<HashMap<String,ShoppingCart>>() {};
         usernameToCartMap = objectMapper.readValue(new File(filename), typeRef);
     }
 
