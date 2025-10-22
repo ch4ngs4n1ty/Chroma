@@ -7,7 +7,7 @@ import java.io.IOException;
  * Defines the contract for CRUD and search operations on {@link Need} objects.
  * <p>
  * Implementations of this interface handle the persistence of Needs — whether
- * in memory, file-backed (see {@link NeedsApiFileDAO}), or through another data source.
+ * in memory, file-backed (see {@link NeedApiFileDAO}), or through another data source.
  * </p>
  *
  * <h2>Responsibilities</h2>
@@ -18,7 +18,7 @@ import java.io.IOException;
  *   <li>Handle persistence-related exceptions through {@link IOException}</li>
  * </ul>
  */
-public interface NeedsDAO {
+public interface NeedDAO {
 
     /**
      * Retrieves all {@link Need} objects from the data source.

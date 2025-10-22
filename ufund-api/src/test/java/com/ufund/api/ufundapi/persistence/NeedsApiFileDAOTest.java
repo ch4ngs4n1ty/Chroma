@@ -41,7 +41,7 @@ public class NeedsApiFileDAOTest {
     Path tmp;
 
     private Path dataFile;
-    private NeedsApiFileDAO needsFileDAO;
+    private NeedApiFileDAO needsFileDAO;
     private Need[] testNeeds;
     private ObjectMapper mockObjectMapper;
 
@@ -70,7 +70,7 @@ public class NeedsApiFileDAOTest {
         ObjectWriter writer = mock(ObjectWriter.class);
         when(mockObjectMapper.writerWithDefaultPrettyPrinter()).thenReturn(writer);
 
-        needsFileDAO = new NeedsApiFileDAO(dataFile.toString(), mockObjectMapper);
+        needsFileDAO = new NeedApiFileDAO(dataFile.toString(), mockObjectMapper);
     }
 
     // ---------- Happy path ----------
@@ -137,14 +137,14 @@ public class NeedsApiFileDAOTest {
         // Seed the file with 0 items explicitly
         real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), new Need[0]);
 
-        NeedsApiFileDAO dao1 = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao1 = new NeedApiFileDAO(dataFile.toString(), real);
         Need created = dao1.createNeed(new Need(null, "5G Hotspot"));
 
         assertNotNull(created.getId(), "Id should be assigned");
         assertTrue(created.getId().startsWith("need-"));
 
         // Reload in a fresh DAO to verify data round-trips to disk
-        NeedsApiFileDAO dao2 = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao2 = new NeedApiFileDAO(dataFile.toString(), real);
         assertNotNull(dao2.getNeed(created.getId()), "Created need should be persisted to disk");
         assertEquals("5G Hotspot", dao2.getNeed(created.getId()).getName());
     }
@@ -160,7 +160,7 @@ public class NeedsApiFileDAOTest {
         Need[] seed = new Need[]{ new Need("need-67", "Router power cable") };
         real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
 
-        NeedsApiFileDAO dao1 = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao1 = new NeedApiFileDAO(dataFile.toString(), real);
         Need existing = dao1.getNeed("need-67");
         existing.setName("Router power cable - 6ft");
         Need updated = dao1.updateNeed(existing);
@@ -169,7 +169,7 @@ public class NeedsApiFileDAOTest {
         assertEquals("Router power cable - 6ft", dao1.getNeed("need-67").getName());
 
         // Reload to verify persisted update
-        NeedsApiFileDAO dao2 = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao2 = new NeedApiFileDAO(dataFile.toString(), real);
         assertEquals("Router power cable - 6ft", dao2.getNeed("need-67").getName());
     }
 
@@ -193,7 +193,7 @@ public class NeedsApiFileDAOTest {
         when(mapper.writerWithDefaultPrettyPrinter()).thenReturn(writer);
         doThrow(new IOException("boom")).when(writer).writeValue(any(OutputStream.class), any());
 
-        NeedsApiFileDAO dao = new NeedsApiFileDAO(file.toString(), mapper);
+        NeedApiFileDAO dao = new NeedApiFileDAO(file.toString(), mapper);
 
         IOException ex = assertThrows(IOException.class,
                 () -> dao.createNeed(new Need(null, "Will fail on save")));
@@ -241,7 +241,7 @@ public class NeedsApiFileDAOTest {
         when(mapper.readValue(any(InputStream.class), eq(Need[].class)))
                 .thenThrow(new IOException("read failed"));
 
-        assertThrows(IOException.class, () -> new NeedsApiFileDAO(file.toString(), mapper));
+        assertThrows(IOException.class, () -> new NeedApiFileDAO(file.toString(), mapper));
     }
 
     // ---------- load() behavior ----------
@@ -260,7 +260,7 @@ public class NeedsApiFileDAOTest {
         // Write seed file directly (non-empty)
         real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
 
-        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao = new NeedApiFileDAO(dataFile.toString(), real);
         Need[] loaded = dao.getNeeds();
 
         assertEquals(2, loaded.length, "Should read the two seeded needs from file");
@@ -283,7 +283,7 @@ public class NeedsApiFileDAOTest {
         };
         real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
 
-        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao = new NeedApiFileDAO(dataFile.toString(), real);
 
         // Both should be present, and the previously null id should now be non-null
         Need[] afterLoad = dao.getNeeds();
@@ -317,7 +317,7 @@ public class NeedsApiFileDAOTest {
         Path neverExisted = tmp.resolve("brand-new-folder").resolve("brand-new-needs.json");
         assertFalse(Files.exists(neverExisted));
 
-        NeedsApiFileDAO dao = new NeedsApiFileDAO(neverExisted.toString(), real);
+        NeedApiFileDAO dao = new NeedApiFileDAO(neverExisted.toString(), real);
 
         // DAO should be empty and the file should now exist with an empty array persisted
         assertEquals(0, dao.getNeeds().length);
@@ -340,7 +340,7 @@ public class NeedsApiFileDAOTest {
         Files.createDirectories(dataFile.getParent());
         Files.write(dataFile, new byte[0]); // size = 0
 
-        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao = new NeedApiFileDAO(dataFile.toString(), real);
         assertEquals(0, dao.getNeeds().length, "No items expected");
 
         // File should now contain a valid empty JSON array instead of size 0
@@ -362,7 +362,7 @@ public class NeedsApiFileDAOTest {
         };
         real.writerWithDefaultPrettyPrinter().writeValue(dataFile.toFile(), seed);
 
-        NeedsApiFileDAO dao = new NeedsApiFileDAO(dataFile.toString(), real);
+        NeedApiFileDAO dao = new NeedApiFileDAO(dataFile.toString(), real);
 
         // After load, one item got a new valid id; none had valid numeric suffixes originally
         Need created = dao.createNeed(new Need(null, "First legit"));

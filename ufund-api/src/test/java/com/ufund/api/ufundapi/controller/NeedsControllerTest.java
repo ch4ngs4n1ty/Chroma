@@ -6,7 +6,7 @@ package com.ufund.api.ufundapi.controller;
 
 import com.ufund.api.ufundapi.model.Need;
 import com.ufund.api.ufundapi.model.UFund;
-import com.ufund.api.ufundapi.persistence.NeedsDAO;
+import com.ufund.api.ufundapi.persistence.NeedDAO;
 import com.ufund.api.ufundapi.persistence.UFundDAO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -26,15 +26,15 @@ import static org.mockito.Mockito.*;
 @Tag("Controller-tier")
 public class NeedsControllerTest {
 
-    private NeedsDAO needsDAO;
+    private NeedDAO needsDAO;
     private UFundDAO uFundDAO;
-    private NeedsController controller;
+    private NeedController controller;
 
     @BeforeEach
     void setup() {
-        needsDAO = mock(NeedsDAO.class); //set up needsDAO to access need
+        needsDAO = mock(NeedDAO.class); //set up needsDAO to access need
         uFundDAO = mock(UFundDAO.class); //set up uFundDAO to access subscriptions
-        controller = new NeedsController(needsDAO, uFundDAO); //create centralized controller to manage needs with subscription
+        controller = new NeedController(needsDAO, uFundDAO); //create centralized controller to manage needs with subscription
     }
 
     //GET(needs, no expand) success case
