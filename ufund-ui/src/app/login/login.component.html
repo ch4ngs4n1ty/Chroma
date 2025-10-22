@@ -1,14 +1,51 @@
+<!-- Login Page Template -->
+
+<!-- Page Heading -->
 <h2>Login</h2>
-<form action="/login" method="post">
-    <label for="username">Username:</label><br>
-    <input type="text" id="username" name="username" required><br><br>
 
-    <label for="password">Password:</label><br>
-    <input type="password" id="password" name="password" required><br><br>
+<!-- 
+  Login Form 
+  - Uses Angular's template-driven form (ngForm)
+  - (ngSubmit) triggers the onSubmit() method from the component when submitted
+  - [(ngModel)] provides two-way binding between input fields and the form object
+-->
+<form (ngSubmit)="onSubmit()" #f="ngForm">
 
-    <button type="submit">Login</button>
+  <!-- Username Field -->
+  <label for="username">Username:</label><br>
+  <input 
+    id="username" 
+    name="username" 
+    required 
+    [(ngModel)]="form.username"><br><br>
+
+  <!-- Password Field -->
+  <label for="password">Password:</label><br>
+  <input 
+    id="password" 
+    name="password" 
+    type="password" 
+    required 
+    [(ngModel)]="form.password"><br><br>
+
+  <!-- Submit Button -->
+  <button type="submit">Login</button>
 </form>
 
-<p>Don't have an account? <a routerLink="/register">Register here</a>.</p>
-<button type="button" (click)="goHome()">Go back</button>
+<!-- 
+  Error Message 
+  - Displays only when 'error' in the component is not empty
+  - Shown in red for visibility
+-->
+<p *ngIf="error" style="color:red">{{ error }}</p>
 
+<!-- Navigation Links -->
+<p>
+  Don't have an account? 
+  <!-- Angular Router link to registration page -->
+  <a routerLink="/register">Register here</a>.
+</p>
+
+<!-- Back Button -->
+<!-- Calls goHome() method to return to homepage without logging in -->
+<button type="button" (click)="goHome()">Go back</button>

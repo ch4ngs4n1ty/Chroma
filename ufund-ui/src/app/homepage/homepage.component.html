@@ -7,7 +7,12 @@
   <div class="nav-actions">
     <a class="link" routerLink="/dashboard">Needs</a>
     <a class="link" routerLink="/subscriptions">Plans</a>
-    <a class="btn auth-buttons" routerLink="/login">Login</a>
+
+    <!-- Show Login when logged out -->
+    <a class="btn auth-buttons" routerLink="/login" *ngIf="!(isLoggedIn$ | async)">Login</a>
+
+    <!-- Show Logout when logged in -->
+    <a class="btn auth-buttons" *ngIf="isLoggedIn$ | async" (click)="logout()">Logout</a>
   </div>
 </nav>
 
