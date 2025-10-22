@@ -3,6 +3,7 @@ import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../user.service';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-login',
@@ -15,18 +16,16 @@ export class LoginComponent {
   form = { username: '', password: '' };
   error = '';
 
-  constructor(private users: UserService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router) {}
 
   onSubmit() {
     this.error = '';
-    this.users.login(this.form.username.trim(), this.form.password).subscribe({
+    this.auth.login(this.form.username.trim(), this.form.password).subscribe({
       next: (user) => {
         if (!user) {
           this.error = 'Invalid username or password';
           return;
         }
-        // store minimal session (TEMP). Replace with JWT later.
-        localStorage.setItem('user', JSON.stringify({ id: user.id, username: user.username, role: user.role }));
         this.router.navigate(['/home']);
       },
       error: (e) => {
@@ -36,7 +35,5 @@ export class LoginComponent {
     });
   }
 
-  goHome() {
-    this.router.navigate(['/home']);
-  }
+  goHome() { this.router.navigate(['/home']); }
 }

@@ -3,7 +3,6 @@ package com.ufund.api.ufundapi.persistence;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.api.ufundapi.model.User;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
@@ -23,10 +22,7 @@ public class UserApiFileDAO implements UserDAO {
     private Map<String, User> users = new TreeMap<>();
     private int nextNumericId = 1;
 
-    public UserApiFileDAO(
-            @Value("${users.file:data/users.json}") String filename,
-            ObjectMapper objectMapper
-    ) throws IOException {
+    public UserApiFileDAO(@Value("${users.file:data/users.json}") String filename, ObjectMapper objectMapper) throws IOException {
         this.filename = filename;
         this.objectMapper = objectMapper;
         load();
@@ -68,7 +64,6 @@ public class UserApiFileDAO implements UserDAO {
                 return;
             }
         }
-
         ensureParentDirectoryExists(path);
         save();
     }
@@ -93,19 +88,30 @@ public class UserApiFileDAO implements UserDAO {
         for (User u : users.values()) {
             String uname = u.getUsername() == null ? "" : u.getUsername();
             String email = u.getEmail() == null ? "" : u.getEmail();
-            if (uname.toLowerCase().contains(needle) || email.toLowerCase().contains(needle)) {
-                matches.add(u);
-            }
+            if (uname.toLowerCase().contains(needle) || email.toLowerCase().contains(needle)) matches.add(u);
         }
         return matches.toArray(new User[0]);
     }
 
     @Override
     public User createUser(User user) throws IOException {
+        // Guard here as well (controller already validates)
+        if (user.getUsername() != null && "admin".equalsIgnoreCase(user.getUsername().trim())) {
+            throw new IOException("Reserved username.");
+        }
+        for (User existing : users.values()) {
+            if (existing.getUsername() != null && user.getUsername() != null &&
+                existing.getUsername().equalsIgnoreCase(user.getUsername())) {
+                throw new IOException("Username already exists.");
+            }
+            if (existing.getEmail() != null && user.getEmail() != null &&
+                existing.getEmail().equalsIgnoreCase(user.getEmail())) {
+                throw new IOException("Email already exists.");
+            }
+        }
+
         if (user.getId() == null || user.getId().isBlank() || users.containsKey(user.getId())) {
             user.setId(generateId());
-        } else if (user.getUsername() == "admin") {
-            System.err.println("CANNOT MAKE ADMIN");
         }
         users.put(user.getId(), user);
         save();
@@ -115,6 +121,20 @@ public class UserApiFileDAO implements UserDAO {
     @Override
     public User updateUser(User user) throws IOException {
         if (user.getId() == null || !users.containsKey(user.getId())) return null;
+
+        // Guard uniqueness on update too
+        for (User existing : users.values()) {
+            if (existing.getId().equals(user.getId())) continue;
+            if (existing.getUsername() != null && user.getUsername() != null &&
+                existing.getUsername().equalsIgnoreCase(user.getUsername())) {
+                throw new IOException("Username already exists.");
+            }
+            if (existing.getEmail() != null && user.getEmail() != null &&
+                existing.getEmail().equalsIgnoreCase(user.getEmail())) {
+                throw new IOException("Email already exists.");
+            }
+        }
+
         users.put(user.getId(), user);
         save();
         return user;

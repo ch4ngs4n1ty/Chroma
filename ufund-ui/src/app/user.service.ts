@@ -6,10 +6,10 @@ import { User } from './user';
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:8080/users'; 
+  private baseUrl = 'http://localhost:8080/users';
 
   getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.baseUrl}`);
+    return this.http.get<User[]>(this.baseUrl);
   }
 
   getUser(id: string): Observable<User> {
@@ -22,7 +22,7 @@ export class UserService {
   }
 
   createUser(user: User): Observable<User> {
-    return this.http.post<User>(`${this.baseUrl}`, user);
+    return this.http.post<User>(this.baseUrl, user);
   }
 
   updateUser(id: string, user: User): Observable<User> {
@@ -33,18 +33,12 @@ export class UserService {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
-  /**
-   * TEMP demo login (no real auth!):
-   * - finds by username via /users/search?q=...
-   * - compares password on client
-   * Replace with a proper /auth/login endpoint later.
-   */
+  // TEMP demo login against users (replace with real /auth/login when you add it)
   login(username: string, password: string): Observable<User | null> {
     return this.searchUsers(username).pipe(
       map(users => {
-        const match = users.find(u => u.username === username);
-        if (match && match.password === password) return match;
-        return null;
+        const u = users.find(x => x.username?.toLowerCase() === username.toLowerCase());
+        return u && u.password === password ? u : null;
       })
     );
   }

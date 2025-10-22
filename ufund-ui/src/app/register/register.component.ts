@@ -24,8 +24,12 @@ export class RegisterComponent {
       this.error = 'Passwords do not match';
       return;
     }
-    this.saving = true;
+    if (this.form.username.trim().toLowerCase() === 'admin') {
+      this.error = "Username 'admin' is reserved.";
+      return;
+    }
 
+    this.saving = true;
     this.users.createUser({
       username: this.form.username.trim(),
       email: this.form.email.trim(),
@@ -38,7 +42,9 @@ export class RegisterComponent {
       },
       error: (e) => {
         this.saving = false;
-        this.error = 'Failed to register. Please try again.';
+        // Backend sends { error: "..." } with 409
+        const msg = e?.error?.error || 'Failed to register. Please try again.';
+        this.error = msg;
         console.error(e);
       }
     });

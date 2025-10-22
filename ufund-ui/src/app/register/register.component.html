@@ -12,7 +12,8 @@
   <label for="confirm">Confirm Password:</label><br>
   <input id="confirm" name="confirm" type="password" required [(ngModel)]="form.confirm"><br><br>
 
-  <button type="submit">Register</button>
+  <button type="submit" [disabled]="saving">Register</button>
 </form>
 
+<p *ngIf="error" style="color:red">{{ error }}</p>
 <p>Already have an account? <a routerLink="/login">Login here</a>.</p>
