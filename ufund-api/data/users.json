@@ -22,4 +22,10 @@
   "email" : "register_test@gmail.com",
   "password" : "test",
   "role" : "user"
+}, {
+  "id" : "user-5",
+  "username" : "kai",
+  "email" : "kaieatspoop@gmail.com",
+  "password" : "test",
+  "role" : "user"
 } ]
