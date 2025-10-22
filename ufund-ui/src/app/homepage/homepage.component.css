@@ -144,6 +144,7 @@ main {
   background: var(--brand);
   color: #fff;
   box-shadow: 0 6px 20px -8px var(--brand);
+  cursor: pointer;
 }
 
 /* Hero section (big intro area) */
