@@ -10,4 +10,10 @@
   "email" : "quang@gmail.com",
   "password" : "test",
   "role" : "user"
+}, {
+  "id" : "user-3",
+  "username" : "burgerman",
+  "email" : "burger@gmail.com",
+  "password" : "test1",
+  "role" : "user"
 } ]
