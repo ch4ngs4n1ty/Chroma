@@ -1,51 +1,37 @@
-<!-- Login Page Template -->
+<!-- Login Page -->
+<div style="text-align: center; max-width: 400px; margin: 50px auto;">
 
-<!-- Page Heading -->
-<h2>Login</h2>
+  <h2>Login</h2>
 
-<!-- 
-  Login Form 
-  - Uses Angular's template-driven form (ngForm)
-  - (ngSubmit) triggers the onSubmit() method from the component when submitted
-  - [(ngModel)] provides two-way binding between input fields and the form object
--->
-<form (ngSubmit)="onSubmit()" #f="ngForm">
+  <!-- Login Form -->
+  <form (ngSubmit)="onSubmit()" #f="ngForm">
 
-  <!-- Username Field -->
-  <label for="username">Username:</label><br>
-  <input 
-    id="username" 
-    name="username" 
-    required 
-    [(ngModel)]="form.username"><br><br>
+    <!-- Username -->
+    <label for="username">Username:</label><br>
+    <input 
+      id="username"
+      name="username"
+      required
+      [(ngModel)]="form.username"><br><br>
 
-  <!-- Password Field -->
-  <label for="password">Password:</label><br>
-  <input 
-    id="password" 
-    name="password" 
-    type="password" 
-    required 
-    [(ngModel)]="form.password"><br><br>
+    <!-- Password -->
+    <label for="password">Password:</label><br>
+    <input 
+      id="password"
+      name="password"
+      type="password"
+      required
+      [(ngModel)]="form.password"><br><br>
 
-  <!-- Submit Button -->
-  <button type="submit">Login</button>
-</form>
+    <button type="submit">Login</button>
+  </form>
 
-<!-- 
-  Error Message 
-  - Displays only when 'error' in the component is not empty
-  - Shown in red for visibility
--->
-<p *ngIf="error" style="color:red">{{ error }}</p>
+  <!-- Error Message -->
+  <p *ngIf="error" style="color: red;">{{ error }}</p>
 
-<!-- Navigation Links -->
-<p>
-  Don't have an account? 
-  <!-- Angular Router link to registration page -->
-  <a routerLink="/register">Register here</a>.
-</p>
+  <!-- Links -->
+  <p>Don't have an account? <a routerLink="/register">Register here</a>.</p>
+  <p>Note: Manager uses <strong>admin</strong>; others are helpers.</p>
 
-<!-- Back Button -->
-<!-- Calls goHome() method to return to homepage without logging in -->
-<button type="button" (click)="goHome()">Go back</button>
+  <button type="button" (click)="goHome()">Go back</button>
+</div>

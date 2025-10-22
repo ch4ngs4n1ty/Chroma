@@ -5,8 +5,8 @@
     <span class="brand__text">Chroma</span>
   </a>
   <div class="nav-actions">
-    <a class="link" routerLink="/dashboard">Needs</a>
-    <a class="link" routerLink="/subscriptions">Plans</a>
+    <a class="link" *ngIf="(isHelper$ | async)" routerLink="/dashboard">Needs</a>
+    <a class="link" *ngIf="(isManager$ | async)" routerLink="/subscriptions">Plans</a>
 
     <!-- Show Login when logged out -->
     <a class="btn auth-buttons" routerLink="/login" *ngIf="!(isLoggedIn$ | async)">Login</a>
