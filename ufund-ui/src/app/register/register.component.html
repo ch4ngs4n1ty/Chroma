@@ -1,19 +1,66 @@
+<!-- Registration Page Template -->
+
+<!-- Page Heading -->
 <h2>Register</h2>
+
+<!-- 
+  Registration Form
+  - Uses Angular's template-driven forms (ngForm)
+  - (ngSubmit) triggers the onSubmit() method from the component when the form is submitted
+  - [(ngModel)] enables two-way data binding between form inputs and the 'form' object in the component
+-->
 <form (ngSubmit)="onSubmit()" #f="ngForm">
+
+  <!-- Username Field -->
   <label for="username">Username:</label><br>
-  <input id="username" name="username" required [(ngModel)]="form.username"><br><br>
+  <input 
+    id="username" 
+    name="username" 
+    required 
+    [(ngModel)]="form.username"><br><br>
 
+  <!-- Email Field -->
   <label for="email">Email:</label><br>
-  <input id="email" name="email" type="email" required [(ngModel)]="form.email"><br><br>
+  <input 
+    id="email" 
+    name="email" 
+    type="email" 
+    required 
+    [(ngModel)]="form.email"><br><br>
 
+  <!-- Password Field -->
   <label for="password">Password:</label><br>
-  <input id="password" name="password" type="password" required [(ngModel)]="form.password"><br><br>
+  <input 
+    id="password" 
+    name="password" 
+    type="password" 
+    required 
+    [(ngModel)]="form.password"><br><br>
 
+  <!-- Confirm Password Field -->
   <label for="confirm">Confirm Password:</label><br>
-  <input id="confirm" name="confirm" type="password" required [(ngModel)]="form.confirm"><br><br>
+  <input 
+    id="confirm" 
+    name="confirm" 
+    type="password" 
+    required 
+    [(ngModel)]="form.confirm"><br><br>
 
+  <!-- Submit Button -->
+  <!-- Disabled while 'saving' is true to prevent multiple submissions -->
   <button type="submit" [disabled]="saving">Register</button>
 </form>
 
+<!-- 
+  Error Message
+  - Displays only if 'error' in the component has a non-empty string
+  - Shown in red to alert the user
+-->
 <p *ngIf="error" style="color:red">{{ error }}</p>
-<p>Already have an account? <a routerLink="/login">Login here</a>.</p>
+
+<!-- Navigation Link -->
+<p>
+  Already have an account? 
+  <!-- Angular router link to navigate back to the login page -->
+  <a routerLink="/login">Login here</a>.
+</p>
