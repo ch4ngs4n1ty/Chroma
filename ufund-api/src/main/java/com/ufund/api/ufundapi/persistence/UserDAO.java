@@ -1,88 +1,20 @@
 package com.ufund.api.ufundapi.persistence;
 
-import com.ufund.api.ufundapi.model.Users;
 import java.io.IOException;
 
-/**
- * Defines the contract for CRUD and search operations on {@link Users} accounts.
- * <p>
- * Implementations (e.g., {@link UserApiFileDAO}) are responsible for managing
- * user persistence, validation, and data retrieval for the Chroma/UFund API.
- * </p>
- *
- * <h2>Responsibilities</h2>
- * <ul>
- *   <li>Retrieve all users or search by partial match</li>
- *   <li>Create, update, and delete user records</li>
- *   <li>Ensure reserved usernames and uniqueness constraints are enforced</li>
- *   <li>Throw {@link IOException} on file or data access errors</li>
- * </ul>
- */
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.Users;
+
 public interface UserDAO {
 
-    /**
-     * Retrieves all {@link Users} records from the data source.
-     *
-     * @return an array of all stored users
-     * @throws IOException if reading the user data fails
-     */
-    Users[] getUsers() throws IOException;
+    Users getUser(String name) throws IOException;
 
-    /**
-     * Retrieves a single {@link Users} by its unique ID.
-     *
-     * @param id the unique user ID (e.g., "user-101")
-     * @return the matching user, or {@code null} if not found
-     * @throws IOException if reading from the data source fails
-     */
-    Users getUser(String id) throws IOException;
+    Users[] getUsers(String containsText) throws IOException;
 
-    /**
-     * Searches for users whose username or email contains the given text (case-insensitive).
-     *
-     * @param containsText a substring to match against usernames or emails
-     * @return an array of matching users; if {@code containsText} is null or blank,
-     *         all users are returned
-     * @throws IOException if accessing the data source fails
-     */
-    Users[] searchUsers(String containsText) throws IOException;
+    String createUser(String username, String password) throws IOException;
 
-    /**
-     * Creates and persists a new {@link Users}.
-     * <p>
-     * Implementations must:
-     * <ul>
-     *   <li>Reject reserved usernames such as "admin"</li>
-     *   <li>Ensure username and email uniqueness (case-insensitive)</li>
-     *   <li>Generate a new unique ID if one is not provided</li>
-     * </ul>
-     * </p>
-     *
-     * @param user the user object to create
-     * @return the created user, including a generated unique ID
-     * @throws IOException if validation or file persistence fails
-     */
-    Users createUser(Users user) throws IOException;
+    boolean deleteUser(String user) throws IOException;
 
-    /**
-     * Updates an existing {@link Users}.
-     * <p>
-     * Implementations must maintain uniqueness constraints and return
-     * {@code null} if the target user ID does not exist.
-     * </p>
-     *
-     * @param user the updated user object
-     * @return the updated user, or {@code null} if not found
-     * @throws IOException if writing or validation fails
-     */
-    Users updateUser(Users user) throws IOException;
-
-    /**
-     * Deletes a {@link Users} by its unique ID.
-     *
-     * @param id the user ID to delete
-     * @return {@code true} if the user was deleted successfully, or {@code false} if not found
-     * @throws IOException if an error occurs during deletion
-     */
-    boolean deleteUser(String id) throws IOException;
+    Users login(String username, String password);
 }

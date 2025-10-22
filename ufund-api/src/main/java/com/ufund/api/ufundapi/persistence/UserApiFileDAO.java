@@ -1,260 +1,113 @@
 package com.ufund.api.ufundapi.persistence;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ufund.api.ufundapi.model.Users;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.logging.Logger;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.io.*;
-import java.nio.file.*;
-import java.util.*;
-import java.util.regex.*;
-import java.util.logging.Logger;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.Users;
 
-/**
- * File-based implementation of {@link UserDAO} for managing {@link Users} entities.
- * <p>
- * This DAO persists user data in a JSON file and maintains an in-memory map
- * for fast access. It supports all CRUD operations and ensures:
- * </p>
- * <ul>
- *   <li>Reserved usernames (e.g., "admin") cannot be used.</li>
- *   <li>Both username and email are unique (case-insensitive).</li>
- *   <li>Users are stored persistently between application restarts.</li>
- * </ul>
- *
- * <h2>File Format</h2>
- * The file is a JSON array of {@link Users} objects stored at
- * {@code data/users.json} by default.
- */
 @Component
-public class UserApiFileDAO implements UserDAO {
-    /** Logger for this class. */
-    private static final Logger LOG = Logger.getLogger(UserApiFileDAO.class.getName());
+public class UserApiFileDAO implements UserDAO{
 
-    /** Pattern to match user IDs of the form "user-<n>". */
-    private static final Pattern USER_ID_PATTERN = Pattern.compile("^user-(\\d+)$");
+    private static final Logger LOG = Logger.getLogger(NeedFileDAO.class.getName());
+    Map<String,Users> users; 
+    private ObjectMapper objectMapper;
+    private String filename;
 
-    /** Jackson object mapper for JSON serialization/deserialization. */
-    private final ObjectMapper objectMapper;
-
-    /** The path to the JSON file where users are stored. */
-    private final String filename;
-
-    /** In-memory cache of all users, keyed by unique user ID. */
-    private Map<String, Users> users = new TreeMap<>();
-
-    /** Counter used to generate the next unique numeric user ID. */
-    private int nextNumericId = 1;
-
-    /**
-     * Constructs a {@code UserApiFileDAO} that reads and writes user data
-     * from the specified JSON file.
-     *
-     * @param filename       the path to the user JSON file (default: {@code data/users.json})
-     * @param objectMapper   the Jackson {@link ObjectMapper} used for JSON I/O
-     * @throws IOException if an error occurs during initial loading
-     */
-    public UserApiFileDAO(
-            @Value("${users.file:data/users.json}") String filename,
-            ObjectMapper objectMapper
-    ) throws IOException {
+    public UserApiFileDAO(@Value("${users.file}") String filename,ObjectMapper objectMapper) throws IOException {
         this.filename = filename;
         this.objectMapper = objectMapper;
         load();
     }
 
-    /**
-     * Generates a new unique user ID in the format {@code user-<n>}.
-     *
-     * @return the generated user ID string
-     */
-    private synchronized String generateId() {
-        return "user-" + (nextNumericId++);
+    private boolean save() throws IOException {
+        Users[] needArray = getAllUsers();
+        objectMapper.writeValue(new File(filename),needArray);
+        return true;
     }
 
-    /**
-     * Ensures that the directory containing the data file exists.
-     *
-     * @param p the path to verify or create
-     * @throws IOException if directory creation fails
-     */
-    private void ensureParentDirectoryExists(Path p) throws IOException {
-        Path parent = p.getParent();
-        if (parent != null && !Files.exists(parent)) Files.createDirectories(parent);
+    private boolean load() throws IOException {
+        users = new TreeMap<>();
+        Users[] usersArray = objectMapper.readValue(new File(filename),Users[].class);
+        for (Users user : usersArray) {
+            users.put(user.getUsername(), user);
+        }
+        return true;
     }
 
-    /**
-     * Updates the {@link #nextNumericId} counter by scanning existing users.
-     *
-     * @param values the collection of current {@link Users} records
-     */
-    private void updateNextIdFromExisting(Collection<Users> values) {
-        int max = 0;
-        for (Users u : values) {
-            String id = u.getId();
-            if (id == null) continue;
-            Matcher m = USER_ID_PATTERN.matcher(id);
-            if (m.matches()) {
-                try {
-                    int k = Integer.parseInt(m.group(1));
-                    if (k > max) max = k;
-                } catch (NumberFormatException ignored) {}
+    private Users[] getAllUsers() {
+        return getUsers(null);
+    }
+
+    @Override
+    public Users getUser(String username) {
+        synchronized(users) {
+            if (users.containsKey(username))
+                return users.get(username);
+            else
+                return null;
+        }
+    }
+
+    @Override
+    public Users[] getUsers(String containsText){
+        ArrayList<Users> usersArrayList = new ArrayList<>();
+
+        for (Users user : users.values()) {
+            if (containsText == null || user.getUsername().contains(containsText)) {
+                usersArrayList.add(user);
             }
         }
-        nextNumericId = Math.max(max + 1, 1);
+
+        Users[] usersArray = new Users[usersArrayList.size()];
+        usersArrayList.toArray(usersArray);
+        return usersArray;
     }
 
-    /**
-     * Loads all users from the JSON file into memory.
-     * <ul>
-     *   <li>If the file exists and is non-empty, it is parsed into {@link Users} objects.</li>
-     *   <li>Missing IDs are automatically generated.</li>
-     *   <li>If the file does not exist, a new empty one is created.</li>
-     * </ul>
-     *
-     * @throws IOException if loading or file I/O fails
-     */
-    private void load() throws IOException {
-        Path path = Paths.get(filename);
-        if (Files.exists(path) && Files.size(path) > 0) {
-            try (InputStream is = Files.newInputStream(path)) {
-                Users[] list = objectMapper.readValue(is, Users[].class);
-                for (Users u : list) {
-                    if (u.getId() == null || u.getId().isBlank()) u.setId(generateId());
-                    users.put(u.getId(), u);
+    @Override
+    public String createUser(String username, String password) throws IOException {
+        synchronized(users) {
+            for (Users u : users.values()) {
+                if (u.getUsername().equals(username)) {
+                    return null;
                 }
-                updateNextIdFromExisting(users.values());
-                return;
             }
-        }
-        ensureParentDirectoryExists(path);
-        save();
-    }
 
-    /**
-     * Saves all in-memory {@link Users} data back to the JSON file.
-     *
-     * @throws IOException if writing to the file fails
-     */
-    private void save() throws IOException {
-        Path path = Paths.get(filename);
-        ensureParentDirectoryExists(path);
-        Users[] list = users.values().toArray(new Users[0]);
-        try (OutputStream os = Files.newOutputStream(
-                path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
-            objectMapper.writerWithDefaultPrettyPrinter().writeValue(os, list);
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public Users[] getUsers() {
-        return users.values().toArray(new Users[0]);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public Users getUser(String id) {
-        return users.get(id);
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Searches both username and email fields (case-insensitive).
-     * </p>
-     */
-    @Override
-    public Users[] searchUsers(String containsText) {
-        if (containsText == null || containsText.isBlank()) return getUsers();
-        String needle = containsText.toLowerCase();
-        ArrayList<Users> matches = new ArrayList<>();
-        for (Users u : users.values()) {
-            String uname = u.getUsername() == null ? "" : u.getUsername();
-            String email = u.getEmail() == null ? "" : u.getEmail();
-            if (uname.toLowerCase().contains(needle) || email.toLowerCase().contains(needle)) {
-                matches.add(u);
-            }
-        }
-        return matches.toArray(new Users[0]);
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Performs reserved name and uniqueness validation before creation.
-     * If successful, assigns a unique ID and persists changes to disk.
-     * </p>
-     *
-     * @throws IOException if validation or writing fails
-     */
-    @Override
-    public Users createUser(Users user) throws IOException {
-        if (user.getUsername() != null && "admin".equalsIgnoreCase(user.getUsername().trim())) {
-            throw new IOException("Reserved username.");
-        }
-        for (Users existing : users.values()) {
-            if (existing.getUsername() != null && user.getUsername() != null &&
-                existing.getUsername().equalsIgnoreCase(user.getUsername())) {
-                throw new IOException("Username already exists.");
-            }
-            if (existing.getEmail() != null && user.getEmail() != null &&
-                existing.getEmail().equalsIgnoreCase(user.getEmail())) {
-                throw new IOException("Email already exists.");
-            }
-        }
-
-        if (user.getId() == null || user.getId().isBlank() || users.containsKey(user.getId())) {
-            user.setId(generateId());
-        }
-        users.put(user.getId(), user);
-        save();
-        return user;
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Ensures uniqueness of username and email during updates.
-     * Returns {@code null} if the target user ID does not exist.
-     * </p>
-     *
-     * @throws IOException if validation or persistence fails
-     */
-    @Override
-    public Users updateUser(Users user) throws IOException {
-        if (user.getId() == null || !users.containsKey(user.getId())) return null;
-
-        for (Users existing : users.values()) {
-            if (existing.getId().equals(user.getId())) continue;
-            if (existing.getUsername() != null && user.getUsername() != null &&
-                existing.getUsername().equalsIgnoreCase(user.getUsername())) {
-                throw new IOException("Username already exists.");
-            }
-            if (existing.getEmail() != null && user.getEmail() != null &&
-                existing.getEmail().equalsIgnoreCase(user.getEmail())) {
-                throw new IOException("Email already exists.");
-            }
-        }
-
-        users.put(user.getId(), user);
-        save();
-        return user;
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * Removes the user with the given ID and persists the updated list.
-     * </p>
-     */
-    @Override
-    public boolean deleteUser(String id) throws IOException {
-        if (users.remove(id) != null) {
+            Users newUser = new Users(username, password, false);
+            users.put(newUser.getUsername(), newUser);
             save();
-            return true;
+            return username;
         }
-        return false;
+    }
+
+    @Override
+    public boolean deleteUser(String username) throws IOException {
+        synchronized(users) {
+            if (users.containsKey(username)) {
+                users.remove(username);
+                return save();
+            }
+            else
+                return false;
+        }
+    }
+
+    @Override
+    public Users login(String username, String password){
+        for(Users user: users.values()){
+            if((user.getUsername()).equals(username) && (user.getPassword()).equals(password)){
+                return user;
+            }
+        }
+        return null;
     }
 }
