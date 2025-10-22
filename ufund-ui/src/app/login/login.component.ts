@@ -1,76 +1,52 @@
 import { Component } from '@angular/core';
-import { NgFor, NgIf, CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { UserService } from '../user.service';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { NgIf, CommonModule } from '@angular/common';
 
-/**
- * The LoginComponent handles user authentication.
- * It presents a login form, validates credentials through AuthService,
- * and navigates the user to the homepage upon success.
- */
 @Component({
   selector: 'app-login',
   standalone: true,
-  // Import common Angular directives and modules used in the template
-  imports: [NgFor, NgIf, CommonModule, RouterModule, FormsModule],
+  imports: [FormsModule, RouterModule, NgIf, CommonModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  /**
-   * Holds the form data for username and password.
-   * Bound to the login form using Angular’s two-way data binding (ngModel).
-   */
   form = { username: '', password: '' };
-
-  /**
-   * Stores an error message to display in the UI when login fails.
-   */
   error = '';
+  successMsg = '';
 
-  /**
-   * Injects AuthService for authentication logic and Router for navigation.
-   *
-   * @param auth   The authentication service that verifies user credentials.
-   * @param router The Angular router used for navigation after login.
-   */
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
-  /**
-   * Handles the form submission event.
-   * - Clears any previous error message.
-   * - Calls AuthService.login() with trimmed username and password.
-   * - If successful, navigates to the homepage.
-   * - Displays an error message if login fails.
-   */
+  ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      const q = (params['registered'] ?? '').toString().trim().toLowerCase();
+      if (q === 'true' || q === '1' || q === 'yes') {
+        this.successMsg = 'Registration successful! You can now log in.';
+        this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+      }
+    });
+
+    const st = (history.state?.registered ?? '').toString().trim().toLowerCase();
+    if (st === 'true') {
+      this.successMsg = 'Registration successful! You can now log in.';
+    }
+  }
+
   onSubmit() {
-    this.error = ''; // Reset any prior error state
-
+    this.error = '';
     this.auth.login(this.form.username.trim(), this.form.password).subscribe({
-      // Success handler
       next: (user) => {
-        if (!user) {
-          // No user returned → invalid credentials
-          this.error = 'Invalid username or password';
-          return;
-        }
-        // Redirect to home page upon successful login
+        if (!user) { this.error = 'Invalid username or password'; return; }
         this.router.navigate(['/home']);
       },
-      // Error handler (network/server issues)
-      error: (e) => {
-        this.error = 'Login failed. Please try again.';
-        console.error(e);
-      }
+      error: () => { this.error = 'Login failed. Please try again.'; }
     });
   }
 
-  /**
-   * Navigates the user back to the homepage without logging in.
-   */
-  goHome() {
-    this.router.navigate(['/home']);
-  }
+  goHome() { this.router.navigate(['/home']); }
 }

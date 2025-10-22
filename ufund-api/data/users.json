@@ -16,4 +16,10 @@
   "email" : "burger@gmail.com",
   "password" : "test1",
   "role" : "user"
+}, {
+  "id" : "user-4",
+  "username" : "register_test",
+  "email" : "register_test@gmail.com",
+  "password" : "test",
+  "role" : "user"
 } ]

@@ -3,6 +3,9 @@
 
   <h2>Login</h2>
 
+  <!-- Successful registration message -->
+  <p *ngIf="successMsg" style="color: green;">{{ successMsg }}</p>
+
   <!-- Login Form -->
   <form (ngSubmit)="onSubmit()" #f="ngForm">
 
