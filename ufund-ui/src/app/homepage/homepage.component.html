@@ -5,6 +5,7 @@
     <span class="brand__text">Chroma</span>
   </a>
   <div class="nav-actions">
+    <a class="link" *ngIf="(isHelper$ | async)" routerLink="/checkout">Shopping Cart</a>  
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/dashboard">Needs</a>
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/subscriptions">Plans</a>
 

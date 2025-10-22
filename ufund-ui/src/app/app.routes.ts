@@ -9,6 +9,7 @@ import { HomepageComponent } from './homepage/homepage.component';
 import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
 import { LoginComponent } from './login/login.component';
 import { RegisterComponent } from './register/register.component';
+import { CheckoutComponent } from './checkout/checkout.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -26,6 +27,9 @@ export const routes: Routes = [
   // register / login
   { path: 'register', component: RegisterComponent},
   { path: 'login', component: LoginComponent},
+
+  //checkout
+  { path: 'checkout', component: CheckoutComponent},
 
   // Optional: simple 404 fallback
   { path: '**', redirectTo: 'home' },
