@@ -23,8 +23,8 @@ An online U-Fund system built in Java **24** and Angular
 
 1. Clone the repository and go to the root directory.
 2. Execute `mvn compile exec:java`  in root/ufund-api
-3. Open in your browser `http://localhost:8080/`
-4. Execute `ng serve --open` in root/ufund-ui
+3. Execute `ng serve --open` in root/ufund-ui
+4. Open in your browser `http://localhost:8080/`
 
 ## Known bugs and disclaimers
 (It may be the case that your implementation is not perfect.)
