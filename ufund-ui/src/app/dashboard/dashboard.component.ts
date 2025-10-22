@@ -24,7 +24,7 @@ export class DashboardComponent implements OnInit {
   }
 
   getNeeds(): void {
-    this.needsService.getNeeds().subscribe(list => (this.needs = list.slice(0, 4)));
+    this.needsService.getNeeds().subscribe(list => (this.needs = list));
   }
 
   remember(n: Need) {
