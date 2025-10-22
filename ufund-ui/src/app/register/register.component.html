@@ -1,19 +1,18 @@
 <h2>Register</h2>
-<form action="/register" method="post">
-    <label for="username">Username:</label><br>
-    <input type="text" id="username" name="username" required><br><br>
+<form (ngSubmit)="onSubmit()" #f="ngForm">
+  <label for="username">Username:</label><br>
+  <input id="username" name="username" required [(ngModel)]="form.username"><br><br>
 
-    <label for="email">Email:</label><br>
-    <input type="email" id="email" name="email" required><br><br>
+  <label for="email">Email:</label><br>
+  <input id="email" name="email" type="email" required [(ngModel)]="form.email"><br><br>
 
-    <label for="password">Password:</label><br>
-    <input type="password" id="password" name="password" required><br><br>
+  <label for="password">Password:</label><br>
+  <input id="password" name="password" type="password" required [(ngModel)]="form.password"><br><br>
 
-    <label for="confirm-password">Confirm Password:</label><br>
-    <input type="password" id="confirm-password" name="confirm-password" required><br><br>
+  <label for="confirm">Confirm Password:</label><br>
+  <input id="confirm" name="confirm" type="password" required [(ngModel)]="form.confirm"><br><br>
 
-    <button type="submit">Register</button>
+  <button type="submit">Register</button>
 </form>
 
 <p>Already have an account? <a routerLink="/login">Login here</a>.</p>
-

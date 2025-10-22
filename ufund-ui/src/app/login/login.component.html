@@ -1,14 +1,15 @@
 <h2>Login</h2>
-<form action="/login" method="post">
-    <label for="username">Username:</label><br>
-    <input type="text" id="username" name="username" required><br><br>
+<form (ngSubmit)="onSubmit()" #f="ngForm">
+  <label for="username">Username:</label><br>
+  <input id="username" name="username" required [(ngModel)]="form.username"><br><br>
 
-    <label for="password">Password:</label><br>
-    <input type="password" id="password" name="password" required><br><br>
+  <label for="password">Password:</label><br>
+  <input id="password" name="password" type="password" required [(ngModel)]="form.password"><br><br>
 
-    <button type="submit">Login</button>
+  <button type="submit">Login</button>
 </form>
+
+<p *ngIf="error" style="color:red">{{ error }}</p>
 
 <p>Don't have an account? <a routerLink="/register">Register here</a>.</p>
 <button type="button" (click)="goHome()">Go back</button>
-

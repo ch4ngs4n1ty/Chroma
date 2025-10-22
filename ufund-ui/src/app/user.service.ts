@@ -1,4 +1,3 @@
-// src/app/services/user.service.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -7,7 +6,7 @@ import { User } from './user';
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:8080/users'; // adjust if needed
+  private baseUrl = 'http://localhost:8080/users'; 
 
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(`${this.baseUrl}`);
