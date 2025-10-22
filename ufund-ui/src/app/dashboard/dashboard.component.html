@@ -1,17 +1,19 @@
-<!-- Section title -->
-<h2>Top Products</h2>
+<div style="text-align: center; max-width: 400px; margin: 50px auto;">
+  <!-- Section title -->
+  <h2>Top Products</h2>
 
-<!-- Loop through needs and make them clickable -->
-<div class="needs-menu">
-  <!-- routerLink = navigate to detail page -->
-  <a *ngFor="let n of needs" [routerLink]="['/need', n.id]">
-    {{ n.name }}
-  </a>
+  <!-- Loop through needs and make them clickable -->
+  <div class="needs-menu">
+    <!-- routerLink = navigate to detail page -->
+    <a *ngFor="let n of needs" [routerLink]="['/need', n.id]">
+      {{ n.name }}
+    </a>
+  </div>
+
+  <!-- Search bar component for needs -->
+  <app-needs-search></app-needs-search>
+
+
+  <!-- back button -->
+  <button type="button" (click)="goBack()">Go back</button>
 </div>
-
-<!-- Search bar component for needs -->
-<app-needs-search></app-needs-search>
-
-
-<!-- back button -->
- <button type="button" (click)="goBack()">Go back</button>
