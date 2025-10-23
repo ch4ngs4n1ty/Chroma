@@ -28,6 +28,13 @@ import com.ufund.api.ufundapi.model.Need;
  * The file is a JSON array of {@link User} objects stored at
  * {@code data/users.json} by default.
  */
+
+ /**
+  * The UserApiFileDAO class provides a file-based implementation of the UserDAO interface,
+  * managing User entities with persistent storage in a JSON file.
+  * @author kf5601
+  * @author qth9368
+  */
 @Component
 public class UserApiFileDAO implements UserDAO {
     /** Logger for this class. */

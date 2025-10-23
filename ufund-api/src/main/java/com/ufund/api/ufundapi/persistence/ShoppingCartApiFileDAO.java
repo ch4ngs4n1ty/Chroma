@@ -16,6 +16,14 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 
+/**
+ * Implements the functionality for JSON file-based persistence for Shopping Carts
+ *
+ * {@literal @}Component Spring annotation instantiates a single instance of this
+ * class and injects the instance into other classes as needed
+ * @author qth9368
+ * @author kf5601
+ */
 @Component
 public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
 
@@ -23,12 +31,16 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
     private final ObjectMapper objectMapper;
     private final String filename;
 
+    //constructor
     public ShoppingCartApiFileDAO(@Value("${carts.file:data/carts.json}") String filename, ObjectMapper objectMapper) throws IOException {
         this.filename = filename;
         this.objectMapper = objectMapper;
         load();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ShoppingCart getShoppingCart(String username) throws IOException {
         // Always return a cart (never null) for convenience
@@ -41,6 +53,9 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
         return cart;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ShoppingCart addItemToShoppingCart(String username, Need need) throws IOException {
         ShoppingCart cart = getShoppingCart(username); // now never null
@@ -63,6 +78,9 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
         return cart;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ShoppingCart deleteItemFromShoppingCart(String username, Need need) throws IOException {
         ShoppingCart cart = getShoppingCart(username);
@@ -73,6 +91,9 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
         return cart;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ShoppingCart incrementItemInShoppingCart(String username, Need need) throws IOException {
         ShoppingCart cart = getShoppingCart(username);
@@ -83,6 +104,9 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
         return cart;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public ShoppingCart decrementItemInShoppingCart(String username, Need need) throws IOException {
         ShoppingCart cart = getShoppingCart(username);
@@ -101,6 +125,7 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
         }
     }
 
+    /** Load the JSON file contents into memory */
     private void load() throws IOException {
         Path path = Paths.get(filename);
         if (Files.exists(path) && Files.size(path) > 0) {
@@ -117,6 +142,7 @@ public class ShoppingCartApiFileDAO implements ShoppingCartDAO {
         }
     }
 
+    /** Save the in-memory map to the JSON file */
     private void save() throws IOException {
         Path path = Paths.get(filename);
         ensureParentDirectoryExists(path);

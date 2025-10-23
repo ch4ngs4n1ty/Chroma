@@ -20,6 +20,13 @@ import java.io.IOException;
  *   <li>Throw {@link IOException} on file or data access errors</li>
  * </ul>
  */
+
+ /**
+  * The UserDAO interface defines methods for managing User entities,
+  * including CRUD operations and search functionality.
+  * @author kf5601
+  * @author qth9368
+  */
 public interface UserDAO {
 
     /**

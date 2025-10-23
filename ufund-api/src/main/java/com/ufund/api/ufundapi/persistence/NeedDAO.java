@@ -5,7 +5,8 @@ import com.ufund.api.ufundapi.model.Need;
 
 /**
  * Defines the interface for Need object persistence
- * 
+ * @author kf5601
+ * @author qth9368
  */
 public interface NeedDAO {
     /**

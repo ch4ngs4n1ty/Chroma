@@ -19,7 +19,8 @@ import com.ufund.api.ufundapi.model.Need;
  * 
  * {@literal @}Component Spring annotation instantiates a single instance of this
  * class and injects the instance into other classes as needed
- * 
+ * @author kf5601
+ * @author qth9368
  */
 @Component
 public class NeedFileDAO implements NeedDAO {
@@ -183,6 +184,9 @@ public class NeedFileDAO implements NeedDAO {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void modifyNeedQuantity(String name, int quantity) throws IOException{
         synchronized(needs) {
