@@ -5,7 +5,13 @@
   "password" : "123",
   "role" : "HELPER",
   "shoppingCart" : {
-    "itemsInShoppingCart" : [ ]
+    "itemsInShoppingCart" : [ {
+      "name" : "Wi-Fi Router",
+      "cost" : 44.99,
+      "currentQuantity" : 1,
+      "requiredQuantity" : 0,
+      "type" : null
+    } ]
   }
 }, {
   "id" : "2",
@@ -33,5 +39,32 @@
   "role" : "HELPER",
   "shoppingCart" : {
     "itemsInShoppingCart" : [ ]
+  }
+}, {
+  "id" : "5",
+  "username" : "quang1",
+  "email" : "test3@gmail.com",
+  "password" : "123",
+  "role" : "HELPER",
+  "shoppingCart" : {
+    "itemsInShoppingCart" : [ {
+      "name" : "Wi-Fi Router",
+      "cost" : 44.99,
+      "currentQuantity" : 15,
+      "requiredQuantity" : 0,
+      "type" : null
+    }, {
+      "name" : "Outdoor Signal Booster",
+      "cost" : 79.95,
+      "currentQuantity" : 9,
+      "requiredQuantity" : 0,
+      "type" : null
+    }, {
+      "name" : "Network Switch (24-Port)",
+      "cost" : 120.0,
+      "currentQuantity" : 3,
+      "requiredQuantity" : 0,
+      "type" : null
+    } ]
   }
 } ]

@@ -1,24 +1,23 @@
 ---
 geometry: margin=1in
 ---
-# PROJECT Design Documentation
-
-> _The following template provides the headings for your Design
-> Documentation.  As you edit each section make sure you remove these
-> commentary 'blockquotes'; the lines that start with a > character
-> and appear in the generated PDF in italics but do so only **after** all team members agree that the requirements for that section and current Sprint have been met. **Do not** delete future Sprint expectations._
+# PROJECT Chroma U-Fund Design Documentation
 
 ## Team Information
-* Team name: TEAMNAME
+* Team name: Team 9 - Chroma
 * Team members
-  * MEMBER1
-  * MEMBER2
-  * MEMBER3
-  * MEMBER4
+  * Ethan Chang
+  * Kai Fan
+  * Quang Huynh
+  * Olivier Couthaud
 
 ## Executive Summary
 
-This is a summary of the project.
+Chroma U-Fund is a charitable crowdfunding web application that channels public donations to fund **internet and cellular access** for people who cannot afford it—particularly **college students living off-campus** and the **unhoused**. The platform lets donors sponsor concrete *Needs* (e.g., “Wi-Fi router”, “Monthly service”), or subscribe to recurring donations that continuously support connectivity.
+
+Donors browse Needs, add items to a shopping cart, and check out. Managers (admins) curate Needs, track progress against required quantities, and reconcile inventory as donations arrive. The system is built as an Angular SPA backed by a Spring Boot REST API with file-based persistence for course scope.
+
+**10% Enhancement:** We bundle items and plans into “**Bundles**” that combine one or more **Needs** with an optional **Subscription** (e.g., “Connectivity Starter Pack: Router + First Month of Service”). This improves donor experience and accelerates funding of multi-part interventions.
 
 ### Purpose
 >  _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
@@ -29,7 +28,13 @@ This is a summary of the project.
 
 | Term | Definition |
 |------|------------|
-| SPA | Single Page |
+| SPA  | Single Page |
+| Need | A tangible or service requirement to fulfill the mission (e.g., router, monthly data plan). Tracks `currentQuantity` vs `requiredQuantity`. |
+| Subscription | A recurring donation commitment (e.g., \$25/month). |
+| Bundle | A curated package of one or more Needs and/or a Subscription sold as a single “add to cart”. *(10% enhancement)* |
+| Cart | Donor’s temporary selection of Needs/Bundles prior to checkout. |
+| Manager / Admin | Role that can add, edit, and remove Needs and approve content. |
+| Helper / User | Authenticated donor who can browse, search, and donate. |
 
 
 ## Requirements
@@ -42,6 +47,7 @@ This section describes the features of the application.
 
 ### Definition of MVP
 > _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
+A donor-facing web app where authenticated users can browse Needs, search/filter, add items to a cart, and check out. Admins manage the catalog of Needs (create, update, delete) and see progress against targets. Cart checkout updates inventory totals.
 
 ### MVP Features
 >  _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
@@ -113,7 +119,11 @@ This section describes the web interface and flow; this is how the user views an
  >* _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
 
 ### ViewModel Tier
-> _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
+**Controllers**
+- `NeedController` — CRUD, search (GET `/needs`, GET `/needs/{name}`, GET `/needs?name=q`, POST, PUT, DELETE).
+- `UserController` — CRUD + `/users/{id}/cart` endpoints (get, set, add/remove item, checkout).
+- `ShoppingCartController` — alternative cart endpoints by username (used during refactors).
+- *(Enhancement)* `BundleController` — list bundles, get bundle, add/remove.
 
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
@@ -125,7 +135,11 @@ This section describes the web interface and flow; this is how the user views an
 ![Replace with your ViewModel Tier class diagram 1, etc.](model-placeholder.png)
 
 ### Model Tier
-> _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
+**Models**
+- `User` (has `ShoppingCart`)
+- `ShoppingCart` (list of `Need` items; add/remove/increment/decrement)
+- `Need`
+- *(Enhancement)* `Bundle`, `BundleLineItem`, `Subscription`
 
 > _**[Sprint 2, 3 & 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
@@ -137,8 +151,11 @@ This section describes the web interface and flow; this is how the user views an
 ![Replace with your Model Tier class diagram 1, etc.](model-placeholder.png)
 
 ## OO Design Principles
+- **Single Responsibility (SRP):** Controllers only orchestrate HTTP; DAOs handle I/O; Angular services handle HTTP; components render UI.  
+- **Open/Closed (OCP):** The Bundle enhancement adds controllers/DAOs without changing core cart computation; Need and User remain stable.  
+- **Separation of Concerns:** View vs. ViewModel vs. Model; UI state (signals) distinct from transport (services).  
+- **Encapsulation:** Domain methods (`addItem`, `incrementItem`) keep cart mutation logic centralized.
 
-> _**[Sprint 1]** Name and describe the initial OO Principles that your team has considered in support of your design (and implementation) for this first Sprint._
 
 > _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
 
@@ -162,6 +179,7 @@ This section describes the web interface and flow; this is how the user views an
 > criteria tests failing, and the number of user stories that
 > have not had any testing yet. Highlight the issues found during
 > acceptance testing and if there are any concerns._
+
 
 ### Unit Testing and Code Coverage
 > _**[Sprint 4]** Discuss your unit testing strategy. Report on the code coverage
