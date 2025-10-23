@@ -1,24 +1,42 @@
 <div class="checkout">
   <h2>Checkout</h2>
 
-  <p *ngIf="errorMsg()" class="alert alert-error">{{ errorMsg() }}</p>
-  <p *ngIf="successMsg()" class="alert alert-success">{{ successMsg() }}</p>
+  <!-- Feedback messages (use aria-live so screen readers announce changes) -->
+  <p *ngIf="errorMsg()" class="alert alert-error" aria-live="assertive">
+    {{ errorMsg() }}
+  </p>
+  <p *ngIf="successMsg()" class="alert alert-success" aria-live="polite">
+    {{ successMsg() }}
+  </p>
 
+  <!-- Outer guard: only render UI once we have a cart value -->
   <ng-container *ngIf="cart() as c">
+    <!-- Show cart or empty state. The Elvis + length check avoids null errors -->
     <ng-container *ngIf="(c.itemsInShoppingCart?.length ?? 0) > 0; else emptyCart">
+
+      <!-- Cart list -->
       <ul class="cart-list">
+        <!-- Rendering each cart item. If you notice re-rendering, consider trackBy. -->
         <li *ngFor="let item of c.itemsInShoppingCart" class="cart-item">
           <div class="item-main">
+            <!-- Item name -->
             <div class="item-name">{{ item.name }}</div>
+
+            <!-- Item meta: quantity + unit cost -->
             <div class="item-meta">
               Qty: <strong>{{ item.currentQuantity }}</strong>
               &nbsp;•&nbsp;
               Cost: <strong>{{ item.cost | currency }}</strong>
+              <!-- Note: currency pipe uses default locale/currency unless you pass args -->
             </div>
           </div>
+
+          <!-- Line total = unit cost * quantity -->
           <div class="item-total">
             {{ (item.cost * (item.currentQuantity || 0)) | currency }}
           </div>
+
+          <!-- Per-item actions -->
           <div class="item-actions">
             <button
               type="button"
@@ -27,42 +45,53 @@
               [attr.aria-label]="'Remove ' + item.name + ' from cart'">
               {{ isRemoving(item.name) ? 'Removing…' : 'Remove' }}
             </button>
+            <!-- Consider aria-busy on the row when isRemoving(item.name) is true -->
           </div>
         </li>
       </ul>
 
+      <!-- Totals summary card -->
       <div class="totals-card">
         <div class="totals-row">
           <div class="totals-label">Total items</div>
+          <!-- itemCount is a computed signal from the component -->
           <div class="totals-value">{{ itemCount() }}</div>
         </div>
+
         <div class="totals-row grand">
           <div class="totals-label">Order total</div>
+          <!-- total is a computed signal using cartTotal(cart) -->
           <div class="totals-value">{{ total() | currency }}</div>
         </div>
       </div>
 
+      <!-- Primary actions -->
       <div class="actions">
+        <!-- Confirm checkout:
+             - Disabled while request in-flight or when no items
+             - Button label switches based on checkoutLoading() signal -->
         <button
           type="button"
-          (click)="confirmCheckout()
-        "
-          [disabled]="checkoutLoading() || itemCount() === 0">
+          (click)="confirmCheckout()"
+          [disabled]="checkoutLoading() || itemCount() === 0"
+          [attr.aria-busy]="checkoutLoading() ? 'true' : 'false'">
           {{ checkoutLoading() ? 'Processing…' : 'Confirm Checkout' }}
         </button>
 
 
-        <button type="button"(click)="goBack()">
+        <!-- Secondary: go back to previous page -->
+        <button type="button" (click)="goBack()">
           Go back
         </button>
       </div>
     </ng-container>
   </ng-container>
 
+  <!-- Empty cart state (rendered via else block) -->
   <ng-template #emptyCart>
     <div class="empty">
       <p>Your cart is empty.</p>
-      <button type="button"  (click)="goBack()">Go back</button>
+      <button type="button" (click)="goBack()">Go back</button>
     </div>
   </ng-template>
 </div>

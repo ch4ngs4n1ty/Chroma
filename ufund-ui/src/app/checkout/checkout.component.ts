@@ -17,44 +17,61 @@ import { Need } from '../models/needs';
   styleUrls: ['./checkout.component.css']
 })
 export class CheckoutComponent {
-  // --- Dependency Injection ---
-  private location = inject(Location);
-  private auth = inject(AuthService);
-  private basket = inject(BasketService);
-  private needsService = inject(NeedsService);
+  // -------------------------------
+  // Dependency Injection
+  // -------------------------------
+  private location = inject(Location);          // Angular service for browser navigation
+  private auth = inject(AuthService);           // Handles user authentication state
+  private basket = inject(BasketService);       // Service for managing shopping cart state and API calls
+  private needsService = inject(NeedsService);  // Service for retrieving/updating individual Needs (items)
 
-  // --- Reactive UI state signals ---
-  checkoutLoading = signal(false);           // true while checkout request is running
-  loading = signal(false);                   // true while fetching cart
-  errorMsg = signal<string | null>(null);   // error feedback
-  successMsg = signal<string | null>(null); // success feedback
+  // -------------------------------
+  // Reactive UI State (Angular Signals)
+  // -------------------------------
+  checkoutLoading = signal(false);            // Indicates checkout operation in progress
+  loading = signal(false);                    // Indicates general loading (fetching cart)
+  errorMsg = signal<string | null>(null);     // Error message shown in UI (if any)
+  successMsg = signal<string | null>(null);   // Success feedback message
 
-  // The current shopping cart data
-  cart = signal<ShoppingCart | null>(null);
+  cart = signal<ShoppingCart | null>(null);   // Holds the current user’s cart (fetched from backend)
 
-  // --- Derived reactive values ---
+  // -------------------------------
+  // Computed / Derived Signals
+  // -------------------------------
+
+  // Total number of items (sum of all line quantities)
   itemCount = computed(() => {
     const c = this.cart();
-    return c?.itemsInShoppingCart?.reduce((s, n) => s + (n.currentQuantity ?? 0), 0) ?? 0;
+    return c?.itemsInShoppingCart?.reduce((sum, item) => sum + (item.currentQuantity ?? 0), 0) ?? 0;
   });
 
+  // Total price (delegates to helper function `cartTotal`)
   total = computed(() => cartTotal(this.cart() || undefined));
 
-  // Track which cart items are being removed (per-item loading state)
+  // Tracks per-item loading state for "remove" operations.
+  // Useful so you can show spinners only on specific item buttons.
   removing = signal<Set<string>>(new Set());
   isRemoving = (name: string) => this.removing().has(name);
 
-  // --- Lifecycle ---
+  // -------------------------------
+  // Lifecycle
+  // -------------------------------
   ngOnInit(): void {
     this.loadCart();
   }
 
-  /** Load the authenticated user's shopping cart and enrich any missing prices */
+  /**
+   * Loads the authenticated user’s shopping cart.
+   * - Checks if user is logged in.
+   * - Fetches their cart from BasketService.
+   * - Optionally enriches missing prices by calling NeedsService.
+   */
   private loadCart(): void {
     this.errorMsg.set(null);
     this.loading.set(true);
 
     this.auth.user$.pipe(
+      // Wait for current user value
       switchMap(user => {
         if (!user) {
           this.errorMsg.set('You must be logged in to view checkout.');
@@ -62,26 +79,30 @@ export class CheckoutComponent {
           return of(null);
         }
 
+        // Extract user identity (either `id` or `username`)
         const principal = (user as any).id ?? (user as any).username;
 
+        // Fetch and enrich the user’s cart
         return this.basket.getCart(principal).pipe(
-          // Enrich missing/zero costs by looking up Needs and filling price
+          // Fill in missing item costs
           switchMap(cart => this.enrichCosts(cart)),
-          tap(cart => this.cart.set(cart)),
+          tap(cart => this.cart.set(cart)), // Store in signal
           catchError(() => {
             this.errorMsg.set('Failed to load your cart.');
             return of(null);
           })
         );
       }),
-      finalize(() => this.loading.set(false))
+      finalize(() => this.loading.set(false)) // Always turn off loader
     ).subscribe();
   }
 
   /**
-   * Enrich any cart items that have missing/zero cost by fetching the Need(s)
-   * and filling in the `cost`. New items added via BasketService already carry cost,
-   * but older entries might not.
+   * Enriches any cart items that have missing or zero costs.
+   * Some older entries might not store price, so we:
+   *   - Find such items by name
+   *   - Fetch their Need details in parallel
+   *   - Fill in missing cost values
    */
   private enrichCosts(cart: ShoppingCart | null) {
     if (!cart || !cart.itemsInShoppingCart || cart.itemsInShoppingCart.length === 0) {
@@ -89,10 +110,12 @@ export class CheckoutComponent {
     }
 
     const items = cart.itemsInShoppingCart;
+
+    // Collect unique item names where cost is missing or zero
     const namesNeedingPrice = Array.from(
       new Set(
         items
-          .filter(it => it == null || !Number(it.cost)) // missing/NaN/0
+          .filter(it => it == null || !Number(it.cost)) // Missing, NaN, or 0
           .map(it => it.name)
           .filter(Boolean)
       )
@@ -102,12 +125,15 @@ export class CheckoutComponent {
       return of(cart);
     }
 
+    // Fetch all missing Need entries in parallel
     const lookups$ = namesNeedingPrice.map(name =>
       this.needsService.getNeed(name).pipe(take(1), catchError(() => of(null)))
     );
 
+    // Combine all results into one array using forkJoin
     return forkJoin(lookups$).pipe(
       map(needs => {
+        // Build lookup table for cost by item name
         const priceByName = new Map<string, number>();
         needs.forEach(n => {
           if (n && typeof n.cost !== 'undefined' && n.name) {
@@ -115,6 +141,7 @@ export class CheckoutComponent {
           }
         });
 
+        // Replace missing costs in cart items
         const enriched: ShoppingCart = {
           ...cart,
           itemsInShoppingCart: items.map(it => {
@@ -132,15 +159,17 @@ export class CheckoutComponent {
 
         return enriched;
       }),
-      catchError(() => of(cart))
+      catchError(() => of(cart)) // Fallback to original cart on error
     );
   }
 
-  /** Confirm checkout:
-   *  - Refresh cart
-   *  - For each line, update Need.currentQuantity += line.currentQuantity
-   *  - Clear the cart
-   *  - Refresh UI
+  /**
+   * Checkout confirmation flow:
+   * 1. Verify user logged in.
+   * 2. Reload their cart.
+   * 3. For each item, update the related Need record’s currentQuantity.
+   * 4. Call BasketService.checkout() to clear the cart.
+   * 5. Refresh UI and show success message.
    */
   confirmCheckout(): void {
     this.errorMsg.set(null);
@@ -165,10 +194,12 @@ export class CheckoutComponent {
               return of(null);
             }
 
+            // Build a list of API update calls for each item
             const updates$ = items.map(item => {
               const addQty = Math.max(0, Math.floor(item.currentQuantity ?? 0));
               if (addQty === 0) return of(null);
 
+              // Get the Need, increment its quantity, and update it
               return this.needsService.getNeed(item.name).pipe(
                 take(1),
                 switchMap((need: Need | null | undefined) => {
@@ -180,11 +211,11 @@ export class CheckoutComponent {
               );
             });
 
+            // Wait for all updates, then clear the basket and refresh
             return forkJoin(updates$).pipe(
-              switchMap(() => this.basket.checkout(principal)),
-              switchMap(() => this.basket.getCart(principal)),
-              // Enrich (should be empty after checkout, but harmless to run)
-              switchMap(refreshed => this.enrichCosts(refreshed)),
+              switchMap(() => this.basket.checkout(principal)), // Clear backend cart
+              switchMap(() => this.basket.getCart(principal)),  // Fetch updated (now empty) cart
+              switchMap(refreshed => this.enrichCosts(refreshed)), // Optional enrichment
               tap(refreshed => {
                 this.cart.set(refreshed);
                 this.successMsg.set('Checkout successful! Inventory updated and cart cleared.');
@@ -198,11 +229,14 @@ export class CheckoutComponent {
           })
         );
       }),
-      finalize(() => this.checkoutLoading.set(false))
+      finalize(() => this.checkoutLoading.set(false)) // Turn off loader
     ).subscribe();
   }
 
-  /** Remove a single item from the cart (with per-item loading state) */
+  /**
+   * Removes one item from the cart.
+   * Shows per-item loading indicator during the request.
+   */
   removeItem(name: string): void {
     this.errorMsg.set(null);
     this.successMsg.set(null);
@@ -220,8 +254,8 @@ export class CheckoutComponent {
         const principal = (user as any).id ?? (user as any).username;
 
         return this.basket.removeNeed(principal, name).pipe(
-          switchMap(() => this.basket.getCart(principal)),
-          switchMap(cart => this.enrichCosts(cart)),
+          switchMap(() => this.basket.getCart(principal)), // Refresh cart
+          switchMap(cart => this.enrichCosts(cart)),       // Enrich (if needed)
           tap(refreshed => {
             this.cart.set(refreshed);
             this.successMsg.set(`Removed "${name}" from your cart.`);
@@ -230,30 +264,35 @@ export class CheckoutComponent {
             this.errorMsg.set(`Could not remove "${name}". Please try again.`);
             return of(null);
           }),
-          finalize(() => this.stopRemoving(name))
+          finalize(() => this.stopRemoving(name)) // Always stop per-item spinner
         );
       })
     ).subscribe();
   }
 
-  // --- helpers for per-item remove state ---
+  // -------------------------------
+  // Helpers for "removing" state
+  // -------------------------------
+
+  /** Mark item as currently being removed */
   private startRemoving(name: string) {
-    this.removing.update(s => {
-      const next = new Set(s);
+    this.removing.update(set => {
+      const next = new Set(set);
       next.add(name);
       return next;
     });
   }
 
+  /** Clear item from removing set */
   private stopRemoving(name: string) {
-    this.removing.update(s => {
-      const next = new Set(s);
+    this.removing.update(set => {
+      const next = new Set(set);
       next.delete(name);
       return next;
     });
   }
 
-  /** Simple navigation utility */
+  /** Navigate back to the previous page */
   goBack(): void {
     this.location.back();
   }
