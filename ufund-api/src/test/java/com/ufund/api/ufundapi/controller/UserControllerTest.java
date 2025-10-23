@@ -1,233 +1,406 @@
 package com.ufund.api.ufundapi.controller;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-
-import java.io.IOException;
-
-
-import javax.swing.text.html.parser.Entity;
-
-
-import com.ufund.api.ufundapi.persistence.NeedDAO;
-import com.ufund.api.ufundapi.persistence.UserDAO;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.ufund.api.ufundapi.model.ShoppingCart;
 import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.ShoppingCart;
 import com.ufund.api.ufundapi.model.User;
-
-
+import com.ufund.api.ufundapi.persistence.UserDAO;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.platform.engine.reporting.ReportEntry;
+import org.mockito.ArgumentMatchers;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-@Tag("Controller-tier")
-public class UserControllerTest {
-    private UserController userController;
-    private UserDAO mockUserDAO;
- 
-    /**
-     * Before each test, create a new NeedController object and inject
-     * a mock Need DAO
-     * @throws IOException
-     */
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class UserControllerTest {
+
+    private UserDAO userDao;
+    private UserController controller;
+
     @BeforeEach
-    public void setupNeedController() throws IOException {
-        mockUserDAO = mock(UserDAO.class);
-        userController = new UserController(mockUserDAO);
+    void setup() {
+        userDao = mock(UserDAO.class);
+        controller = new UserController(userDao);
     }
 
     @Test
-    public void testLoginUser() throws IOException{
-        String username = "Chuck";
-        String password = "MyStrongPassowrd";
-        User existingUser = new User(username, password, false);
-        when(mockUserDAO.searchUsers(username, password)).thenReturn(existingUser);
-        ResponseEntity<User> response = userController.loginUser(username, password);
+    void testListSuccess() throws IOException {
+        User[] users = { new User() };
+        when(userDao.getUsers()).thenReturn(users);
+
+        ResponseEntity<User[]> response = controller.list();
+
         assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(users, response.getBody());
     }
 
-    @Test 
-    public void testLoginUserNotFound() throws IOException{
-        String username = "_AbelGirma";
-        String password = "MyStrongPassowrd";
-        when(mockUserDAO.login(username, password)).thenReturn(null);
-        ResponseEntity<User> response = userController.loginUser(username, password);
+    @Test
+    void testListIOException() throws IOException {
+        when(userDao.getUsers()).thenThrow(IOException.class);
+
+        ResponseEntity<User[]> response = controller.list();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
+    @Test
+    void testGetFound() throws IOException {
+        User user = new User();
+        when(userDao.getUser("1")).thenReturn(user);
+
+        ResponseEntity<User> response = controller.get("1");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(user, response.getBody());
+    }
+
+    @Test
+    void testGetNotFound() throws IOException {
+        when(userDao.getUser("1")).thenReturn(null);
+
+        ResponseEntity<User> response = controller.get("1");
+
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-
     }
 
-
     @Test
-    public void testCreateUser() throws IOException {  
-        String username = "_AbelGirma";
-        String password = "MyStrongPassowrd";
-        when(mockUserDAO.createUser(username, password)).thenReturn(username);
-        ResponseEntity<String> response = userController.createUser(username, password);
-        assertEquals(HttpStatus.CREATED,response.getStatusCode());
-        assertEquals(username,response.getBody());
+    void testGetIOException() throws IOException {
+        when(userDao.getUser("1")).thenThrow(IOException.class);
+
+        ResponseEntity<User> response = controller.get("1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-
     @Test
-    public void testCreateUserHandleException() throws IOException {  
-        String username = "_AbelGirma";
-        String password = "MyStrongPassowrd";;
+    void testSearchSuccess() throws Exception {
+        User[] users = { new User() };
+        when(userDao.searchUsers("bob")).thenReturn(users);
 
+        ResponseEntity<User[]> response = controller.search("bob");
 
-        doThrow(new IOException()).when(mockUserDAO).createUser(username, password);
-        ResponseEntity<String> response = userController.createUser(username, password);
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(users, response.getBody());
     }
 
+    @Test
+    void testSearchException() throws Exception {
+        when(userDao.searchUsers("bob")).thenThrow(RuntimeException.class);
+
+        ResponseEntity<User[]> response = controller.search("bob");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
 
     @Test
-    public void testCreateUserConflict() throws IOException {  
-        String username = "_AbelGirma";
-        String password = "MyStrongPassowrd";
+    void testCreateSuccess() throws IOException {
+        User user = new User();
+        user.setUsername("alice");
+        user.setEmail("a@example.com");
+        when(userDao.getUsers()).thenReturn(new User[0]);
+        when(userDao.createUser(user)).thenReturn(user);
 
-        User existingUser = new User(username, password, false);
-        when(mockUserDAO.getUser(username)).thenReturn(existingUser);
-        ResponseEntity<String> response = userController.createUser(username, password);
+        ResponseEntity<?> response = controller.create(user);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    }
+
+    @Test
+    void testCreateReservedAdmin() throws IOException {
+        User user = new User();
+        user.setUsername("admin");
+        user.setEmail("x@example.com");
+
+        ResponseEntity<?> response = controller.create(user);
+
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
     }
 
+    @Test
+    void testCreateDuplicateUsername() throws IOException {
+        User existing = new User();
+        existing.setUsername("bob");
+        existing.setEmail("old@example.com");
 
-    @Test
-    public void testSearchUsers() throws IOException {
-        String searchString = "la";
-        User[] User= new User[1];
-        User[0] = new User(searchString, searchString, false);
-        when (mockUserDAO.getUsers(searchString)).thenReturn(User);        
-        ResponseEntity<User[]> response = userController.searchUsers(searchString);
-        assertEquals(HttpStatus.OK,response.getStatusCode());
-    }
-   
-    @Test
-    public void testSearchUsersNotFound() throws IOException {  
-        String username = "_AbelGirma";
-        when(mockUserDAO.getUsers(username)).thenReturn(null);
-        ResponseEntity<User> response = userController.getUser(username);
-        assertEquals(HttpStatus.NOT_FOUND,response.getStatusCode());
-    }
-   
-    @Test
-    public void testSearchUsersHandleException() throws IOException {
-        String searchString = "la";
-        User[] User= new User[1];
-        User[0] = new User(searchString, searchString, false);
-        doThrow(new IOException()).when(mockUserDAO).getUsers(searchString);
-        ResponseEntity<User[]> response = userController.searchUsers(searchString);
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,response.getStatusCode());
+        User user = new User();
+        user.setUsername("bob");
+        user.setEmail("new@example.com");
+
+        when(userDao.getUsers()).thenReturn(new User[]{ existing });
+
+        ResponseEntity<?> response = controller.create(user);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
     }
 
-
     @Test
-    public void testgetUser() throws IOException{
-        String searchString = "la";
-        User user = new User(searchString, searchString, false);
-        when(mockUserDAO.getUser(searchString)).thenReturn(user);
-        ResponseEntity<User> response = userController.getUser(searchString);
-        assertEquals(HttpStatus.OK,response.getStatusCode());
-    }
+    void testCreateIOException() throws IOException {
+        when(userDao.getUsers()).thenThrow(IOException.class);
+        User user = new User();
+        user.setUsername("x");
 
+        ResponseEntity<?> response = controller.create(user);
 
-    @Test
-    public void testGetUserNotFound() throws IOException{
-        String searchString = "la";
-        when(mockUserDAO.getUser(searchString)).thenReturn(null);
-        ResponseEntity<User> response = userController.getUser(searchString);
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-    }
-
-
-    @Test
-    public void testgetUserHandleException()  throws IOException{
-        String searchString = "la";
-        User user= new User(searchString, searchString, false);
-        doThrow(new IOException()).when(mockUserDAO).getUser(searchString);
-        ResponseEntity<User> response = userController.getUser(searchString);
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,response.getStatusCode());
-    }
-
-
-    @Test
-    public void testgetUsers() throws IOException{
-        String searchString = "la";
-        User[] User= new User[1];
-        User[0] = new User(searchString, searchString, false);
-        when(mockUserDAO.getUsers(null)).thenReturn(User);
-
-
-        ResponseEntity<User[]> response = userController.getUsers();
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-
-    @Test
-    public void testgetUsersNotFount() throws IOException{
-        when(mockUserDAO.getUsers(null)).thenReturn(null);
-        ResponseEntity<User[]> response = userController.getUsers();
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-    }
-
-
-    @Test
-    public void testgetUsersHandleException()  throws IOException{
-        doThrow(new IOException()).when(mockUserDAO).getUsers(null);
-        ResponseEntity<User[]> response = userController.getUsers();
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,response.getStatusCode());
-    }
-
-
-    @Test
-    public void testDeleteUser() throws IOException{
-        String searchString = "la";
-        User user = new User(searchString, searchString, false);
-        when(mockUserDAO.getUser(searchString)).thenReturn(user);
-        when(mockUserDAO.deleteUser(searchString)).thenReturn(true);
-        ResponseEntity<User> response = userController.deleteUser(searchString);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-    @Test
-    public void testDeleteUserHandleexception() throws IOException{
-        String searchString = "la";
-        User user = new User(searchString, searchString, false);
-        when(mockUserDAO.getUser(searchString)).thenReturn(user);
-        when(mockUserDAO.deleteUser(searchString)).thenReturn(false);
-        ResponseEntity<User> response = userController.deleteUser(searchString);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
-    @Test 
-    public void testDeleteUserHandleException() throws IOException{
-        String searchString = "la";
-        doThrow(new IOException()).when(mockUserDAO).getUser(searchString);
-        ResponseEntity<User> response = userController.deleteUser(searchString);
+    @Test
+    void testPatchSuccess() throws IOException {
+        User current = new User();
+        current.setId("1");
+        current.setUsername("old");
+        current.setEmail("old@x.com");
+        when(userDao.getUser("1")).thenReturn(current);
+        when(userDao.getUsers()).thenReturn(new User[]{ current });
+        when(userDao.updateUser(current)).thenReturn(current);
+
+        Map<String, Object> patch = Map.of("email", "new@x.com");
+
+        ResponseEntity<?> response = controller.patch("1", patch);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void testPatchNotFound() throws IOException {
+        when(userDao.getUser("1")).thenReturn(null);
+
+        ResponseEntity<?> response = controller.patch("1", Map.of());
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void testPatchReservedAdmin() throws IOException {
+        User current = new User();
+        current.setId("1");
+        current.setUsername("bob");
+        when(userDao.getUser("1")).thenReturn(current);
+        when(userDao.getUsers()).thenReturn(new User[]{ current });
+
+        Map<String, Object> patch = Map.of("username", "admin");
+
+        ResponseEntity<?> response = controller.patch("1", patch);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    }
+
+    @Test
+    void testPatchIOException() throws IOException {
+        when(userDao.getUser("1")).thenThrow(IOException.class);
+
+        ResponseEntity<?> response = controller.patch("1", Map.of());
+
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
+    @Test
+    void testPutSuccess() throws IOException {
+        User user = new User();
+        user.setId("1");
+        user.setUsername("bob");
+        user.setEmail("b@x.com");
+
+        when(userDao.getUsers()).thenReturn(new User[]{ user });
+        when(userDao.updateUser(user)).thenReturn(user);
+
+        ResponseEntity<?> response = controller.put("1", user);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
 
     @Test
-    public void testDeleteUserNotFound() throws IOException{
-        String searchString = "la";
-        when(mockUserDAO.getUser(searchString)).thenReturn(null);
-        ResponseEntity<User> response = userController.deleteUser(searchString);
+    void testPutNotFound() throws IOException {
+        User user = new User();
+        user.setId("1");
+        user.setUsername("bob");
+
+        when(userDao.getUsers()).thenReturn(new User[]{});
+        when(userDao.updateUser(user)).thenReturn(null);
+
+        ResponseEntity<?> response = controller.put("1", user);
+
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
-       
+
     @Test
-    public void testUserNeedsHandleException() throws IOException {
-        String searchUsername = "an";
-        doThrow(new IOException()).when(mockUserDAO).getUser(searchUsername);
-        ResponseEntity<User> response = userController.getUser(searchUsername);
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,response.getStatusCode());
+    void testPutReservedAdmin() throws IOException {
+        User user = new User();
+        user.setUsername("admin");
+
+        ResponseEntity<?> response = controller.put("1", user);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    }
+
+    @Test
+    void testPutIOException() throws IOException {
+        when(userDao.getUsers()).thenThrow(IOException.class);
+
+        User user = new User();
+        user.setUsername("bob");
+
+        ResponseEntity<?> response = controller.put("1", user);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
+    @Test
+    void testDeleteSuccess() throws IOException {
+        when(userDao.deleteUser("1")).thenReturn(true);
+
+        ResponseEntity<Void> response = controller.delete("1");
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+    }
+
+    @Test
+    void testDeleteNotFound() throws IOException {
+        when(userDao.deleteUser("1")).thenReturn(false);
+
+        ResponseEntity<Void> response = controller.delete("1");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void testDeleteIOException() throws IOException {
+        when(userDao.deleteUser("1")).thenThrow(IOException.class);
+
+        ResponseEntity<Void> response = controller.delete("1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
+    @Test
+    void testGetShoppingCartSuccess() throws IOException {
+        ShoppingCart cart = new ShoppingCart();
+        User user = new User();
+        user.setShoppingCart(cart);
+
+        when(userDao.getUser("1")).thenReturn(user);
+
+        ResponseEntity<?> response = controller.getShoppingCart("1");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(cart, response.getBody());
+    }
+
+    @Test
+    void testGetShoppingCartNotFound() throws IOException {
+        when(userDao.getUser("1")).thenReturn(null);
+
+        ResponseEntity<?> response = controller.getShoppingCart("1");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void testGetShoppingCartIOException() throws IOException {
+        when(userDao.getUser("1")).thenThrow(IOException.class);
+
+        ResponseEntity<?> response = controller.getShoppingCart("1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
+    @Test
+    void testSetShoppingCartSuccess() throws IOException {
+        User user = new User();
+        when(userDao.getUser("1")).thenReturn(user);
+
+        ShoppingCart cart = new ShoppingCart();
+
+        ResponseEntity<?> response = controller.setShoppingCart("1", cart);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+    }
+
+    @Test
+    void testSetShoppingCartNotFound() throws IOException {
+        when(userDao.getUser("1")).thenReturn(null);
+
+        ResponseEntity<?> response = controller.setShoppingCart("1", new ShoppingCart());
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void testSetShoppingCartIOException() throws IOException {
+        when(userDao.getUser("1")).thenThrow(IOException.class);
+
+        ResponseEntity<?> response = controller.setShoppingCart("1", new ShoppingCart());
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
+    @Test
+    void testAddToShoppingCartSuccess() throws IOException {
+        User user = new User();
+        user.setShoppingCart(new ShoppingCart());
+        when(userDao.getUser("1")).thenReturn(user);
+
+        Need item = mock(Need.class);
+
+        ResponseEntity<?> response = controller.addToShoppingCart("1", item);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+    }
+
+    @Test
+    void testAddToShoppingCartNotFound() throws IOException {
+        when(userDao.getUser("1")).thenReturn(null);
+        Need item = mock(Need.class);
+
+        ResponseEntity<?> response = controller.addToShoppingCart("1", item);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void testAddToShoppingCartIOException() throws IOException {
+        when(userDao.getUser("1")).thenThrow(IOException.class);
+        Need item = mock(Need.class);
+
+        ResponseEntity<?> response = controller.addToShoppingCart("1", item);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
+
+    @Test
+    void testRemoveFromShoppingCartSuccess() throws IOException {
+        User user = new User();
+        Need item = mock(Need.class);
+        user.setShoppingCart(new ShoppingCart());
+        when(userDao.getUser("1")).thenReturn(user);
+
+        ResponseEntity<?> response = controller.removeFromShoppingCart("1", item);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+    }
+
+    @Test
+    void testRemoveFromShoppingCartNotFound() throws IOException {
+        when(userDao.getUser("1")).thenReturn(null);
+        Need item = mock(Need.class);
+
+        ResponseEntity<?> response = controller.removeFromShoppingCart("1", item);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+
+    @Test
+    void testRemoveFromShoppingCartIOException() throws IOException {
+        when(userDao.getUser("1")).thenThrow(IOException.class);
+        Need item = mock(Need.class);
+
+        ResponseEntity<?> response = controller.removeFromShoppingCart("1", item);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 }

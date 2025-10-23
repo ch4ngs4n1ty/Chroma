@@ -18,7 +18,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *   "username": "quangh",
  *   "email": "quang@example.com",
  *   "password": "hashed_or_plain_password",
- *   "role": "user"
+ *   "role": "HELPER"
  *   "shoppingCart"[]
  * </pre>
  *
@@ -47,7 +47,7 @@ public class User {
     @JsonProperty("password")
     private String password;
 
-    /** Role assigned to this user (e.g., "user", "admin"). */
+    /** Role assigned to this user (e.g., "HELPER", "ADMIN"). */
     @JsonProperty("role")
     private String role;
 
@@ -110,4 +110,17 @@ public class User {
 
     /** @return the shopping cart associated with this user */
     public ShoppingCart getShoppingCart() { return shoppingCart; }
+
+    /** @param shoppingCart sets the shopping cart for this user */
+    public void setShoppingCart(ShoppingCart shoppingCart) { this.shoppingCart = shoppingCart; }
+
+    /** @param item the item to add */
+    public void addToShoppingCart(Need item) {
+        shoppingCart.addItem(item);
+    }
+
+    /** @param item the item to remove */
+    public void removeFromShoppingCart(Need item) {
+        shoppingCart.removeItem(item);
+    }
 }

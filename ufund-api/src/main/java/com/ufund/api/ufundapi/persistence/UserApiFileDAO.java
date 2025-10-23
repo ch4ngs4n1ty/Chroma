@@ -11,6 +11,7 @@ import java.util.*;
 import java.util.regex.*;
 import java.util.logging.Logger;
 import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Need;
 /**
  * File-based implementation of {@link UserDAO} for managing {@link User} entities.
  * <p>
@@ -257,6 +258,60 @@ public class UserApiFileDAO implements UserDAO {
     public ShoppingCart getUserShoppingCart(String id) throws IOException {
         User user = getUser(id);
         return user != null ? user.getShoppingCart() : null;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>set user shopping cart</p>
+     * @param id
+     * @return ShoppingCart
+     */
+    @Override
+    public void setUserShoppingCart(String id, ShoppingCart shoppingCart) throws IOException {
+        User user = getUser(id);
+        if (user != null) {
+            user.setShoppingCart(shoppingCart);
+            users.put(user.getId(), user);
+            save();
+        }
+    }
+
+
+    /**
+     * {@inheritDoc}
+     * <p>add to user shopping cart</p>
+     * @param id
+     * @return void
+     */
+    @Override
+    public void addToUserShoppingCart(String id, Need item) throws IOException {
+        User user = getUser(id);
+        if (user != null) {
+            ShoppingCart cart = user.getShoppingCart();
+            cart.addItem(item);
+            user.setShoppingCart(cart);
+            users.put(user.getId(), user);
+            save();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>remove from user shopping cart</p>
+     * @param id
+     * @param item
+     * @return void
+     */
+    @Override
+    public void removeFromUserShoppingCart(String id, Need item) throws IOException {
+        User user = getUser(id);
+        if (user != null) {
+            ShoppingCart cart = user.getShoppingCart();
+            cart.removeItem(item);
+            user.setShoppingCart(cart);
+            users.put(user.getId(), user);
+            save();
+        }
     }
 
     /**
