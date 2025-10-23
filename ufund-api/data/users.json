@@ -5,7 +5,8 @@
         "password": "123",
         "email": "john.doe@example.com",
         "role": "HELPER",
-        "shoppingCart": []
+        "shoppingCart": { "itemsInShoppingCart": [] }
+
     },
     {
         "id": 2,
@@ -13,7 +14,8 @@
         "password": "123",
         "email": "jane.smith@example.com",
         "role": "HELPER",
-        "shoppingCart": []
+        "shoppingCart": { "itemsInShoppingCart": [] }
+
     },
     {
         "id": 3,
