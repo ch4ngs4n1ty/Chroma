@@ -7,17 +7,32 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * Defines the class for ShoppingCart
+ * @author kf5601
+ * @author qth9368
+ */
 public class ShoppingCart {
     private ArrayList<Need> ShoppingCart;
 
+    //constructor
     public ShoppingCart(){
         this.ShoppingCart = new ArrayList<>();
     }
 
+    /**
+     * adds an item to the shopping cart
+     * @param item
+     */
     public void addItem(Need item){
         this.ShoppingCart.add(item);
     }
 
+    /**
+     * increments the quantity of an item in the shopping cart
+     * @param item
+     * @param quantity
+     */
     public void incrementItem(Need item, int quantity) {
         for (Need cartItem : ShoppingCart) {
             if (cartItem.getName().equals(item.getName())) {
@@ -27,6 +42,11 @@ public class ShoppingCart {
         }
     }
 
+    /**
+     * decrements the quantity of an item in the shopping cart
+     * @param item
+     * @param quantity
+     */
     public void decrementItem(Need item, int quantity) {
         for (Need cartItem : ShoppingCart) {
             if (cartItem.getName().equals(item.getName())) {
@@ -41,6 +61,10 @@ public class ShoppingCart {
         }
     }
 
+    /**
+     * removes an item from the shopping cart
+     * @param item
+     */
     public void removeItem(Need item) {
         Iterator<Need> iterator = ShoppingCart.iterator();
         while (iterator.hasNext()) {
@@ -51,6 +75,7 @@ public class ShoppingCart {
             }
         }
     }
+
 
     /** Existing getter used across your code; Jackson uses this for serialization */
     public Need[] getItemsInShoppingCart(){

@@ -29,6 +29,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *   <li>Role-based access control may depend on {@code role} values (e.g., "user", "admin").</li>
  * </ul>
  */
+
+/**
+ * Represents a user account within the UFund API system.
+ * Each User object contains essential information such as username, email,
+ * password, and role. Users can be regular participants (e.g., donors, recipients)
+ * or system administrators.
+ * @author kf5601
+ * @author qth9368
+ */
 public class User {
 
     /** Unique identifier for this user (e.g., "user-1001"). */
