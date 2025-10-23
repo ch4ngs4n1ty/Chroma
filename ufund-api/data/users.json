@@ -5,25 +5,7 @@
   "password" : "123",
   "role" : "HELPER",
   "shoppingCart" : {
-    "itemsInShoppingCart" : [ {
-      "name" : "Backup Power Supply (UPS)",
-      "cost" : 149.99,
-      "currentQuantity" : 3,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Network Switch (24-Port)",
-      "cost" : 120.0,
-      "currentQuantity" : 5,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Wi-Fi Router",
-      "cost" : 44.99,
-      "currentQuantity" : 4,
-      "requiredQuantity" : 0,
-      "type" : null
-    } ]
+    "itemsInShoppingCart" : [ ]
   }
 }, {
   "id" : "2",

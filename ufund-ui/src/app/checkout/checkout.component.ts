@@ -2,11 +2,12 @@ import { Component, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
-import { switchMap, of, catchError, tap, finalize, map, take} from 'rxjs';
+import { switchMap, of, catchError, tap, finalize, map, take, forkJoin} from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { BasketService } from '../services/basket.service';
 import { ShoppingCart, cartTotal } from '../models/basket';
-
+import { NeedsService } from '../services/needs.service';
+import { Need } from '../models/needs';
 
 @Component({
   selector: 'app-checkout',
@@ -19,8 +20,11 @@ export class CheckoutComponent {
   private location = inject(Location);
   private auth = inject(AuthService);
   private basket = inject(BasketService);
+  private needsService = inject(NeedsService);
+
 
   // UI state
+  checkoutLoading = signal(false);
   loading = signal(false);
   errorMsg = signal<string | null>(null);
   successMsg = signal<string | null>(null);
@@ -68,32 +72,63 @@ export class CheckoutComponent {
   confirmCheckout(): void {
     this.errorMsg.set(null);
     this.successMsg.set(null);
-    this.loading.set(true);
+    this.checkoutLoading.set(true);   // ← use the action-specific loader
 
     this.auth.user$.pipe(
+      take(1),
       switchMap(user => {
         if (!user) {
           this.errorMsg.set('You must be logged in to checkout.');
           return of(null);
         }
-        const principal = user.id ?? user.username;
 
-        // POST /users/{id}/cart/checkout, then re-fetch to show cleared cart
-        return this.basket.checkout(principal).pipe(
-          switchMap(() => this.basket.getCart(principal)),
-          tap(refreshed => {
-            this.cart.set(refreshed);
-            this.successMsg.set('Checkout successful! Thank you for your support.');
-          }),
-          catchError(() => {
-            this.errorMsg.set('Checkout failed. Please try again.');
-            return of(null);
+        const principal = (user as any).id ?? (user as any).username;
+
+        return this.basket.getCart(principal).pipe(
+          switchMap(cart => {
+            const items = cart?.itemsInShoppingCart ?? [];
+            if (items.length === 0) {
+              this.errorMsg.set('Your cart is empty.');
+              return of(null);
+            }
+
+            const updates$ = items.map(item => {
+              const addQty = Math.max(0, Math.floor(item.currentQuantity ?? 0));
+              if (addQty === 0) return of(null);
+
+              return this.needsService.getNeed(item.name).pipe(
+                take(1),
+                switchMap((need: Need | null | undefined) => {
+                  if (!need) return of(null);
+                  const nextCurrent = (Number(need.currentQuantity) || 0) + addQty;
+                  const updated: Need = { ...need, currentQuantity: nextCurrent };
+                  return this.needsService.updateNeed(updated).pipe(take(1));
+                })
+              );
+            });
+
+            return forkJoin(updates$).pipe(
+              switchMap(() => this.basket.checkout(principal)),
+              switchMap(() => this.basket.getCart(principal)),
+              tap(refreshed => {
+                this.cart.set(refreshed);
+                this.successMsg.set('Checkout successful! Inventory updated and cart cleared.');
+              }),
+              catchError(err => {
+                console.error('checkout flow failed', err);
+                this.errorMsg.set('Checkout failed while updating items. Please try again.');
+                return of(null);
+              })
+            );
           })
         );
       }),
-      finalize(() => this.loading.set(false))
+      finalize(() => this.checkoutLoading.set(false))  // ← turn it off when done
     ).subscribe();
   }
+
+
+
 
   goBack(): void {
     this.location.back();

@@ -45,10 +45,12 @@
       <div class="actions">
         <button
           type="button"
-          (click)="confirmCheckout()"
-          [disabled]="loading() || itemCount() === 0">
-          Confirm Checkout
+          (click)="confirmCheckout()
+        "
+          [disabled]="checkoutLoading() || itemCount() === 0">
+          {{ checkoutLoading() ? 'Processing…' : 'Confirm Checkout' }}
         </button>
+
 
         <button type="button"(click)="goBack()">
           Go back
