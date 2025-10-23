@@ -1,50 +1,57 @@
-<div style="text-align: center; max-width: 480px; margin: 50px auto;">
-  <h2 class="text-2xl font-semibold mb-3">Checkout</h2>
+<div class="checkout">
+  <h2>Checkout</h2>
 
-  <!-- <p *ngIf="loading()" class="mb-3">Processing…</p> -->
-  <p *ngIf="errorMsg()" class="mb-3 text-red-600">{{ errorMsg() }}</p>
-  <p *ngIf="successMsg()" class="mb-3 text-green-700">{{ successMsg() }}</p>
+  <p *ngIf="errorMsg()" class="alert alert-error">{{ errorMsg() }}</p>
+  <p *ngIf="successMsg()" class="alert alert-success">{{ successMsg() }}</p>
 
-  <!-- Use the signal correctly: cart() -->
   <ng-container *ngIf="cart() as c">
     <ng-container *ngIf="(c.itemsInShoppingCart?.length ?? 0) > 0; else emptyCart">
-      <ul class="text-left mb-4 border rounded divide-y">
-        <li *ngFor="let item of c.itemsInShoppingCart" class="p-3 flex justify-between items-center">
-          <div>
-            <div class="font-medium">{{ item.name }}</div>
-            <div class="text-sm text-gray-600">
-              Qty: {{ item.currentQuantity }} | Cost: {{ item.cost | currency }}
+      <ul class="cart-list">
+        <li *ngFor="let item of c.itemsInShoppingCart" class="cart-item">
+          <div class="item-main">
+            <div class="item-name">{{ item.name }}</div>
+            <div class="item-meta">
+              Qty: <strong>{{ item.currentQuantity }}</strong>
+              &nbsp;•&nbsp;
+              Cost: <strong>{{ item.cost | currency }}</strong>
             </div>
           </div>
-          <div class="font-semibold">
+          <div class="item-total">
             {{ (item.cost * (item.currentQuantity || 0)) | currency }}
           </div>
         </li>
       </ul>
 
-      <div class="flex justify-between items-center mb-4">
-        <div class="text-left">
-          <div>Total items: <strong>{{ itemCount() }}</strong></div>
-          <div>Order total: <strong>{{ total() | currency }}</strong></div>
+      <div class="totals-card">
+        <div class="totals-row">
+          <div class="totals-label">Total items</div>
+          <div class="totals-value">{{ itemCount() }}</div>
+        </div>
+        <div class="totals-row grand">
+          <div class="totals-label">Order total</div>
+          <div class="totals-value">{{ total() | currency }}</div>
         </div>
       </div>
 
-      <button
-        type="button"
-        class="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-50"
-        (click)="confirmCheckout()"
-        [disabled]="loading() || itemCount() === 0"
-      >
-        Confirm Checkout
-      </button>
+      <div class="actions">
+        <button
+          type="button"
+          (click)="confirmCheckout()"
+          [disabled]="loading() || itemCount() === 0">
+          Confirm Checkout
+        </button>
+
+        <button type="button"(click)="goBack()">
+          Go back
+        </button>
+      </div>
     </ng-container>
   </ng-container>
 
   <ng-template #emptyCart>
-    <p class="mb-4">Your cart is empty.</p>
-    <button type="button" class="px-3 py-2 rounded border" (click)="goBack()">Go back</button>
+    <div class="empty">
+      <p>Your cart is empty.</p>
+      <button type="button"  (click)="goBack()">Go back</button>
+    </div>
   </ng-template>
-  <button type="button" (click)="goBack()">Go back</button>
 </div>
-
-

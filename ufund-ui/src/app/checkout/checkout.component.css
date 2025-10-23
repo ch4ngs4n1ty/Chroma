@@ -1,0 +1,159 @@
+/* Base */
+:host {
+  color: var(--uf-text);
+  display: block;
+}
+
+.checkout {
+  max-width: 820px;
+  margin: 48px auto;
+  padding: 0 16px;
+}
+
+/* Title */
+h2 {
+  text-align: center;
+  margin: 0 0 0.75rem 0;
+  font-size: 1.6rem;
+}
+
+/* Alerts */
+.alert {
+  text-align: center;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  margin: 0.5rem auto 1rem auto;
+  max-width: 680px;
+  border: 1px solid var(--uf-border);
+}
+.alert-error {
+  background: #2b1111;
+  color: #ffb3b3;
+  border-color: #5c1c1c;
+}
+.alert-success {
+  background: #0e1f16;
+  color: #b5ffcf;
+  border-color: #1f3a2c;
+}
+
+/* Cart list (tile look, similar to needs menu styling) */
+.cart-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem auto;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cart-item {
+  background: linear-gradient(135deg, #3f525c, #2b3840);
+  border: 1px solid var(--uf-border);
+  border-radius: 16px;
+  padding: 1rem;
+  color: #fff;
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
+}
+.cart-item:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px rgba(0,0,0,.28);
+}
+
+/* Item content */
+.item-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+.item-meta {
+  font-size: 0.9rem;
+  color: #d8e6ee;
+  opacity: 0.9;
+}
+.item-total {
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: right;
+}
+
+/* Totals card */
+.totals-card {
+  margin: 1rem 0 1.25rem 0;
+  background: linear-gradient(135deg, #33414a, #263039);
+  border: 1px solid var(--uf-border);
+  border-radius: 16px;
+  padding: 0.75rem 1rem;
+  color: #fff;
+}
+.totals-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.1);
+}
+.totals-row:last-child {
+  border-bottom: 0;
+}
+.totals-row.grand .totals-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.totals-label {
+  opacity: 0.9;
+}
+.totals-value {
+  font-weight: 700;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border-radius: 14px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.98rem;
+  border: 1px solid var(--uf-border);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s ease, opacity .15s ease;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+}
+
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #2a6cd6, #1f4fa2);
+}
+.btn-outline {
+  background: transparent;
+  color: #e5f0f7;
+}
+
+/* Empty state */
+.empty {
+  text-align: center;
+  margin-top: 1.25rem;
+}
+
+/* Responsive text bump */
+@media (min-width: 600px) {
+  .item-name { font-size: 1.1rem; }
+  .item-total { font-size: 1.1rem; }
+}

@@ -22,7 +22,7 @@ export class NeedsDetailComponent {
 
   // original role streams
   isAdmin$: Observable<boolean>;
-   showAddToCart$: Observable<boolean>;   // user-only (non-admin)
+  showAddToCart$: Observable<boolean>;   // user-only (non-admin)
 
   adding = false;
 
@@ -50,10 +50,6 @@ export class NeedsDetailComponent {
       .replace(/^-+|-+$/g, '');
   }
 
-  /**
-   * Load all needs, find the one whose slug matches the URL,
-   * then fetch the full object by its canonical name (server API).
-   */
   private resolveBySlug(slug: string): void {
     this.needsService.getNeeds().pipe(take(1)).subscribe(list => {
       const match = (list || []).find(n => this.toSlug(n.name) === slug);
