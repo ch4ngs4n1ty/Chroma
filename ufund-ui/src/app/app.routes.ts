@@ -1,7 +1,5 @@
-// Angular route type
 import { Routes } from '@angular/router';
 
-// Existing components
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { SubscriptionsComponent } from './subscriptions_component/subscriptions/subscriptions.component';
 import { SubscriptionDetailComponent } from './subscriptions_component/subscriptions-detail/subscriptions-detail.component';
@@ -25,23 +23,28 @@ export const routes: Routes = [
 
   // Needs
   { path: 'needs', component: NeedsComponent },
-  { path: 'needs/:name', component: NeedsDetailComponent },
+
+  // 🔑 Use slug consistently
+  { path: 'needs/:slug', component: NeedsDetailComponent },
+
+  // Legacy redirects (optional, if old links exist)
+  { path: 'need/:name', redirectTo: 'needs/:name', pathMatch: 'full' }, // only if you still use name somewhere
+  // (Do NOT add 'needs/:slug' → 'needs/:slug' self-redirects)
+
   {
     path: 'manage/needs',
     component: NeedsComponent,
     canActivate: [roleGuard],
-    data: { role: 'admin' } // requires Role = 'admin'
+    data: { role: 'admin' }
   },
-  { path: 'need/:name', redirectTo: 'needs/:name', pathMatch: 'full' },
-  { path: 'need/:slug', redirectTo: 'needs/:slug', pathMatch: 'full' },
 
-  // register / login
-  { path: 'register', component: RegisterComponent},
-  { path: 'login', component: LoginComponent},
+  // Auth
+  { path: 'register', component: RegisterComponent },
+  { path: 'login', component: LoginComponent },
 
-  //checkout
-  { path: 'checkout', component: CheckoutComponent},
+  // Checkout
+  { path: 'checkout', component: CheckoutComponent },
 
-  // Optional: simple 404 fallback
+  // 404
   { path: '**', redirectTo: 'home' },
 ];

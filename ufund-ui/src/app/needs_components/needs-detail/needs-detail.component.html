@@ -3,27 +3,27 @@
   <hr />
 
   <div class="field">
-    <label for="need-name"><strong>Name:</strong></label>
+    <label for="need-name"><strong>Name: </strong></label>
     <input id="need-name" [(ngModel)]="n.name" placeholder="name" [readOnly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-type"><strong>Type:</strong></label>
+    <label for="need-type"><strong>Type: </strong></label>
     <input id="need-type" [(ngModel)]="n.type" placeholder="hardware or service" [readOnly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-cost"><strong>Cost (USD):</strong></label>
+    <label for="need-cost"><strong>Cost (USD): </strong></label>
     <input id="need-cost" type="number" min="0" step="0.01" [(ngModel)]="n.cost" [readOnly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-qty-current"><strong>Current Quantity:</strong></label>
+    <label for="need-qty-current"><strong>Current Quantity: </strong></label>
     <input id="need-qty-current" type="number" min="0" step="1" [(ngModel)]="n.currentQuantity" [readOnly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-qty-required"><strong>Required Quantity:</strong></label>
+    <label for="need-qty-required"><strong>Required Quantity: </strong></label>
     <input id="need-qty-required" type="number" min="0" step="1" [(ngModel)]="n.requiredQuantity" [readOnly]="!(isAdmin$ | async)" />
   </div>
 
