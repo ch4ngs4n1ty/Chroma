@@ -5,7 +5,6 @@ export interface ShoppingCart {
   itemsInShoppingCart: Need[];
 }
 
-/** Tiny helper to build a Need payload when you only know the name (and maybe qty). */
 export function needPayload(name: string, qty: number = 1): Partial<Need> {
   return {
     name,
