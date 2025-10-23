@@ -40,7 +40,6 @@ export class NeedsDetailComponent {
 
   ngOnInit(): void {
     // Resolve either /needs/:name (exact) or /needs/:slug (pretty)
-    // We try exact name first; if not found, try slug resolution
     const param = this.route.snapshot.paramMap.get('name') ?? this.route.snapshot.paramMap.get('slug');
     if (!param) return;
 
@@ -84,8 +83,8 @@ export class NeedsDetailComponent {
       if (!user) { this.adding = false; return; }
       const principal = user.id ?? user.username;
 
-      // send minimal payload: name + desired qty
-      this.basket.addNeed(principal, { name: this.need!.name, currentQuantity: this.qty } as any)
+      // ✅ pass the quantity explicitly; BasketService will also include cost
+      this.basket.addNeed(principal, this.need!, this.qty)
         .pipe(take(1))
         .subscribe({
           next: () => { this.adding = false; },
@@ -109,7 +108,6 @@ export class NeedsDetailComponent {
         this.goBack();
       },
       error: () => {
-        // keep the user on page; optionally show a toast/message if you have one
         this.deleting = false;
       }
     });
