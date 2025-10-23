@@ -10,7 +10,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.logging.Logger;
-
+import com.ufund.api.ufundapi.model.ShoppingCart;
 /**
  * File-based implementation of {@link UserDAO} for managing {@link User} entities.
  * <p>
@@ -241,6 +241,22 @@ public class UserApiFileDAO implements UserDAO {
         users.put(user.getId(), user);
         save();
         return user;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Retrieves the shopping cart for the specified user.
+     * </p>
+     *
+     * @param id the user ID
+     * @return the user's shopping cart, or {@code null} if not found
+     * @throws IOException if an error occurs during retrieval
+     */
+    @Override
+    public ShoppingCart getUserShoppingCart(String id) throws IOException {
+        User user = getUser(id);
+        return user != null ? user.getShoppingCart() : null;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.ufund.api.ufundapi.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+
 /**
  * Represents a user account within the Chroma / UFund API system.
  * <p>
@@ -18,7 +19,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *   "email": "quang@example.com",
  *   "password": "hashed_or_plain_password",
  *   "role": "user"
- * }
+ *   "shoppingCart"[]
  * </pre>
  *
  * <h2>Usage</h2>
@@ -50,6 +51,10 @@ public class User {
     @JsonProperty("role")
     private String role;
 
+    /** Shopping cart associated with this user. */
+    @JsonProperty("shoppingCart")
+    private ShoppingCart shoppingCart;
+
     /**
      * Default no-argument constructor required for JSON deserialization.
      */
@@ -70,6 +75,7 @@ public class User {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.shoppingCart = new ShoppingCart();
     }
 
     /** @return the unique ID of this user */
@@ -101,4 +107,7 @@ public class User {
 
     /** @param role sets the assigned role of this user */
     public void setRole(String role) { this.role = role; }
+
+    /** @return the shopping cart associated with this user */
+    public ShoppingCart getShoppingCart() { return shoppingCart; }
 }

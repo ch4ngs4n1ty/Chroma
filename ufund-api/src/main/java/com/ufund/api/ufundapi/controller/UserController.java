@@ -274,6 +274,23 @@ public class UserController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+    
+    /**
+     * Get Shopping Cart
+     * @param id
+     * @return a {@link ResponseEntity} containing the shopping cart of the user
+     */
+    @GetMapping("/{id}/cart")
+    public ResponseEntity<?> getShoppingCart(@PathVariable String id) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(user.getShoppingCart(), HttpStatus.OK);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 
     /**
      * Helper method that returns an HTTP 409 CONFLICT response with a descriptive message.

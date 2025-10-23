@@ -1,0 +1,25 @@
+[
+    {
+        "id": 1,
+        "username": "john_doe",
+        "password": "123",
+        "email": "john.doe@example.com",
+        "role": "HELPER",
+        "shoppingCart": []
+    },
+    {
+        "id": 2,
+        "username": "jane_smith",
+        "password": "123",
+        "email": "jane.smith@example.com",
+        "role": "HELPER",
+        "shoppingCart": []
+    },
+    {
+        "id": 3,
+        "username": "admin",
+        "password": "123",
+        "email": "admin@example.com",
+        "role": "ADMIN"
+    }
+]
