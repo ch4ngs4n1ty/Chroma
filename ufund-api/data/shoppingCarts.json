@@ -1,0 +1,11 @@
+{
+    "usr1":{"itemsInShoppingCart":[]},
+    "usr2":{"itemsInShoppingCart":[]},
+    "test":{"itemsInShoppingCart":[]},
+    "helper":{"itemsInShoppingCart":[
+        {"name":"Ethernet Cable (100ft Cat6)","cost":25.99,"currentQuantity":50,"requiredQuantity":200,"type":"hardware"}
+        
+        ]
+    },
+    "username":{"itemsInShoppingCart":[]}
+}
