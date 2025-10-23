@@ -49,7 +49,10 @@ export class CheckoutComponent {
           this.loading.set(false);
           return of(null);
         }
-        return this.basket.getCart(user.username).pipe(
+        // Prefer user.id; fall back to username if you haven't wired id yet
+        const principal = user.id ?? user.username;
+
+        return this.basket.getCart(principal).pipe(
           tap(cart => this.cart.set(cart)),
           catchError(() => {
             this.errorMsg.set('Failed to load your cart.');
@@ -72,11 +75,11 @@ export class CheckoutComponent {
           this.errorMsg.set('You must be logged in to checkout.');
           return of(null);
         }
-        // Hit POST /cart/{username}/checkout
-        return this.basket.checkout(user.username).pipe(
-          // Your backend returns the cart *before* items are removed,
-          // so immediately re-fetch to show the cleared cart.
-          switchMap(() => this.basket.getCart(user.username)),
+        const principal = user.id ?? user.username;
+
+        // POST /users/{id}/cart/checkout, then re-fetch to show cleared cart
+        return this.basket.checkout(principal).pipe(
+          switchMap(() => this.basket.getCart(principal)),
           tap(refreshed => {
             this.cart.set(refreshed);
             this.successMsg.set('Checkout successful! Thank you for your support.');
@@ -89,9 +92,5 @@ export class CheckoutComponent {
       }),
       finalize(() => this.loading.set(false))
     ).subscribe();
-  }
-
-  goBack(): void {
-    this.location.back();
   }
 }

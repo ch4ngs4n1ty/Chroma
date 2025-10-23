@@ -1,12 +1,13 @@
-<div class="mx-auto max-w-md p-4 text-center">
+<div style="text-align: center; max-width: 480px; margin: 50px auto;">
   <h2 class="text-2xl font-semibold mb-3">Checkout</h2>
 
   <p *ngIf="loading()" class="mb-3">Processing…</p>
   <p *ngIf="errorMsg()" class="mb-3 text-red-600">{{ errorMsg() }}</p>
   <p *ngIf="successMsg()" class="mb-3 text-green-700">{{ successMsg() }}</p>
 
+  <!-- Use the signal correctly: cart() -->
   <ng-container *ngIf="cart() as c">
-    <div *ngIf="c.itemsInShoppingCart?.length; else emptyCart">
+    <ng-container *ngIf="c.itemsInShoppingCart?.length > 0; else emptyCart">
       <ul class="text-left mb-4 border rounded divide-y">
         <li *ngFor="let item of c.itemsInShoppingCart" class="p-3 flex justify-between items-center">
           <div>
@@ -36,14 +37,11 @@
       >
         Confirm Checkout
       </button>
-    </div>
-
-    <ng-template #emptyCart>
-      <p class="mb-4">Your cart is empty.</p>
-    </ng-template>
+    </ng-container>
   </ng-container>
 
-  <div class="mt-6">
+  <ng-template #emptyCart>
+    <p class="mb-4">Your cart is empty.</p>
     <button type="button" class="px-3 py-2 rounded border" (click)="goBack()">Go back</button>
-  </div>
+  </ng-template>
 </div>

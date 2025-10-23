@@ -1,27 +1,44 @@
 [
-    {
-        "id": 1,
-        "username": "john_doe",
-        "password": "123",
-        "email": "john.doe@example.com",
-        "role": "HELPER",
-        "shoppingCart": { "itemsInShoppingCart": [] }
-
-    },
-    {
-        "id": 2,
-        "username": "jane_smith",
-        "password": "123",
-        "email": "jane.smith@example.com",
-        "role": "HELPER",
-        "shoppingCart": { "itemsInShoppingCart": [] }
-
-    },
-    {
-        "id": 3,
-        "username": "admin",
-        "password": "123",
-        "email": "admin@example.com",
-        "role": "ADMIN"
+  {
+    "id": 1,
+    "username": "john_doe",
+    "password": "123",
+    "email": "john.doe@example.com",
+    "role": "HELPER",
+    "shoppingCart": {
+      "itemsInShoppingCart": [
+        {
+          "name": "Wi-Fi Router",
+          "type": "hardware",
+          "cost": 44.99,
+          "currentQuantity": 2,
+          "requiredQuantity": 100
+        },
+        {
+          "name": "Fiber Optic Modem",
+          "type": "hardware",
+          "cost": 89.50,
+          "currentQuantity": 1,
+          "requiredQuantity": 60
+        }
+      ]
     }
+  },
+  {
+    "id": 2,
+    "username": "jane_smith",
+    "password": "123",
+    "email": "jane.smith@example.com",
+    "role": "HELPER",
+    "shoppingCart": {
+      "itemsInShoppingCart": []
+    }
+  },
+  {
+    "id": 3,
+    "username": "admin",
+    "password": "123",
+    "email": "admin@example.com",
+    "role": "ADMIN"
+  }
 ]
