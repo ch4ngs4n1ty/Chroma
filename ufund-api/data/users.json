@@ -1,25 +1,11 @@
-[ {
-  "id" : "user-1",
-  "username" : "admin",
-  "email" : "admin@gmail.com",
-  "password" : "password123",
-  "role" : "admin"
-}, {
-  "id" : "user-2",
-  "username" : "quang",
-  "email" : "quang@gmail.com",
-  "password" : "test",
-  "role" : "user"
-}, {
-  "id" : "user-3",
-  "username" : "burgerman",
-  "email" : "burger@gmail.com",
-  "password" : "test1",
-  "role" : "user"
-}, {
-  "id" : "user-4",
-  "username" : "register_test",
-  "email" : "register_test@gmail.com",
-  "password" : "test",
-  "role" : "user"
-} ]
+[
+    {
+        "username": "admin",
+        "password": "1234",
+        "isManager": true,
+        "manager": true,
+        "ShoppingCart": {
+            "ShoppingCart": []
+        }
+    }
+]
