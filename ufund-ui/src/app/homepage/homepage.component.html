@@ -7,7 +7,7 @@
   <div class="nav-actions">
     <a class="link" *ngIf="(isHelper$ | async)" routerLink="/checkout">Shopping Cart</a>  
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/dashboard">Needs</a>
-    <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/subscriptions">Plans</a>
+    <!--    <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/subscriptions">Plans</a>              -->
 
     <!-- Show Login when logged out -->
     <a class="btn auth-buttons" routerLink="/login" *ngIf="!(isLoggedIn$ | async)">Login</a>
