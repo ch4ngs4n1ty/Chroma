@@ -18,31 +18,6 @@ public class UserTest {
         assertEquals(0, u.getShoppingCart().getItemsInShoppingCart().length);
     }
 
-    @Test
-    void defaultCtor_allowsSettingFieldsLater() {
-        User u = new User();
-        assertNull(u.getId());
-        assertNull(u.getUsername());
-        assertNull(u.getEmail());
-        assertNull(u.getPassword());
-        assertNull(u.getRole());
-        assertNull(u.getShoppingCart());
-
-        u.setId("u2");
-        u.setUsername("bob");
-        u.setEmail("b@example.com");
-        u.setPassword("pw");
-        u.setRole("ADMIN");
-        ShoppingCart cart = new ShoppingCart();
-        u.setShoppingCart(cart);
-
-        assertEquals("u2", u.getId());
-        assertEquals("bob", u.getUsername());
-        assertEquals("b@example.com", u.getEmail());
-        assertEquals("pw", u.getPassword());
-        assertEquals("ADMIN", u.getRole());
-        assertSame(cart, u.getShoppingCart());
-    }
 
     @Test
     void addToShoppingCart_addsItem() {

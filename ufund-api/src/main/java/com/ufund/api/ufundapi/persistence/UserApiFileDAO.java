@@ -14,6 +14,11 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * DAO for User objects stored in a JSON file.
+ * @author kf5601
+ * @author qth9368
+ */
 @Component
 public class UserApiFileDAO implements UserDAO {
     private static final Logger LOG = Logger.getLogger(UserApiFileDAO.class.getName());
@@ -72,6 +77,7 @@ public class UserApiFileDAO implements UserDAO {
         return null;
     }
 
+    /** Load users from JSON file */
     private void load() throws IOException {
         Path path = Paths.get(filename);
         if (Files.exists(path) && Files.size(path) > 0) {
@@ -96,6 +102,7 @@ public class UserApiFileDAO implements UserDAO {
         save();
     }
 
+    /** Save users to JSON file */
     private void save() throws IOException {
         Path path = Paths.get(filename);
         ensureParentDirectoryExists(path);
@@ -106,16 +113,19 @@ public class UserApiFileDAO implements UserDAO {
         }
     }
 
+    /** Get all users */
     @Override
     public User[] getUsers() {
         return users.values().toArray(new User[0]);
     }
 
+    /** Get user by id */
     @Override
     public User getUser(String id) {
         return users.get(id);
     }
 
+    /** Search users by username or email containing the given text (case-insensitive) */
     @Override
     public User[] searchUsers(String containsText) {
         if (containsText == null || containsText.isBlank()) return getUsers();
@@ -131,6 +141,7 @@ public class UserApiFileDAO implements UserDAO {
         return matches.toArray(new User[0]);
     }
 
+    /** Create a new user */
     @Override
     public User createUser(User user) throws IOException {
         // Normalize role: default to HELPER unless ADMIN explicitly provided
@@ -152,7 +163,7 @@ public class UserApiFileDAO implements UserDAO {
         save();
         return user;
     }
-
+    /** Update an existing user */
     @Override
     public User updateUser(User user) throws IOException {
         if (user.getId() == null || !users.containsKey(user.getId())) return null;
@@ -176,6 +187,7 @@ public class UserApiFileDAO implements UserDAO {
         return user;
     }
 
+    /** Get user's shopping cart */
     @Override
     public ShoppingCart getUserShoppingCart(String id) throws IOException {
         User user = getUser(id);
@@ -188,6 +200,7 @@ public class UserApiFileDAO implements UserDAO {
         return user.getShoppingCart();
     }
 
+    /** Set user's shopping cart */
     @Override
     public void setUserShoppingCart(String id, ShoppingCart shoppingCart) throws IOException {
         User user = getUser(id);
@@ -198,6 +211,7 @@ public class UserApiFileDAO implements UserDAO {
         }
     }
 
+    /** Add item to user's shopping cart */
     @Override
     public void addToUserShoppingCart(String id, Need item) throws IOException {
         User user = getUser(id);
@@ -211,6 +225,7 @@ public class UserApiFileDAO implements UserDAO {
         }
     }
 
+    /** Remove item from user's shopping cart */
     @Override
     public void removeFromUserShoppingCart(String id, Need item) throws IOException {
         User user = getUser(id);
@@ -224,6 +239,7 @@ public class UserApiFileDAO implements UserDAO {
         }
     }
 
+    /** Delete a user by id */
     @Override
     public boolean deleteUser(String id) throws IOException {
         if (users.remove(id) != null) {
