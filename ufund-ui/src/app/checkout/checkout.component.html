@@ -19,6 +19,15 @@
           <div class="item-total">
             {{ (item.cost * (item.currentQuantity || 0)) | currency }}
           </div>
+          <div class="item-actions">
+            <button
+              type="button"
+              (click)="removeItem(item.name)"
+              [disabled]="isRemoving(item.name)"
+              [attr.aria-label]="'Remove ' + item.name + ' from cart'">
+              {{ isRemoving(item.name) ? 'Removing…' : 'Remove' }}
+            </button>
+          </div>
         </li>
       </ul>
 

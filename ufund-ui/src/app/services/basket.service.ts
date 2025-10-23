@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { ShoppingCart, needPayload } from '../models/basket';
 import { Need } from '../models/needs';
+import { switchMap } from 'rxjs/operators';
+
 
 @Injectable({ providedIn: 'root' })
 export class BasketService {
@@ -20,10 +22,22 @@ export class BasketService {
   }
 
   /** POST /users/{id}/cart/items (add one item) */
-  addNeed(userId: string | number, need: Need | string): Observable<void> {
-    const body: Partial<Need> = typeof need === 'string' ? needPayload(need) : need;
-    return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(String(userId))}/cart/items`, body);
+  // Add quantity param with default = 1
+  addNeed(userId: string | number, need: Need | string, quantity = 1): Observable<void> {
+    const name = typeof need === 'string' ? need : need.name;
+    const cost = typeof need === 'string' ? undefined : need.cost;
+
+    // Whitelist fields and force the quantity
+    const body: any = { name, currentQuantity: quantity };
+    if (typeof cost !== 'undefined') body.cost = cost; // include price if available
+
+    return this.http.post<void>(
+      `${this.baseUrl}/${encodeURIComponent(String(userId))}/cart/items`,
+      body
+    );
   }
+
+
 
   /** DELETE /users/{id}/cart/items (remove one item) — DELETE with body */
   removeNeed(userId: string | number, need: Need | string): Observable<void> {

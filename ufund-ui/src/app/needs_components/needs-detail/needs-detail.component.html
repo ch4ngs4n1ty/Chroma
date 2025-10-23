@@ -42,6 +42,34 @@
   >
     {{ adding ? 'Adding…' : 'Add To Cart' }}
   </button>
+  <!-- ... your existing fields ... -->
+
+<hr />
+
+<button type="button" (click)="goBack()">Go back</button>
+
+<!-- USER-ONLY CONTROLS -->
+<span *ngIf="showAddToCart$ | async">
+  <label class="ml-2" for="qty"><strong>Quantity: </strong></label>
+  <input
+    id="qty"
+    type="number"
+    min="1"
+    step="1"
+    style="width: 80px; text-align: center;"
+    [(ngModel)]="qty"
+    [disabled]="adding"
+  />
+
+  <button
+    type="button"
+    class="ml-2"
+    (click)="addToCart()"
+    [disabled]="adding || !qty || qty < 1"
+  >
+    {{ adding ? 'Adding…' : 'Add To Cart' }}
+  </button>
+</span>
 
   <!-- admins only -->
   <button type="button" class="ml-2" (click)="save()" *ngIf="isAdmin$ | async">Save</button>
