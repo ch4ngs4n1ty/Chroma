@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Defines the class for Need
+ * @author kf5601
+ * @author qth9368
  */
 public class Need {
     private static final Logger LOG = Logger.getLogger(Need.class.getName());
@@ -98,6 +100,10 @@ public class Need {
         this.currentQuantity = amount;
     }
 
+    /**
+     * sets the required quantity 
+     * @param quantity the new required quantity
+     */
     public void setRequiredQuantity(int amount){
         this.requiredQuantity = amount;
     }
