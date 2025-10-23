@@ -1,6 +1,6 @@
 package com.ufund.api.ufundapi.persistence;
 
-import com.ufund.api.ufundapi.model.Users;
+import com.ufund.api.ufundapi.model.User;
 import java.io.IOException;
 
 /**
@@ -26,7 +26,7 @@ public interface UserDAO {
      * @return an array of all stored users
      * @throws IOException if reading the user data fails
      */
-    Users[] getUsers() throws IOException;
+    User[] getUsers() throws IOException;
 
     /**
      * Retrieves a single {@link User} by its unique ID.
@@ -35,7 +35,7 @@ public interface UserDAO {
      * @return the matching user, or {@code null} if not found
      * @throws IOException if reading from the data source fails
      */
-    Users getUser(String id) throws IOException;
+    User getUser(String id) throws IOException;
 
     /**
      * Searches for users whose username or email contains the given text (case-insensitive).
@@ -45,7 +45,7 @@ public interface UserDAO {
      *         all users are returned
      * @throws IOException if accessing the data source fails
      */
-    Users[] searchUsers(String containsText) throws IOException;
+    User[] searchUsers(String containsText) throws IOException;
 
     /**
      * Creates and persists a new {@link User}.
@@ -62,7 +62,7 @@ public interface UserDAO {
      * @return the created user, including a generated unique ID
      * @throws IOException if validation or file persistence fails
      */
-    Users createUser(Users user) throws IOException;
+    User createUser(User user) throws IOException;
 
     /**
      * Updates an existing {@link User}.
@@ -75,7 +75,7 @@ public interface UserDAO {
      * @return the updated user, or {@code null} if not found
      * @throws IOException if writing or validation fails
      */
-    Users updateUser(Users user) throws IOException;
+    User updateUser(User user) throws IOException;
 
     /**
      * Deletes a {@link User} by its unique ID.

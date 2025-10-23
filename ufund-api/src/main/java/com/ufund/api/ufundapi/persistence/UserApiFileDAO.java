@@ -1,7 +1,7 @@
 package com.ufund.api.ufundapi.persistence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ufund.api.ufundapi.model.Users;
+import com.ufund.api.ufundapi.model.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +12,7 @@ import java.util.regex.*;
 import java.util.logging.Logger;
 
 /**
- * File-based implementation of {@link UserDAO} for managing {@link Users} entities.
+ * File-based implementation of {@link UserDAO} for managing {@link User} entities.
  * <p>
  * This DAO persists user data in a JSON file and maintains an in-memory map
  * for fast access. It supports all CRUD operations and ensures:
@@ -24,7 +24,7 @@ import java.util.logging.Logger;
  * </ul>
  *
  * <h2>File Format</h2>
- * The file is a JSON array of {@link Users} objects stored at
+ * The file is a JSON array of {@link User} objects stored at
  * {@code data/users.json} by default.
  */
 @Component
@@ -42,7 +42,7 @@ public class UserApiFileDAO implements UserDAO {
     private final String filename;
 
     /** In-memory cache of all users, keyed by unique user ID. */
-    private Map<String, Users> users = new TreeMap<>();
+    private Map<String, User> users = new TreeMap<>();
 
     /** Counter used to generate the next unique numeric user ID. */
     private int nextNumericId = 1;
@@ -87,11 +87,11 @@ public class UserApiFileDAO implements UserDAO {
     /**
      * Updates the {@link #nextNumericId} counter by scanning existing users.
      *
-     * @param values the collection of current {@link Users} records
+     * @param values the collection of current {@link User} records
      */
-    private void updateNextIdFromExisting(Collection<Users> values) {
+    private void updateNextIdFromExisting(Collection<User> values) {
         int max = 0;
-        for (Users u : values) {
+        for (User u : values) {
             String id = u.getId();
             if (id == null) continue;
             Matcher m = USER_ID_PATTERN.matcher(id);
@@ -108,7 +108,7 @@ public class UserApiFileDAO implements UserDAO {
     /**
      * Loads all users from the JSON file into memory.
      * <ul>
-     *   <li>If the file exists and is non-empty, it is parsed into {@link Users} objects.</li>
+     *   <li>If the file exists and is non-empty, it is parsed into {@link User} objects.</li>
      *   <li>Missing IDs are automatically generated.</li>
      *   <li>If the file does not exist, a new empty one is created.</li>
      * </ul>
@@ -119,8 +119,8 @@ public class UserApiFileDAO implements UserDAO {
         Path path = Paths.get(filename);
         if (Files.exists(path) && Files.size(path) > 0) {
             try (InputStream is = Files.newInputStream(path)) {
-                Users[] list = objectMapper.readValue(is, Users[].class);
-                for (Users u : list) {
+                User[] list = objectMapper.readValue(is, User[].class);
+                for (User u : list) {
                     if (u.getId() == null || u.getId().isBlank()) u.setId(generateId());
                     users.put(u.getId(), u);
                 }
@@ -133,14 +133,14 @@ public class UserApiFileDAO implements UserDAO {
     }
 
     /**
-     * Saves all in-memory {@link Users} data back to the JSON file.
+     * Saves all in-memory {@link User} data back to the JSON file.
      *
      * @throws IOException if writing to the file fails
      */
     private void save() throws IOException {
         Path path = Paths.get(filename);
         ensureParentDirectoryExists(path);
-        Users[] list = users.values().toArray(new Users[0]);
+        User[] list = users.values().toArray(new User[0]);
         try (OutputStream os = Files.newOutputStream(
                 path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
             objectMapper.writerWithDefaultPrettyPrinter().writeValue(os, list);
@@ -149,13 +149,13 @@ public class UserApiFileDAO implements UserDAO {
 
     /** {@inheritDoc} */
     @Override
-    public Users[] getUsers() {
-        return users.values().toArray(new Users[0]);
+    public User[] getUsers() {
+        return users.values().toArray(new User[0]);
     }
 
     /** {@inheritDoc} */
     @Override
-    public Users getUser(String id) {
+    public User getUser(String id) {
         return users.get(id);
     }
 
@@ -166,18 +166,18 @@ public class UserApiFileDAO implements UserDAO {
      * </p>
      */
     @Override
-    public Users[] searchUsers(String containsText) {
+    public User[] searchUsers(String containsText) {
         if (containsText == null || containsText.isBlank()) return getUsers();
         String needle = containsText.toLowerCase();
-        ArrayList<Users> matches = new ArrayList<>();
-        for (Users u : users.values()) {
+        ArrayList<User> matches = new ArrayList<>();
+        for (User u : users.values()) {
             String uname = u.getUsername() == null ? "" : u.getUsername();
             String email = u.getEmail() == null ? "" : u.getEmail();
             if (uname.toLowerCase().contains(needle) || email.toLowerCase().contains(needle)) {
                 matches.add(u);
             }
         }
-        return matches.toArray(new Users[0]);
+        return matches.toArray(new User[0]);
     }
 
     /**
@@ -190,11 +190,11 @@ public class UserApiFileDAO implements UserDAO {
      * @throws IOException if validation or writing fails
      */
     @Override
-    public Users createUser(Users user) throws IOException {
+    public User createUser(User user) throws IOException {
         if (user.getUsername() != null && "admin".equalsIgnoreCase(user.getUsername().trim())) {
             throw new IOException("Reserved username.");
         }
-        for (Users existing : users.values()) {
+        for (User existing : users.values()) {
             if (existing.getUsername() != null && user.getUsername() != null &&
                 existing.getUsername().equalsIgnoreCase(user.getUsername())) {
                 throw new IOException("Username already exists.");
@@ -223,10 +223,10 @@ public class UserApiFileDAO implements UserDAO {
      * @throws IOException if validation or persistence fails
      */
     @Override
-    public Users updateUser(Users user) throws IOException {
+    public User updateUser(User user) throws IOException {
         if (user.getId() == null || !users.containsKey(user.getId())) return null;
 
-        for (Users existing : users.values()) {
+        for (User existing : users.values()) {
             if (existing.getId().equals(user.getId())) continue;
             if (existing.getUsername() != null && user.getUsername() != null &&
                 existing.getUsername().equalsIgnoreCase(user.getUsername())) {

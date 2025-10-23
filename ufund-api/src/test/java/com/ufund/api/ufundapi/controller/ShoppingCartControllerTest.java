@@ -13,16 +13,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.model.DonationCart;
-import com.model.Need;
-import com.model.Users;
-import com.ufund.api.ufundapi.persistence.CartDAO;
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.User;
+import com.ufund.api.ufundapi.persistence.ShoppingCartDAO;
 import com.ufund.api.ufundapi.persistence.NeedDAO;
 
-public class DontationCartControllerTest {
-    private DonationCartController cartController;
+public class ShoppingCartControllerTest {
+    private ShoppingCartController cartController;
     private NeedController needController;
-    private CartDAO mockCartDAO;
+    private ShoppingCartDAO mockCartDAO;
     private NeedDAO mockNeedDAO;
 
  
@@ -33,25 +33,25 @@ public class DontationCartControllerTest {
      */
     @BeforeEach
     public void setupNeedController() throws IOException {
-        mockCartDAO = mock(CartDAO.class);
+        mockCartDAO = mock(ShoppingCartDAO.class);
         mockNeedDAO = mock(NeedDAO.class);
-        cartController = new DonationCartController(mockCartDAO, mockNeedDAO);
+        cartController = new ShoppingCartController(mockCartDAO, mockNeedDAO);
     }
 
     @Test
-    public void testgetDonationCart() throws IOException{
+    public void testgetShoppingCart() throws IOException{
         String username = "_AbelGirma";
-        DonationCart cart = new DonationCart();
-        when(mockCartDAO.getDonationCart(username)).thenReturn(cart);
-        ResponseEntity<DonationCart> response = cartController.getDonationCart(username);
+        ShoppingCart cart = new ShoppingCart();
+        when(mockCartDAO.getShoppingCart(username)).thenReturn(cart);
+        ResponseEntity<ShoppingCart> response = cartController.getShoppingCart(username);
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
     }
     @Test
-    public void testgetDonationCartHandleException() throws IOException{
+    public void testgetShoppingCartHandleException() throws IOException{
         String username = "_AbelGirma";
-        doThrow(new IOException()).when(mockCartDAO).getDonationCart(username);
-        ResponseEntity<DonationCart> response = cartController.getDonationCart(username);
+        doThrow(new IOException()).when(mockCartDAO).getShoppingCart(username);
+        ResponseEntity<ShoppingCart> response = cartController.getShoppingCart(username);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
@@ -60,7 +60,7 @@ public class DontationCartControllerTest {
         String name = "Trashcans";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");
         when(mockNeedDAO.getNeed(name)).thenReturn(need);
-        ResponseEntity<DonationCart> response = cartController.addItemToCart(name, need);
+        ResponseEntity<ShoppingCart> response = cartController.addItemToCart(name, need);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -69,7 +69,7 @@ public class DontationCartControllerTest {
         String name = "Trashcans";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");
         when(mockNeedDAO.getNeed(name)).thenReturn(null);
-        ResponseEntity<DonationCart> response = cartController.addItemToCart(name, need);
+        ResponseEntity<ShoppingCart> response = cartController.addItemToCart(name, need);
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 
@@ -77,8 +77,8 @@ public class DontationCartControllerTest {
     // public void testaddItemToCartHandleException() throws IOException{
     //     String usernameString = "_AbelGirma";
     //     Need need = new Need("Trashcans", 6.78, 22, 30, "Household");       
-    //     doThrow(new IOException()).when(mockCartDAO).addItemToDonationCart(usernameString, need);
-    //     ResponseEntity<DonationCart> response = cartController.addItemToCart(usernameString, need);
+    //     doThrow(new IOException()).when(mockCartDAO).addItemToShoppingCart(usernameString, need);
+    //     ResponseEntity<ShoppingCart> response = cartController.addItemToCart(usernameString, need);
     //     assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     // }
 
@@ -86,9 +86,9 @@ public class DontationCartControllerTest {
     public void testdeleteItemToCart() throws IOException{
         String usernameString = "_AbelGirma";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");    
-        DonationCart cart = new DonationCart();
-        when(mockCartDAO.deleteItemFromDonationCart(usernameString, need)).thenReturn(cart);
-        ResponseEntity<DonationCart> response = cartController.deleteItemToCart(usernameString, need);
+        ShoppingCart cart = new ShoppingCart();
+        when(mockCartDAO.deleteItemFromShoppingCart(usernameString, need)).thenReturn(cart);
+        ResponseEntity<ShoppingCart> response = cartController.deleteItemToCart(usernameString, need);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -96,25 +96,25 @@ public class DontationCartControllerTest {
     public void testdeleteItemToCartHandleException() throws IOException{
         String usernameString = "_AbelGirma";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");    
-        doThrow(new IOException()).when(mockCartDAO).deleteItemFromDonationCart(usernameString, need);
-        ResponseEntity<DonationCart> response = cartController.deleteItemToCart(usernameString, need);
+        doThrow(new IOException()).when(mockCartDAO).deleteItemFromShoppingCart(usernameString, need);
+        ResponseEntity<ShoppingCart> response = cartController.deleteItemToCart(usernameString, need);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
     @Test
     public void testcheckout() throws IOException{
         String usernameString = "_AbelGirma";
-        DonationCart cart = new DonationCart();
-        when(mockCartDAO.getDonationCart(usernameString)).thenReturn(cart);
-        ResponseEntity<DonationCart> response = cartController.checkout(usernameString);
+        ShoppingCart cart = new ShoppingCart();
+        when(mockCartDAO.getShoppingCart(usernameString)).thenReturn(cart);
+        ResponseEntity<ShoppingCart> response = cartController.checkout(usernameString);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
     public void testcheckoutHandleException() throws IOException{
         String usernameString = "_AbelGirma";
-        doThrow(new IOException()).when(mockCartDAO).getDonationCart(usernameString);
-        ResponseEntity<DonationCart> response = cartController.checkout(usernameString);
+        doThrow(new IOException()).when(mockCartDAO).getShoppingCart(usernameString);
+        ResponseEntity<ShoppingCart> response = cartController.checkout(usernameString);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
@@ -122,9 +122,9 @@ public class DontationCartControllerTest {
     public void testincrementItem() throws IOException{
         String usernameString = "_AbelGirma";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");  
-        DonationCart cart = new DonationCart();
-        when(mockCartDAO.incrementItemInDonationCart(usernameString, need)).thenReturn(cart);
-        ResponseEntity<DonationCart> response = cartController.incrementItem(usernameString, need);
+        ShoppingCart cart = new ShoppingCart();
+        when(mockCartDAO.incrementItemInShoppingCart(usernameString, need)).thenReturn(cart);
+        ResponseEntity<ShoppingCart> response = cartController.incrementItem(usernameString, need);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -132,8 +132,8 @@ public class DontationCartControllerTest {
     public void testincrementItemHandleException() throws IOException{
         String usernameString = "_AbelGirma";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");
-        doThrow(new IOException()).when(mockCartDAO).incrementItemInDonationCart(usernameString, need);
-        ResponseEntity<DonationCart> response = cartController.incrementItem(usernameString, need);
+        doThrow(new IOException()).when(mockCartDAO).incrementItemInShoppingCart(usernameString, need);
+        ResponseEntity<ShoppingCart> response = cartController.incrementItem(usernameString, need);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
     
@@ -142,9 +142,9 @@ public class DontationCartControllerTest {
     public void testdecrementItem() throws IOException{
         String usernameString = "_AbelGirma";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");  
-        DonationCart cart = new DonationCart();
-        when(mockCartDAO.decrementItemInDonationCart(usernameString, need)).thenReturn(cart);
-        ResponseEntity<DonationCart> response = cartController.decrementItem(usernameString, need);
+        ShoppingCart cart = new ShoppingCart();
+        when(mockCartDAO.decrementItemInShoppingCart(usernameString, need)).thenReturn(cart);
+        ResponseEntity<ShoppingCart> response = cartController.decrementItem(usernameString, need);
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -152,8 +152,8 @@ public class DontationCartControllerTest {
     public void testdecrementItemHandleException() throws IOException{
         String usernameString = "_AbelGirma";
         Need need = new Need("Trashcans", 6.78, 22, 30, "Household");
-        doThrow(new IOException()).when(mockCartDAO).decrementItemInDonationCart(usernameString, need);
-        ResponseEntity<DonationCart> response = cartController.decrementItem(usernameString, need);
+        doThrow(new IOException()).when(mockCartDAO).decrementItemInShoppingCart(usernameString, need);
+        ResponseEntity<ShoppingCart> response = cartController.decrementItem(usernameString, need);
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 }

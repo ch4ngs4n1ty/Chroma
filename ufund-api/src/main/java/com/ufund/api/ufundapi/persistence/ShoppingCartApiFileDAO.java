@@ -12,7 +12,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.api.ufundapi.model.ShoppingCart;
 import com.ufund.api.ufundapi.model.Need;
-import com.ufund.api.ufundapi.model.Users;
+import com.ufund.api.ufundapi.model.User;
 
 @Component
 public class ShoppingCartApiFileDAO implements ShoppingCartDAO {

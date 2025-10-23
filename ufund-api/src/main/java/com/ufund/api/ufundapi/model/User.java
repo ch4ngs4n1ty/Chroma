@@ -28,7 +28,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *   <li>Role-based access control may depend on {@code role} values (e.g., "user", "admin").</li>
  * </ul>
  */
-public class Users {
+public class User {
 
     /** Unique identifier for this user (e.g., "user-1001"). */
     @JsonProperty("id")
@@ -53,7 +53,7 @@ public class Users {
     /**
      * Default no-argument constructor required for JSON deserialization.
      */
-    public Users() {}
+    public User() {}
 
     /**
      * Constructs a new {@code User} with the specified details.
@@ -64,7 +64,7 @@ public class Users {
      * @param password  the user's password (hashed or plain text)
      * @param role      the user's assigned role (e.g., "user", "admin")
      */
-    public Users(String id, String username, String email, String password, String role) {
+    public User(String id, String username, String email, String password, String role) {
         this.id = id;
         this.username = username;
         this.email = email;
