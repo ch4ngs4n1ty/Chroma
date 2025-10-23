@@ -1,102 +1,123 @@
-<div class="dashboard-wrap">
+<div style="text-align: center; max-width: 400px; margin: 50px auto;">
+  <!-- Section title -->
   <h2>Top Products</h2>
 
-  <!-- ADMIN: Manage Needs -->
-  <section class="admin-panel" *ngIf="isAdmin$ | async as isAdmin">
-    <h3 class="panel-title">Manage Needs</h3>
-
-    <!-- Create -->
-    <form class="create-form" (ngSubmit)="createNeed()">
-      <div class="row">
-        <label>
-          Name
-          <input [(ngModel)]="form.name" name="name" required />
-        </label>
-        <label>
-          Type
-          <input [(ngModel)]="form.type" name="type" placeholder="hardware or service" />
-        </label>
-      </div>
-
-      <div class="row">
-        <label>
-          Cost (USD)
-          <input type="number" min="0" step="0.01" [(ngModel)]="form.cost" name="cost" />
-        </label>
-        <label>
-          Required Qty
-          <input type="number" min="1" step="1" [(ngModel)]="form.requiredQuantity" name="requiredQuantity" />
-        </label>
-      </div>
-
-      <div class="row actions">
-        <button type="submit" class="btn primary" [disabled]="creating">
-          {{ creating ? 'Creating…' : 'Add Need' }}
-        </button>
-
-        <label class="mode-toggle">
-          <input type="checkbox" [checked]="selectionMode" (change)="toggleSelectionMode()" />
-          Selection mode
-        </label>
-      </div>
-
-    </form>
-
-    <!-- Delete (multi-select) -->
-    <div class="delete-block">
-      <div class="delete-toolbar">
-        <button
-          class="btn danger"
-          [disabled]="selected.size === 0 || deleting"
-          (click)="confirmDeleteSelected()"
-          title="Remove selected needs"
-        >
-          {{ deleting ? 'Deleting…' : 'Delete Selected' }}
-        </button>
-        <span class="muted" *ngIf="selected.size > 0">
-          {{ selected.size }} selected
-        </span>
-      </div>
-
-      <div class="select-all">
-        <label>
-          <input type="checkbox" #selAll [checked]="allSelected" (change)="toggleSelectAll(selAll.checked)" />
-          Select all
-        </label>
-      </div>
-    </div>
-    <hr />
-  </section>
-
-  <!-- Needs grid (with admin checkboxes/selection) -->
+  <!-- Loop through needs and make them clickable -->
   <div class="needs-menu">
-    <a
-      *ngFor="let n of needs"
-      class="need-tile"
-      [class.selected]="selected.has(n.name)"
-      [routerLink]="['/needs', toSlug(n.name)]"
-      (click)="onTileClick($event, n, (isAdmin$ | async)!)"
-    >
-      <span class="name">{{ n.name }}</span>
-
-      <!-- admin-only selection checkbox (stop link navigation) -->
-      <label
-        class="select"
-        *ngIf="isAdmin$ | async"
-        (click)="$event.preventDefault(); $event.stopPropagation();"
-      >
-        <input
-          type="checkbox"
-          [checked]="selected.has(n.name)"
-          (change)="toggleSelect(n.name, $any($event.target).checked)"
-        />
-        select
-      </label>
+    <!-- routerLink = navigate to detail page -->
+    <a *ngFor="let n of needs" [routerLink]="['/needs', toSlug(n.name)]">
+      {{ n.name }}
     </a>
   </div>
 
-  <button type="button" class="btn" (click)="goBack()">Go back</button>
+  <!-- back button -->
+  <button type="button" (click)="goBack()">Go back</button>
 
-  <!-- Search bar -->
+  <!-- Search bar component for needs -->
   <app-needs-search></app-needs-search>
+</div>
+
+<!-- Manager Tools (visible only to admins/managers) -->
+<div class="mgr-panel" *ngIf="(isManager$ | async)">
+  <h3>Manage Needs</h3>
+
+  <!-- Create/Add Need -->
+  <form class="add-form" (ngSubmit)="create()" #addForm="ngForm">
+    <div class="row">
+      <label>
+        Name
+        <input
+          name="name"
+          [(ngModel)]="draft.name"
+          required
+          maxlength="120"
+          placeholder="e.g., Outdoor Signal Booster"
+        />
+      </label>
+
+      <label>
+        Type
+        <input
+          name="type"
+          [(ngModel)]="draft.type"
+          required
+          maxlength="40"
+          placeholder="hardware / service"
+        />
+      </label>
+    </div>
+
+    <div class="row">
+      <label>
+        Cost
+        <input
+          name="cost"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="draft.cost"
+          required
+          placeholder="0.00"
+        />
+      </label>
+
+      <label>
+        Required Qty
+        <input
+          name="requiredQuantity"
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="draft.requiredQuantity"
+          required
+          placeholder="1"
+        />
+      </label>
+    </div>
+
+    <button type="submit" [disabled]="addForm.invalid || creating">
+      {{ creating ? 'Adding…' : 'Add Need' }}
+    </button>
+  </form>
+
+  <!-- Remove Need(s) -->
+  <div class="remove-card">
+    <div class="remove-header">
+      <strong>Remove Needs</strong>
+      <label class="select-all">
+        <input
+          type="checkbox"
+          [checked]="allSelected"
+          (change)="toggleAll($event)"
+        />
+        Select all
+      </label>
+    </div>
+
+    <ul class="remove-list">
+      <li *ngFor="let n of needs; trackBy: trackByName">
+        <label>
+          <input
+            type="checkbox"
+            [checked]="selected.has(n.name)"
+            (change)="toggle(n.name, $event)"
+          />
+          {{ n.name }}
+        </label>
+
+        <button type="button" class="link danger" (click)="removeOne(n)">
+          Remove
+        </button>
+      </li>
+    </ul>
+
+    <button
+      type="button"
+      class="danger"
+      [disabled]="selected.size === 0 || deleting"
+      (click)="removeSelected()"
+    >
+      {{ deleting ? 'Removing…' : 'Remove selected' }}
+    </button>
+  </div>
 </div>

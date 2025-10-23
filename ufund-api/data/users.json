@@ -25,25 +25,4 @@
   "shoppingCart" : {
     "itemsInShoppingCart" : [ ]
   }
-}, {
-  "id" : "4",
-  "username" : "quang",
-  "email" : "quang@gmail.com",
-  "password" : "123",
-  "role" : "HELPER",
-  "shoppingCart" : {
-    "itemsInShoppingCart" : [ {
-      "name" : "Wi-Fi Router",
-      "cost" : 44.99,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Backup Power Supply (UPS)",
-      "cost" : 149.99,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    } ]
-  }
-} ]
+}]

@@ -45,3 +45,99 @@ h2 {
   filter: brightness(1.1);       /* brighten */
   box-shadow: 0 12px 28px rgba(0,0,0,.28);
 }
+
+/* Manager panel container */
+.mgr-panel {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3f525c, #2b3840);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+}
+
+.mgr-panel h3 {
+  margin: 0 0 12px;
+  font-weight: 600;
+  color: white;
+}
+
+/* Add form */
+.add-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.add-form .row {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.add-form label {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  font-size: .95rem;
+}
+.add-form input {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+.add-form button {
+  width: fit-content;
+  padding: .6rem 1rem;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 12px;
+  background: rgba(0,0,0,.25);
+  color: #fff;
+  cursor: pointer;
+}
+.add-form button[disabled] { opacity: .6; cursor: default; }
+
+/* Remove list */
+.remove-card {
+  background: rgba(0,0,0,.2);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 14px;
+  padding: 12px;
+}
+.remove-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.select-all {
+  font-size: .95rem;
+}
+.remove-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  max-height: 280px;
+  overflow: auto;
+}
+.remove-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px dashed rgba(255,255,255,.2);
+}
+.remove-list li:last-child { border-bottom: 0; }
+.link {
+  background: transparent;
+  border: 0;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #fff;
+  text-decoration: underline;
+}
+.danger {
+  color: #922d2d;
+  border-color: #ffc1c1 !important;
+}

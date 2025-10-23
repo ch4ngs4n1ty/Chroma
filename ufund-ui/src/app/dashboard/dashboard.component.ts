@@ -1,59 +1,62 @@
-import { Component, OnInit } from '@angular/core';
-import { NgFor, NgIf, CommonModule } from '@angular/common'; 
+import { Component, OnInit, inject } from '@angular/core';
+import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Location } from '@angular/common';
-import { BehaviorSubject } from 'rxjs';
-import { FormsModule } from '@angular/forms';
-
 import { NeedsService } from '../services/needs.service';
+import type { Need } from '../models/needs';
 import { NeedsSearchComponent } from '../needs_components/needs-search/needs-search.component';
 import { ProgressService } from '../services/progress.service';
+import { Location } from '@angular/common';
+import { Observable } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
-import type { Need } from '../models/needs';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [NgFor, NgIf, CommonModule, FormsModule, RouterModule, NeedsSearchComponent], 
+  // This component is standalone, so it imports its own dependencies
+  imports: [NgFor, NgIf, RouterModule, CommonModule, NeedsSearchComponent, FormsModule ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
+  private needsService = inject(NeedsService);
+  private progress = inject(ProgressService);
+  private location = inject(Location);
+  private auth = inject(AuthService);
+
   needs: Need[] = [];
 
-  // admin-only UI state
-  isAdmin$ = this.auth.isManager$;
-  // Handy synchronous snapshot for template check (checkbox column)
-  isAdmin = new BehaviorSubject<boolean>(false);
+  // admin visibility
+  isManager$: Observable<boolean> = this.auth.isManager$;
 
-  // create form model
-  form = {
+  // add-need draft model
+  draft: Partial<Need> = {
     name: '',
     type: 'hardware',
     cost: 0,
-    requiredQuantity: 1
+    currentQuantity: 0,
+    requiredQuantity: 1,
   };
-  creating = false;
 
-  // delete selection state
-  selected = new Set<string>();
+  creating = false;
   deleting = false;
 
-  constructor(
-    private needsService: NeedsService,
-    private progress: ProgressService,
-    private auth: AuthService,
-    private location: Location
-  ) {}
+  // multi-select remove support
+  selected = new Set<string>();
+  get allSelected(): boolean {
+    return this.needs.length > 0 && this.selected.size === this.needs.length;
+  }
 
   ngOnInit(): void {
     this.getNeeds();
-    // keep a synchronous flag for the template’s *ngIf quick check
-    this.isAdmin$.subscribe(v => this.isAdmin.next(!!v));
   }
 
-  get allSelected(): boolean {
-    return this.needs.length > 0 && this.selected.size === this.needs.length;
+  getNeeds(): void {
+    this.needsService.getNeeds().subscribe(list => (this.needs = list || []));
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 
   toSlug(name: string): string {
@@ -65,91 +68,103 @@ export class DashboardComponent implements OnInit {
       .replace(/^-+|-+$/g, '');
   }
 
-  getNeeds(): void {
-    this.needsService.getNeeds().subscribe(list => {
-      this.needs = list || [];
-      // prune selected set if items disappeared
-      const names = new Set(this.needs.map(n => n.name));
-      [...this.selected].forEach(k => { if (!names.has(k)) this.selected.delete(k); });
-    });
-  }
+  // ------- Add / Create --------
+  create(): void {
+    const name = (this.draft.name || '').trim();
+    const type = (this.draft.type || '').trim();
+    const cost = Number(this.draft.cost ?? 0);
+    const required = Math.max(1, Number(this.draft.requiredQuantity ?? 1));
 
-  remember(n: Need) {
-    this.progress.upsertFeature('needs', { lastFromDashboardId: n.name });
-  }
+    if (!name || !type || cost < 0 || !isFinite(cost)) return;
 
-  goBack(): void {
-    this.location.back();
-  }
-
-  /** Admin: Create need */
-  createNeed(): void {
-    const name = (this.form.name || '').trim();
-    if (!name) return;
-
-    this.creating = true;
     const payload: Need = {
       name,
-      type: this.form.type || 'hardware',
-      cost: Number(this.form.cost || 0),
+      type,
+      cost,
       currentQuantity: 0,
-      requiredQuantity: Number(this.form.requiredQuantity || 1)
+      requiredQuantity: required,
     };
 
+    this.creating = true;
     this.needsService.addNeed(payload).subscribe({
-      next: n => {
+      next: (n) => {
+        if (n) this.needs = [...this.needs, n].sort((a, b) => a.name.localeCompare(b.name));
+        // reset form
+        this.draft = {
+          name: '',
+          type: 'hardware',
+          cost: 0,
+          currentQuantity: 0,
+          requiredQuantity: 1,
+        };
         this.creating = false;
-        this.form = { name: '', type: 'hardware', cost: 0, requiredQuantity: 1 };
-        if (n) this.needs.push(n);
       },
-      error: () => { this.creating = false; }
+      error: () => (this.creating = false),
     });
   }
 
-  /** Admin: toggle a single row selection */
-  toggleSelect(name: string, checked: boolean | undefined) {
-    if (!checked) this.selected.delete(name);
-    else this.selected.add(name);
+  // ------- Select helpers for remove --------
+  trackByName = (_: number, n: Need) => n.name;
+
+  toggle(name: string, ev: Event) {
+    const checked = (ev.target as HTMLInputElement).checked;
+    checked ? this.selected.add(name) : this.selected.delete(name);
   }
 
-  /** Admin: select/deselect all */
-  toggleSelectAll(checked: boolean | undefined) {
-    if (!checked) {
-      this.selected.clear();
-    } else {
-      this.needs.forEach(n => this.selected.add(n.name));
-    }
+  toggleAll(ev: Event) {
+    const checked = (ev.target as HTMLInputElement).checked;
+    this.selected.clear();
+    if (checked) this.needs.forEach(n => this.selected.add(n.name));
   }
 
-  /** Admin: confirm + delete all selected */
-  confirmDeleteSelected(): void {
-    if (this.selected.size === 0) return;
+  // ------- Remove actions with confirmation --------
+  removeOne(n: Need) {
+    const ok = window.confirm(`Are you sure you want to remove "${n.name}"?`);
+    if (!ok) return;
 
-    const items = [...this.selected].sort();
-    const msg =
-      this.selected.size === 1
-        ? `Are you sure you want to remove "${items[0]}"?`
-        : `Are you sure you want to remove these ${items.length} needs?\n\n- ${items.join('\n- ')}`;
+    this.deleting = true;
+    this.needsService.deleteNeed(n.name).subscribe({
+      next: () => {
+        this.needs = this.needs.filter(x => x.name !== n.name);
+        this.selected.delete(n.name);
+        this.deleting = false;
+      },
+      error: () => (this.deleting = false),
+    });
+  }
 
-    if (!window.confirm(msg)) return;
+  removeSelected() {
+    const names = Array.from(this.selected);
+    if (names.length === 0) return;
+
+    const preview = names.slice(0, 5).join(', ') + (names.length > 5 ? '…' : '');
+    const ok = window.confirm(
+      `Are you sure you want to remove ${names.length} need(s)?\n${preview}`
+    );
+    if (!ok) return;
 
     this.deleting = true;
 
-    // delete sequentially to keep it simple (order doesn’t matter)
+    // delete serially to keep it simple; you can optimize with forkJoin if desired
     const next = () => {
-      const name = items.shift();
+      const name = names.shift();
       if (!name) {
         this.deleting = false;
-        this.getNeeds();
-        this.selected.clear();
         return;
       }
       this.needsService.deleteNeed(name).subscribe({
-        next: () => next(),
-        error: () => next() // continue even if one fails (you can toast errors if you want)
+        next: () => {
+          this.needs = this.needs.filter(x => x.name !== name);
+          this.selected.delete(name);
+          next();
+        },
+        error: () => {
+          // keep going even if one fails
+          this.selected.delete(name!);
+          next();
+        },
       });
     };
-
     next();
   }
 }
