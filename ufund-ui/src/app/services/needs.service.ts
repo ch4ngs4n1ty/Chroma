@@ -41,6 +41,15 @@ export class NeedsService {
     );
   }
 
+  /** ADD: add a need to the cart */
+  addToCart(need: Need): Observable<any> {
+    const url = `${this.needsUrl}/${encodeURIComponent(need.name)}/cart`;
+    return this.http.post(url, {}, this.httpOptions).pipe(
+      tap(_ => this.log(`added need to cart name=${need.name}`)),
+      catchError(this.handleError<any>('addToCart'))
+    );
+  }
+
   /** POST: create a new need */
   addNeed(need: Need): Observable<Need> {
     return this.http.post<Need>(this.needsUrl, need, this.httpOptions).pipe(

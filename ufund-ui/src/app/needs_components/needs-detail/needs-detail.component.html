@@ -4,31 +4,45 @@
 
   <div class="field">
     <label for="need-name"><strong>Name: </strong></label>
-    <input id="need-name" [(ngModel)]="n.name" placeholder="name" [readOnly]="!(isAdmin$ | async)" />
+    <!-- use [readonly] (lowercase) for native property binding -->
+    <input id="need-name" [(ngModel)]="n.name" placeholder="name" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
     <label for="need-type"><strong>Type: </strong></label>
-    <input id="need-type" [(ngModel)]="n.type" placeholder="hardware or service" [readOnly]="!(isAdmin$ | async)" />
+    <input id="need-type" [(ngModel)]="n.type" placeholder="hardware or service" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
     <label for="need-cost"><strong>Cost (USD): </strong></label>
-    <input id="need-cost" type="number" min="0" step="0.01" [(ngModel)]="n.cost" [readOnly]="!(isAdmin$ | async)" />
+    <input id="need-cost" type="number" min="0" step="0.01" [(ngModel)]="n.cost" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
     <label for="need-qty-current"><strong>Current Quantity: </strong></label>
-    <input id="need-qty-current" type="number" min="0" step="1" [(ngModel)]="n.currentQuantity" [readOnly]="!(isAdmin$ | async)" />
+    <input id="need-qty-current" type="number" min="0" step="1" [(ngModel)]="n.currentQuantity" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
     <label for="need-qty-required"><strong>Required Quantity: </strong></label>
-    <input id="need-qty-required" type="number" min="0" step="1" [(ngModel)]="n.requiredQuantity" [readOnly]="!(isAdmin$ | async)" />
+    <input id="need-qty-required" type="number" min="0" step="1" [(ngModel)]="n.requiredQuantity" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <hr />
 
   <button type="button" (click)="goBack()">Go back</button>
+
+  <!-- visible only for plain users (NOT admins) -->
+  <button
+    type="button"
+    class="ml-2"
+    (click)="addToCart()"
+    *ngIf="showAddToCart$ | async"
+    [disabled]="adding"
+  >
+    {{ adding ? 'Adding…' : 'Add To Cart' }}
+  </button>
+
+  <!-- admins only -->
   <button type="button" class="ml-2" (click)="save()" *ngIf="isAdmin$ | async">Save</button>
 </div>
