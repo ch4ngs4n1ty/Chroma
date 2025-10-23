@@ -16,7 +16,6 @@ export class NeedsService {
 
   constructor(private messageService: MessageService) {}
 
-  /** GET: fetch all needs */
   getNeeds(): Observable<Need[]> {
     return this.http.get<Need[]>(this.needsUrl).pipe(
       tap(_ => this.log('fetched needs')),
@@ -24,16 +23,14 @@ export class NeedsService {
     );
   }
 
-  /** GET: fetch a single need by name */
   getNeed(name: string): Observable<Need> {
     const url = `${this.needsUrl}/${encodeURIComponent(name)}`;
     return this.http.get<Need>(url).pipe(
       tap(_ => this.log(`fetched need name=${name}`)),
-      catchError(this.handleError<Need>(`getNeed name=${name}` as any))
+      catchError(this.handleError<Need>(`getNeed name=${name}`, undefined as any))
     );
   }
 
-  /** PUT: update an existing need */
   updateNeed(need: Need): Observable<any> {
     return this.http.put(this.needsUrl, need, this.httpOptions).pipe(
       tap(_ => this.log(`updated need name=${need.name}`)),
@@ -41,7 +38,6 @@ export class NeedsService {
     );
   }
 
-  /** POST: create a new need */
   addNeed(need: Need): Observable<Need> {
     return this.http.post<Need>(this.needsUrl, need, this.httpOptions).pipe(
       tap((n: Need) => this.log(`added need name=${n.name}`)),
@@ -49,7 +45,6 @@ export class NeedsService {
     );
   }
 
-  /** DELETE: remove a need by name */
   deleteNeed(name: string): Observable<Need> {
     const url = `${this.needsUrl}/${encodeURIComponent(name)}`;
     return this.http.delete<Need>(url, this.httpOptions).pipe(
@@ -58,25 +53,26 @@ export class NeedsService {
     );
   }
 
-  /** GET: search needs by substring of name */
+  /** IMPORTANT: server maps search to GET /needs/ (trailing slash) */
   searchNeeds(term: string): Observable<Need[]> {
-    if (!term.trim()) return of([]);
-    const url = `${this.needsUrl}?name=${encodeURIComponent(term)}`;
+    const trimmed = term?.trim();
+    if (!trimmed) return of([]);
+
+    const url = `${this.needsUrl}/?name=${encodeURIComponent(trimmed)}`;
     return this.http.get<Need[]>(url).pipe(
       tap(list =>
         list.length
-          ? this.log(`found needs matching "${term}"`)
-          : this.log(`no needs matching "${term}"`)
+          ? this.log(`found needs matching "${trimmed}"`)
+          : this.log(`no needs matching "${trimmed}"`)
       ),
       catchError(this.handleError<Need[]>('searchNeeds', []))
     );
   }
 
-  /** Shared error handler */
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
       console.error(error);
-      this.log(`${operation} failed: ${error.message}`);
+      this.log(`${operation} failed: ${error?.message ?? error}`);
       return of(result as T);
     };
   }

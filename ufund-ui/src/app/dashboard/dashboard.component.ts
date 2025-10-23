@@ -1,84 +1,155 @@
 import { Component, OnInit } from '@angular/core';
-import { NgFor, NgIf, CommonModule } from '@angular/common';
+import { NgFor, NgIf, CommonModule } from '@angular/common'; 
 import { RouterModule } from '@angular/router';
+import { Location } from '@angular/common';
+import { BehaviorSubject } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+
 import { NeedsService } from '../services/needs.service';
-import type { Need } from '../models/needs';
 import { NeedsSearchComponent } from '../needs_components/needs-search/needs-search.component';
 import { ProgressService } from '../services/progress.service';
-import { Location } from '@angular/common';
+import { AuthService } from '../services/auth.service';
+import type { Need } from '../models/needs';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  // This component is standalone, so it imports its own dependencies
-  imports: [NgFor, NgIf, RouterModule, CommonModule, NeedsSearchComponent],
+  imports: [NgFor, NgIf, CommonModule, FormsModule, RouterModule, NeedsSearchComponent], 
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
-
-  /** 
-   * Holds the list of all "needs" (resources/items/etc.) retrieved from the backend.
-   * Will be populated by `NeedsService` on component initialization.
-   */
   needs: Need[] = [];
 
-  // --- Constructor injection for required services ---
+  // admin-only UI state
+  isAdmin$ = this.auth.isManager$;
+  // Handy synchronous snapshot for template check (checkbox column)
+  isAdmin = new BehaviorSubject<boolean>(false);
+
+  // create form model
+  form = {
+    name: '',
+    type: 'hardware',
+    cost: 0,
+    requiredQuantity: 1
+  };
+  creating = false;
+
+  // delete selection state
+  selected = new Set<string>();
+  deleting = false;
+
   constructor(
-    private needsService: NeedsService,  // Handles fetching "needs" data from backend API
-    private progress: ProgressService,   // Tracks user progress or last visited item
-    private location: Location           // Angular service for navigation history
+    private needsService: NeedsService,
+    private progress: ProgressService,
+    private auth: AuthService,
+    private location: Location
   ) {}
 
-  /**
-   * Utility method to convert a string (like a need name)
-   * into a URL-friendly "slug" format.
-   * Example: "Clean Water & Sanitation" → "clean-water-and-sanitation"
-   */
+  ngOnInit(): void {
+    this.getNeeds();
+    // keep a synchronous flag for the template’s *ngIf quick check
+    this.isAdmin$.subscribe(v => this.isAdmin.next(!!v));
+  }
+
+  get allSelected(): boolean {
+    return this.needs.length > 0 && this.selected.size === this.needs.length;
+  }
+
   toSlug(name: string): string {
     return name
       .toLowerCase()
       .trim()
-      .replace(/&/g, 'and')         // Replace '&' with 'and' for readability
-      .replace(/[^a-z0-9]+/g, '-')  // Replace any non-alphanumeric char with '-'
-      .replace(/^-+|-+$/g, '');     // Remove leading/trailing hyphens
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
-  /**
-   * Angular lifecycle hook that runs once after component creation.
-   * Used here to fetch the list of needs from the backend.
-   */
-  ngOnInit(): void {
-    this.getNeeds();
-  }
-
-  /**
-   * Retrieves all available needs from the backend API via `NeedsService`
-   * and updates the component's `needs` array.
-   * 
-   * - Uses Angular's `subscribe` for side-effects since this is a one-time fetch.
-   * - Handles `null` or `undefined` response gracefully with `|| []`.
-   */
   getNeeds(): void {
-    this.needsService.getNeeds().subscribe(list => (this.needs = list || []));
+    this.needsService.getNeeds().subscribe(list => {
+      this.needs = list || [];
+      // prune selected set if items disappeared
+      const names = new Set(this.needs.map(n => n.name));
+      [...this.selected].forEach(k => { if (!names.has(k)) this.selected.delete(k); });
+    });
   }
 
-  /**
-   * Stores the selected need in the user's "progress" state.
-   * 
-   * Example use: when a user clicks on a need from the dashboard,
-   * we remember which need they came from so we can highlight it or 
-   * show it again later (e.g., for navigation or analytics).
-   */
   remember(n: Need) {
     this.progress.upsertFeature('needs', { lastFromDashboardId: n.name });
   }
 
-  /**
-   * Navigates back to the previous page in the browser history.
-   * Useful for providing a simple "Back" button in the UI.
-   */
   goBack(): void {
     this.location.back();
+  }
+
+  /** Admin: Create need */
+  createNeed(): void {
+    const name = (this.form.name || '').trim();
+    if (!name) return;
+
+    this.creating = true;
+    const payload: Need = {
+      name,
+      type: this.form.type || 'hardware',
+      cost: Number(this.form.cost || 0),
+      currentQuantity: 0,
+      requiredQuantity: Number(this.form.requiredQuantity || 1)
+    };
+
+    this.needsService.addNeed(payload).subscribe({
+      next: n => {
+        this.creating = false;
+        this.form = { name: '', type: 'hardware', cost: 0, requiredQuantity: 1 };
+        if (n) this.needs.push(n);
+      },
+      error: () => { this.creating = false; }
+    });
+  }
+
+  /** Admin: toggle a single row selection */
+  toggleSelect(name: string, checked: boolean | undefined) {
+    if (!checked) this.selected.delete(name);
+    else this.selected.add(name);
+  }
+
+  /** Admin: select/deselect all */
+  toggleSelectAll(checked: boolean | undefined) {
+    if (!checked) {
+      this.selected.clear();
+    } else {
+      this.needs.forEach(n => this.selected.add(n.name));
+    }
+  }
+
+  /** Admin: confirm + delete all selected */
+  confirmDeleteSelected(): void {
+    if (this.selected.size === 0) return;
+
+    const items = [...this.selected].sort();
+    const msg =
+      this.selected.size === 1
+        ? `Are you sure you want to remove "${items[0]}"?`
+        : `Are you sure you want to remove these ${items.length} needs?\n\n- ${items.join('\n- ')}`;
+
+    if (!window.confirm(msg)) return;
+
+    this.deleting = true;
+
+    // delete sequentially to keep it simple (order doesn’t matter)
+    const next = () => {
+      const name = items.shift();
+      if (!name) {
+        this.deleting = false;
+        this.getNeeds();
+        this.selected.clear();
+        return;
+      }
+      this.needsService.deleteNeed(name).subscribe({
+        next: () => next(),
+        error: () => next() // continue even if one fails (you can toast errors if you want)
+      });
+    };
+
+    next();
   }
 }

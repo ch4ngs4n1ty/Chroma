@@ -1,131 +1,69 @@
-<!-- ========================================================= -->
 <!-- Render only if a Need object is loaded -->
-<!-- The `*ngIf="need as n"` syntax assigns the value to local variable `n` -->
-<!-- ========================================================= -->
-<div *ngIf="need as n" style="text-align: center; max-width: 480px; margin: 50px auto;">
-  <!-- ========================================================= -->
-  <!-- Header -->
-  <!-- The `uppercase` pipe transforms text to ALL CAPS -->
-  <!-- ========================================================= -->
+<div *ngIf="need as n" class="wrap">
   <h2>{{ n.name | uppercase }} Details</h2>
   <hr />
 
-  <!-- ========================================================= -->
-  <!-- Editable Fields -->
-  <!-- Each field uses [(ngModel)] for two-way binding. -->
-  <!-- Admins (isAdmin$ | async === true) can edit; others see read-only fields. -->
-  <!-- The `[readonly]` binding toggles native input attribute. -->
-  <!-- ========================================================= -->
-
+  <!-- Editable fields (readonly when not admin) -->
   <div class="field">
-    <label for="need-name"><strong>Name: </strong></label>
-    <input
-      id="need-name"
-      [(ngModel)]="n.name"
-      placeholder="name"
-      [readonly]="!(isAdmin$ | async)"
-    />
+    <label for="need-name"><strong>Name:</strong></label>
+    <input id="need-name" [(ngModel)]="n.name" placeholder="name" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-type"><strong>Type: </strong></label>
-    <input
-      id="need-type"
-      [(ngModel)]="n.type"
-      placeholder="hardware or service"
-      [readonly]="!(isAdmin$ | async)"
-    />
+    <label for="need-type"><strong>Type:</strong></label>
+    <input id="need-type" [(ngModel)]="n.type" placeholder="hardware or service" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-cost"><strong>Cost (USD): </strong></label>
-    <input
-      id="need-cost"
-      type="number"
-      min="0"
-      step="0.01"
-      [(ngModel)]="n.cost"
-      [readonly]="!(isAdmin$ | async)"
-    />
+    <label for="need-cost"><strong>Cost (USD):</strong></label>
+    <input id="need-cost" type="number" min="0" step="0.01" [(ngModel)]="n.cost" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-qty-current"><strong>Current Quantity: </strong></label>
-    <input
-      id="need-qty-current"
-      type="number"
-      min="0"
-      step="1"
-      [(ngModel)]="n.currentQuantity"
-      [readonly]="!(isAdmin$ | async)"
-    />
+    <label for="need-qty-current"><strong>Current Quantity:</strong></label>
+    <input id="need-qty-current" type="number" min="0" step="1" [(ngModel)]="n.currentQuantity" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <div class="field">
-    <label for="need-qty-required"><strong>Required Quantity: </strong></label>
-    <input
-      id="need-qty-required"
-      type="number"
-      min="0"
-      step="1"
-      [(ngModel)]="n.requiredQuantity"
-      [readonly]="!(isAdmin$ | async)"
-    />
+    <label for="need-qty-required"><strong>Required Quantity:</strong></label>
+    <input id="need-qty-required" type="number" min="0" step="1" [(ngModel)]="n.requiredQuantity" [readonly]="!(isAdmin$ | async)" />
   </div>
 
   <hr />
 
-  <!-- ========================================================= -->
-  <!-- Basic Navigation Button -->
-  <!-- Always visible; calls goBack() to return to previous view -->
-  <!-- ========================================================= -->
-  <button type="button" (click)="goBack()">Go back</button>
+  <div class="actions">
+    <button type="button" (click)="goBack()">Go back</button>
 
-  <!-- ========================================================= -->
-  <!-- USER-ONLY CONTROLS -->
-  <!-- Show this section only if user is a helper (not an admin). -->
-  <!-- Uses async pipe to unwrap showAddToCart$ Observable. -->
-  <!-- ========================================================= -->
-  <span *ngIf="showAddToCart$ | async">
+    <!-- Helper-only controls -->
+    <span *ngIf="showAddToCart$ | async" class="cart-controls">
+      <label for="qty"><strong>Quantity:</strong></label>
+      <input id="qty" type="number" min="1" step="1" [(ngModel)]="qty" [disabled]="adding" />
+      <button type="button" class="btn primary" (click)="addToCart()" [disabled]="adding || !qty || qty < 1">
+        {{ adding ? 'Adding…' : 'Add To Cart' }}
+      </button>
+    </span>
 
-    <!-- Quantity selector (bound to qty in component) -->
-    <label class="ml-2" for="qty"><strong>Quantity: </strong></label>
-    <input
-      id="qty"
-      type="number"
-      min="1"
-      step="1"
-      style="width: 80px; text-align: center; margin-right: 15px;"
-      [(ngModel)]="qty"
-      [disabled]="adding"  
-    />
-
-    <!-- Add-to-cart button -->
-    <!-- Disabled if:
-         - currently adding
-         - qty is missing
-         - qty < 1 -->
-
+    <!-- Admin-only actions -->
     <button
       type="button"
-      class="ml-2"
-      (click)="addToCart()"
-      [disabled]="adding || !qty || qty < 1"
-    >
-      {{ adding ? 'Adding…' : 'Add To Cart' }}
+      class="btn danger"
+      *ngIf="isAdmin$ | async"
+      (click)="remove()"
+      [disabled]="deleting">
+      {{ deleting ? 'Removing…' : 'Remove' }}
     </button>
-  </span>
 
-  <!-- ========================================================= -->
-  <!-- ADMIN-ONLY ACTION -->
-  <!-- Show Save button only for admins (allows editing and saving changes). -->
-  <!-- ========================================================= -->
-  <button
-    type="button"
-    class="ml-2"
-    (click)="save()"
-    *ngIf="isAdmin$ | async"
-  >
-    Save
-  </button>
+    <button type="button" class="btn success" (click)="save()" *ngIf="isAdmin$ | async">
+      Save
+    </button>
+
+
+  </div>
+</div>
+
+<!-- Optional: small empty state if route slug/name didn't resolve -->
+<div *ngIf="!need" class="wrap empty">
+  <h3>Need not found</h3>
+  <p>The requested item could not be located.</p>
+  <button (click)="goBack()">Go back</button>
 </div>

@@ -1,18 +1,102 @@
-<div style="text-align: center; max-width: 400px; margin: 50px auto;">
-  <!-- Section title -->
+<div class="dashboard-wrap">
   <h2>Top Products</h2>
 
-  <!-- Loop through needs and make them clickable -->
+  <!-- ADMIN: Manage Needs -->
+  <section class="admin-panel" *ngIf="isAdmin$ | async as isAdmin">
+    <h3 class="panel-title">Manage Needs</h3>
+
+    <!-- Create -->
+    <form class="create-form" (ngSubmit)="createNeed()">
+      <div class="row">
+        <label>
+          Name
+          <input [(ngModel)]="form.name" name="name" required />
+        </label>
+        <label>
+          Type
+          <input [(ngModel)]="form.type" name="type" placeholder="hardware or service" />
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          Cost (USD)
+          <input type="number" min="0" step="0.01" [(ngModel)]="form.cost" name="cost" />
+        </label>
+        <label>
+          Required Qty
+          <input type="number" min="1" step="1" [(ngModel)]="form.requiredQuantity" name="requiredQuantity" />
+        </label>
+      </div>
+
+      <div class="row actions">
+        <button type="submit" class="btn primary" [disabled]="creating">
+          {{ creating ? 'Creating…' : 'Add Need' }}
+        </button>
+
+        <label class="mode-toggle">
+          <input type="checkbox" [checked]="selectionMode" (change)="toggleSelectionMode()" />
+          Selection mode
+        </label>
+      </div>
+
+    </form>
+
+    <!-- Delete (multi-select) -->
+    <div class="delete-block">
+      <div class="delete-toolbar">
+        <button
+          class="btn danger"
+          [disabled]="selected.size === 0 || deleting"
+          (click)="confirmDeleteSelected()"
+          title="Remove selected needs"
+        >
+          {{ deleting ? 'Deleting…' : 'Delete Selected' }}
+        </button>
+        <span class="muted" *ngIf="selected.size > 0">
+          {{ selected.size }} selected
+        </span>
+      </div>
+
+      <div class="select-all">
+        <label>
+          <input type="checkbox" #selAll [checked]="allSelected" (change)="toggleSelectAll(selAll.checked)" />
+          Select all
+        </label>
+      </div>
+    </div>
+    <hr />
+  </section>
+
+  <!-- Needs grid (with admin checkboxes/selection) -->
   <div class="needs-menu">
-    <!-- routerLink = navigate to detail page -->
-    <a *ngFor="let n of needs" [routerLink]="['/needs', toSlug(n.name)]">
-      {{ n.name }}
+    <a
+      *ngFor="let n of needs"
+      class="need-tile"
+      [class.selected]="selected.has(n.name)"
+      [routerLink]="['/needs', toSlug(n.name)]"
+      (click)="onTileClick($event, n, (isAdmin$ | async)!)"
+    >
+      <span class="name">{{ n.name }}</span>
+
+      <!-- admin-only selection checkbox (stop link navigation) -->
+      <label
+        class="select"
+        *ngIf="isAdmin$ | async"
+        (click)="$event.preventDefault(); $event.stopPropagation();"
+      >
+        <input
+          type="checkbox"
+          [checked]="selected.has(n.name)"
+          (change)="toggleSelect(n.name, $any($event.target).checked)"
+        />
+        select
+      </label>
     </a>
   </div>
 
-  <!-- back button -->
-  <button type="button" (click)="goBack()">Go back</button>
+  <button type="button" class="btn" (click)="goBack()">Go back</button>
 
-  <!-- Search bar component for needs -->
+  <!-- Search bar -->
   <app-needs-search></app-needs-search>
 </div>

@@ -1,32 +1,52 @@
-/* Style for form labels */
-label {
-  color: #435960;       /* dark bluish text */
-  font-weight: bold;    /* make labels stand out */
+.wrap {
+  max-width: 520px;
+  margin: 48px auto;
+  text-align: center;
+  color: var(--uf-text, #111);
 }
 
-/* Style for text input fields */
-input {
-  font-size: 1em;       /* normal font size */
-  padding: .5rem;       /* space inside input */
+h2 { margin: 0 0 .75rem; }
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: .6rem .8rem;
+  align-items: center;
+  margin: .6rem 0;
+  text-align: left;
 }
 
-/* Style for all buttons */
-button {
-  margin-top: 20px;     /* space above button */
-  background-color: #eee; /* light gray background */
-  padding: 1rem;        /* space inside button */
-  border-radius: 4px;   /* slightly rounded corners */
-  font-size: 1rem;      /* normal readable size */
+.field input {
+  padding: .45rem .6rem;
+  border-radius: 8px;
+  border: 1px solid var(--uf-border, #ccd3d9);
+  background: #fff;
 }
 
-/* Hover effect for buttons */
-button:hover {
-  background-color: #cfd8dc; /* darker gray when hovered */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  justify-content: center;
+  margin-top: 12px;
 }
 
-/* Disabled button state */
-button:disabled {
-  background-color: #eee; /* keep light gray */
-  color: #ccc;            /* faded text */
-  cursor: auto;           /* no pointer hand */
+.cart-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
 }
+
+.btn {
+  padding: .5rem .9rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.btn.primary   { background: #2563eb; color: #fff; }
+.btn.success   { background: #16a34a; color: #fff; }
+.btn.ghost     { background: #f2f6f8; color: #111; border-color: #d8e0e6; }
+.btn:disabled  { opacity: .6; cursor: not-allowed; }
+
+.empty { max-width: 420px; }
