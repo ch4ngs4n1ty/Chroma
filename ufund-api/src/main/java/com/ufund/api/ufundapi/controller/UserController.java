@@ -52,6 +52,13 @@ import com.ufund.api.ufundapi.model.Need;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/users")
+
+/**
+ * Controller for handling User-related API requests
+ * Provides endpoints for CRUD operations on User objects
+ * @author kf5601
+ * @author qth9368
+ */
 public class UserController {
     private static final Logger LOG = Logger.getLogger(UserController.class.getName());
     private final UserDAO userDao;
