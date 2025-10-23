@@ -25,36 +25,13 @@ export class RegisterComponent {
     const email = this.form.email.trim();
     const password = this.form.password;
 
-    // Username validation
-    if (username.length < 3) {
-      this.error = 'Username must be at least 3 characters long.';
-      return;
-    }
+    if (username.length < 3) { this.error = 'Username must be at least 3 characters long.'; return; }
+    if (password.length < 3) { this.error = 'Password must be at least 3 characters long.'; return; }
+    if (password !== this.form.confirm) { this.error = 'Passwords do not match.'; return; }
 
-    // Password validation
-    if (password.length < 3) {
-      this.error = 'Password must be at least 3 characters long.';
-      return;
-    }
-
-    // Passwords match
-    if (password !== this.form.confirm) {
-      this.error = 'Passwords do not match.';
-      return;
-    }
-
-    // Email format validation
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email)) {
-      this.error = 'Invalid email format. Use format: example@domain.com';
-      return;
-    }
-
-    // Reserved username
-    if (username.toLowerCase() === 'admin') {
-      this.error = "Username 'admin' is reserved.";
-      return;
-    }
+    if (!emailPattern.test(email)) { this.error = 'Invalid email format. Use format: example@domain.com'; return; }
+    if (username.toLowerCase() === 'admin') { this.error = "Username 'admin' is reserved."; return; }
 
     this.saving = true;
 
@@ -62,13 +39,15 @@ export class RegisterComponent {
       username,
       email,
       password,
-      role: 'user'
-    }).subscribe({
-      next: () => {  // after successful registration
+      role: 'HELPER'   // <-- send HELPER (server also normalizes)
+      // id omitted: server assigns the next numeric string
+      // shoppingCart omitted: server creates empty cart
+    } as any).subscribe({
+      next: () => {
         this.saving = false;
-        this.router.navigate(['/login'], { queryParams: {registered: 'true'} });  
+        this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
       },
-      error: (e) => {  // error
+      error: (e) => {
         this.saving = false;
         const msg = e?.error?.error || 'Failed to register. Please try again.';
         this.error = msg;
