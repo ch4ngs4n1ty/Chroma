@@ -29,7 +29,6 @@ export const routes: Routes = [
 
   // Legacy redirects (optional, if old links exist)
   { path: 'need/:name', redirectTo: 'needs/:name', pathMatch: 'full' }, // only if you still use name somewhere
-  // (Do NOT add 'needs/:slug' → 'needs/:slug' self-redirects)
 
   {
     path: 'manage/needs',

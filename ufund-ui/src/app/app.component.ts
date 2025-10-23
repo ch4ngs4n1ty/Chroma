@@ -1,7 +1,7 @@
 // Core Angular imports
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
-import { ProgressService } from './progress.service';
+import { ProgressService } from './services/progress.service';
 
 
 // Import app components (so they can be used in the root template if needed)
