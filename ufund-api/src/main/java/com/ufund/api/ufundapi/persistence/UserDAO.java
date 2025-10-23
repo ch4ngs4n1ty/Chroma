@@ -1,6 +1,8 @@
 package com.ufund.api.ufundapi.persistence;
 
+import com.ufund.api.ufundapi.model.ShoppingCart;
 import com.ufund.api.ufundapi.model.User;
+import com.ufund.api.ufundapi.model.Need;
 import java.io.IOException;
 
 /**
@@ -18,6 +20,13 @@ import java.io.IOException;
  *   <li>Throw {@link IOException} on file or data access errors</li>
  * </ul>
  */
+
+ /**
+  * The UserDAO interface defines methods for managing User entities,
+  * including CRUD operations and search functionality.
+  * @author kf5601
+  * @author qth9368
+  */
 public interface UserDAO {
 
     /**
@@ -76,6 +85,38 @@ public interface UserDAO {
      * @throws IOException if writing or validation fails
      */
     User updateUser(User user) throws IOException;
+
+    /**
+     * get user shopping cart
+     * @param id
+     * @return ShoppingCart
+     * @throws IOException
+     */
+    ShoppingCart getUserShoppingCart(String id) throws IOException;
+
+    /**
+     * set user shopping cart
+     * @param id
+     * @return void
+     * @throws IOException
+     */
+    void setUserShoppingCart(String id, ShoppingCart shoppingCart) throws IOException;
+
+     /**
+      * add to user shopping cart
+      * @param id
+      * @return void
+      * @throws IOException
+      */
+    void addToUserShoppingCart(String id, Need item) throws IOException;
+
+      /**
+       * remove from user shopping cart
+       * @param id
+       * @return void
+       * @throws IOException
+       */
+    void removeFromUserShoppingCart(String id, Need item) throws IOException;
 
     /**
      * Deletes a {@link User} by its unique ID.

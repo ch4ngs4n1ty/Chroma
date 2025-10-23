@@ -1,0 +1,57 @@
+<!-- ========================================================= -->
+<!-- Needs Search Component Template -->
+<!-- ========================================================= -->
+<div id="search-component">
+
+  <!-- ========================================================= -->
+  <!-- Search Label + Input -->
+  <!-- ========================================================= -->
+  <label for="search-box">Need Search</label>
+
+  <!--
+    Template reference variable (#searchBox) gives direct access
+    to the input element's value in the (input) event.
+    
+    (input)="search(searchBox.value)"
+      → Every keystroke calls the component’s search() method,
+        pushing the current term into the RxJS Subject (searchTerms).
+    
+    Placeholder text improves UX by hinting the user what to type.
+  -->
+  <input
+    #searchBox
+    id="search-box"
+    placeholder="Search needs..."
+    (input)="search(searchBox.value)"
+  />
+
+  <!-- ========================================================= -->
+  <!-- Search Results List -->
+  <!-- ========================================================= -->
+  <!--
+    *ngFor iterates over the list of Need objects emitted by
+    the Observable `needs$`.
+    
+    The `| async` pipe subscribes to the Observable automatically,
+    updating the DOM whenever new results arrive, and unsubscribing
+    when the component is destroyed — no manual cleanup required.
+  -->
+  <ul class="search-result">
+    <li *ngFor="let n of needs$ | async">
+      <!--
+        Each result item links to its detail page.
+        `toSlug(n.name)` converts the Need name into a URL-safe slug,
+        matching the parameter expected by the NeedsDetailComponent route.
+        
+        Example: "Rthernet Cables" → "/needs/ethernet-cables"
+      -->
+      <a [routerLink]="['/needs', toSlug(n.name)]">
+        <!--
+          Display need name + progress info.
+          Example: "Router — 2/10" where 2=currentQuantity, 10=requiredQuantity
+        -->
+        {{ n.name }} — {{ n.currentQuantity }}/{{ n.requiredQuantity }}
+      </a>
+    </li>
+  </ul>
+</div>

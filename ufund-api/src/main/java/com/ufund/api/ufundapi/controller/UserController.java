@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Need;
 
 /**
  * REST controller that handles HTTP requests related to {@link User} resources.
@@ -50,6 +52,13 @@ import java.util.logging.Logger;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/users")
+
+/**
+ * Controller for handling User-related API requests
+ * Provides endpoints for CRUD operations on User objects
+ * @author kf5601
+ * @author qth9368
+ */
 public class UserController {
     private static final Logger LOG = Logger.getLogger(UserController.class.getName());
     private final UserDAO userDao;
@@ -269,6 +278,80 @@ public class UserController {
         try {
             return new ResponseEntity<>(
                     userDao.deleteUser(id) ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * Get Shopping Cart
+     * @param id
+     * @return a {@link ResponseEntity} containing the shopping cart of the user
+     */
+    @GetMapping("/{id}/cart")
+    public ResponseEntity<?> getShoppingCart(@PathVariable String id) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(user.getShoppingCart(), HttpStatus.OK);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**set shopping cart for user
+     * @param id
+     * @param cart
+     */
+    @PutMapping("/{id}/cart")
+    public ResponseEntity<?> setShoppingCart(@PathVariable String id, @RequestBody ShoppingCart cart) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            user.setShoppingCart(cart);
+            userDao.updateUser(user);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * add to user shopping cart
+     * @param id
+     * @param item
+     * @return a {@link ResponseEntity} indicating the result of the operation
+     */
+    @PostMapping("/{id}/cart/items")
+    public ResponseEntity<?> addToShoppingCart(@PathVariable String id, @RequestBody Need item) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            user.addToShoppingCart(item);
+            userDao.updateUser(user);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**remove from user shopping cart
+     * @param id
+     * @param item
+     * @return a {@link ResponseEntity} indicating the result of the operation
+     */
+    @DeleteMapping("/{id}/cart/items")
+    public ResponseEntity<?> removeFromShoppingCart(@PathVariable String id, @RequestBody Need item) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            user.removeFromShoppingCart(item);
+            userDao.updateUser(user);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } catch (IOException e) {
             LOG.log(Level.SEVERE, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);

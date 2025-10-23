@@ -1,25 +1,26 @@
 [ {
-  "id" : "user-1",
+  "id" : "1",
+  "username" : "john_doe",
+  "email" : "john.doe@example.com",
+  "password" : "123",
+  "role" : "HELPER",
+  "shoppingCart" : {
+    "itemsInShoppingCart" : [ ]
+  }
+}, {
+  "id" : "2",
+  "username" : "jane_smith",
+  "email" : "jane.smith@example.com",
+  "password" : "123",
+  "role" : "HELPER",
+  "shoppingCart" : {
+    "itemsInShoppingCart" : [ ]
+  }
+}, {
+  "id" : "3",
   "username" : "admin",
-  "email" : "admin@gmail.com",
-  "password" : "password123",
-  "role" : "admin"
-}, {
-  "id" : "user-2",
-  "username" : "quang",
-  "email" : "quang@gmail.com",
-  "password" : "test",
-  "role" : "user"
-}, {
-  "id" : "user-3",
-  "username" : "burgerman",
-  "email" : "burger@gmail.com",
-  "password" : "test1",
-  "role" : "user"
-}, {
-  "id" : "user-4",
-  "username" : "register_test",
-  "email" : "register_test@gmail.com",
-  "password" : "test",
-  "role" : "user"
+  "email" : "admin@example.com",
+  "password" : "123",
+  "role" : "ADMIN",
+  "shoppingCart" : null
 } ]

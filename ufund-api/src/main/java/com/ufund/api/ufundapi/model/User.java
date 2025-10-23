@@ -2,6 +2,7 @@ package com.ufund.api.ufundapi.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+
 /**
  * Represents a user account within the Chroma / UFund API system.
  * <p>
@@ -17,8 +18,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *   "username": "quangh",
  *   "email": "quang@example.com",
  *   "password": "hashed_or_plain_password",
- *   "role": "user"
- * }
+ *   "role": "HELPER"
+ *   "shoppingCart"[]
  * </pre>
  *
  * <h2>Usage</h2>
@@ -27,6 +28,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *   <li>Used in authentication and authorization processes in the backend.</li>
  *   <li>Role-based access control may depend on {@code role} values (e.g., "user", "admin").</li>
  * </ul>
+ */
+
+/**
+ * Represents a user account within the UFund API system.
+ * Each User object contains essential information such as username, email,
+ * password, and role. Users can be regular participants (e.g., donors, recipients)
+ * or system administrators.
+ * @author kf5601
+ * @author qth9368
  */
 public class User {
 
@@ -46,9 +56,13 @@ public class User {
     @JsonProperty("password")
     private String password;
 
-    /** Role assigned to this user (e.g., "user", "admin"). */
+    /** Role assigned to this user (e.g., "HELPER", "ADMIN"). */
     @JsonProperty("role")
     private String role;
+
+    /** Shopping cart associated with this user. */
+    @JsonProperty("shoppingCart")
+    private ShoppingCart shoppingCart;
 
     /**
      * Default no-argument constructor required for JSON deserialization.
@@ -70,6 +84,7 @@ public class User {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.shoppingCart = new ShoppingCart();
     }
 
     /** @return the unique ID of this user */
@@ -101,4 +116,20 @@ public class User {
 
     /** @param role sets the assigned role of this user */
     public void setRole(String role) { this.role = role; }
+
+    /** @return the shopping cart associated with this user */
+    public ShoppingCart getShoppingCart() { return shoppingCart; }
+
+    /** @param shoppingCart sets the shopping cart for this user */
+    public void setShoppingCart(ShoppingCart shoppingCart) { this.shoppingCart = shoppingCart; }
+
+    /** @param item the item to add */
+    public void addToShoppingCart(Need item) {
+        shoppingCart.addItem(item);
+    }
+
+    /** @param item the item to remove */
+    public void removeFromShoppingCart(Need item) {
+        shoppingCart.removeItem(item);
+    }
 }

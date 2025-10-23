@@ -1,0 +1,109 @@
+<!-- ========================================================= -->
+<!-- Subscriptions Component Template -->
+<!-- Displays list of subscriptions and allows adding/deleting. -->
+<!-- ========================================================= -->
+<div style="text-align: center; max-width: 400px; margin: 50px auto;">
+
+  <!-- ========================================================= -->
+  <!-- Header / Title Section -->
+  <!-- ========================================================= -->
+  <section class="subs-header">
+    <div class="title-wrap">
+      <h1>Subscriptions</h1>
+      <p class="subtitle">Create and manage internet plans</p>
+    </div>
+
+    <!-- Meta summary: shows total count -->
+    <div class="meta">
+      <div class="pill">
+        <span class="dot"></span>
+        <!-- Use safe navigation (?.) to handle null; fallback to 0 -->
+        <span>{{ subscriptions?.length || 0 }} total</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- Add Subscription Input / Actions -->
+  <!-- ========================================================= -->
+  <div class="actions">
+    <!-- Accessibility: visually hidden label for screen readers -->
+    <label for="new-subscription" class="visually-hidden">Subscription name</label>
+
+    <!-- Two-way binding to component.draftName -->
+    <!-- (ngModelChange) triggers persistence via ProgressService -->
+    <input
+      id="new-subscription"
+      placeholder="Add subscription..."
+      [(ngModel)]="draftName"
+      (ngModelChange)="onDraftChange($event)"
+    />
+
+    <!-- Add button -->
+    <!-- Calls component.add() and clears input afterward -->
+    <button
+      type="button"
+      class="add-button"
+      (click)="add(draftName); draftName=''">
+      + Add
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Empty State -->
+  <!-- ========================================================= -->
+  <!-- Shown when no subscriptions exist -->
+  <div class="empty" *ngIf="!subscriptions || subscriptions.length === 0">
+    <div class="empty-card">
+      <div class="empty-icon">📦</div>
+      <h3>No subscriptions yet</h3>
+      <p>Start by creating your first subscription using the field above.</p>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Subscriptions Grid -->
+  <!-- ========================================================= -->
+  <!-- Renders when the array is non-empty -->
+  <!-- Each <li> represents one Subscription -->
+  <ul class="subscriptions" *ngIf="subscriptions && subscriptions.length">
+    <li *ngFor="let s of subscriptions">
+      <!--
+        Router link navigates to a detail view.
+        The route matches e.g. /detail/:id configured in your router.
+      -->
+      <a [routerLink]="['/detail', s.id]" class="card">
+        <div class="card-top">
+          <!-- Show ID as badge -->
+          <span class="badge">{{ s.id }}</span>
+          <span class="chev">→</span>
+        </div>
+
+        <!-- Subscription name -->
+        <div class="card-title">{{ s.name }}</div>
+
+        <!-- Small call-to-action text -->
+        <div class="card-meta">Open details</div>
+
+        <!-- Decorative shimmer / shine overlay -->
+        <span class="shine" aria-hidden="true"></span>
+      </a>
+
+      <!-- Delete button for each item -->
+      <!-- Calls delete(s) from component -->
+      <button
+        type="button"
+        class="delete"
+        title="Delete subscription"
+        (click)="delete(s)">
+        ✕
+      </button>
+    </li>
+  </ul>
+
+  <!-- ========================================================= -->
+  <!-- Back Navigation -->
+  <!-- ========================================================= -->
+  <!-- Uses component.goBack(), which calls Angular's Location.back() -->
+  <button type="button" (click)="goBack()">Go back</button>
+</div>

@@ -1,20 +1,20 @@
 // Core Angular imports
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
-import { ProgressService } from './progress.service';
+import { ProgressService } from './services/progress.service';
 
 
 // Import app components (so they can be used in the root template if needed)
-import { SubscriptionsComponent } from './subscriptions/subscriptions.component';
+import { SubscriptionsComponent } from './subscriptions_component/subscriptions/subscriptions.component';
 import { MessagesComponent } from './messages/messages.component';
-import { SubscriptionDetailComponent } from './subscriptions-detail/subscriptions-detail.component';
+import { SubscriptionDetailComponent } from './subscriptions_component/subscriptions-detail/subscriptions-detail.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { SubscriptionSearchComponent } from './subscriptions-search/subscriptions-search.component';
+import { SubscriptionSearchComponent } from './subscriptions_component/subscriptions-search/subscriptions-search.component';
 import { HomepageComponent } from './homepage/homepage.component';
 
-import { NeedsComponent } from './needs/needs.component';
-import { NeedsSearchComponent } from './needs-search/needs-search.component';
-import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
+import { NeedsComponent } from './needs_components/needs/needs.component';
+import { NeedsSearchComponent } from './needs_components/needs-search/needs-search.component';
+import { NeedsDetailComponent } from './needs_components/needs-detail/needs-detail.component';
 
 
 @Component({

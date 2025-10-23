@@ -10,7 +10,8 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.logging.Logger;
-
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Need;
 /**
  * File-based implementation of {@link UserDAO} for managing {@link User} entities.
  * <p>
@@ -27,6 +28,13 @@ import java.util.logging.Logger;
  * The file is a JSON array of {@link User} objects stored at
  * {@code data/users.json} by default.
  */
+
+ /**
+  * The UserApiFileDAO class provides a file-based implementation of the UserDAO interface,
+  * managing User entities with persistent storage in a JSON file.
+  * @author kf5601
+  * @author qth9368
+  */
 @Component
 public class UserApiFileDAO implements UserDAO {
     /** Logger for this class. */
@@ -241,6 +249,76 @@ public class UserApiFileDAO implements UserDAO {
         users.put(user.getId(), user);
         save();
         return user;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Retrieves the shopping cart for the specified user.
+     * </p>
+     *
+     * @param id the user ID
+     * @return the user's shopping cart, or {@code null} if not found
+     * @throws IOException if an error occurs during retrieval
+     */
+    @Override
+    public ShoppingCart getUserShoppingCart(String id) throws IOException {
+        User user = getUser(id);
+        return user != null ? user.getShoppingCart() : null;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>set user shopping cart</p>
+     * @param id
+     * @return ShoppingCart
+     */
+    @Override
+    public void setUserShoppingCart(String id, ShoppingCart shoppingCart) throws IOException {
+        User user = getUser(id);
+        if (user != null) {
+            user.setShoppingCart(shoppingCart);
+            users.put(user.getId(), user);
+            save();
+        }
+    }
+
+
+    /**
+     * {@inheritDoc}
+     * <p>add to user shopping cart</p>
+     * @param id
+     * @return void
+     */
+    @Override
+    public void addToUserShoppingCart(String id, Need item) throws IOException {
+        User user = getUser(id);
+        if (user != null) {
+            ShoppingCart cart = user.getShoppingCart();
+            cart.addItem(item);
+            user.setShoppingCart(cart);
+            users.put(user.getId(), user);
+            save();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>remove from user shopping cart</p>
+     * @param id
+     * @param item
+     * @return void
+     */
+    @Override
+    public void removeFromUserShoppingCart(String id, Need item) throws IOException {
+        User user = getUser(id);
+        if (user != null) {
+            ShoppingCart cart = user.getShoppingCart();
+            cart.removeItem(item);
+            user.setShoppingCart(cart);
+            users.put(user.getId(), user);
+            save();
+        }
     }
 
     /**

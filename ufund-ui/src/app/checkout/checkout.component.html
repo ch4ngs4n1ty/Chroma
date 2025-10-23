@@ -1,4 +1,68 @@
-<div style="text-align: center; max-width: 400px; margin: 50px auto;">
-    <p>checkout works!</p>
-    <button type="button" (click)="goBack()">Go back</button>
+<div class="checkout">
+  <h2>Checkout</h2>
+
+  <p *ngIf="errorMsg()" class="alert alert-error">{{ errorMsg() }}</p>
+  <p *ngIf="successMsg()" class="alert alert-success">{{ successMsg() }}</p>
+
+  <ng-container *ngIf="cart() as c">
+    <ng-container *ngIf="(c.itemsInShoppingCart?.length ?? 0) > 0; else emptyCart">
+      <ul class="cart-list">
+        <li *ngFor="let item of c.itemsInShoppingCart" class="cart-item">
+          <div class="item-main">
+            <div class="item-name">{{ item.name }}</div>
+            <div class="item-meta">
+              Qty: <strong>{{ item.currentQuantity }}</strong>
+              &nbsp;•&nbsp;
+              Cost: <strong>{{ item.cost | currency }}</strong>
+            </div>
+          </div>
+          <div class="item-total">
+            {{ (item.cost * (item.currentQuantity || 0)) | currency }}
+          </div>
+          <div class="item-actions">
+            <button
+              type="button"
+              (click)="removeItem(item.name)"
+              [disabled]="isRemoving(item.name)"
+              [attr.aria-label]="'Remove ' + item.name + ' from cart'">
+              {{ isRemoving(item.name) ? 'Removing…' : 'Remove' }}
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <div class="totals-card">
+        <div class="totals-row">
+          <div class="totals-label">Total items</div>
+          <div class="totals-value">{{ itemCount() }}</div>
+        </div>
+        <div class="totals-row grand">
+          <div class="totals-label">Order total</div>
+          <div class="totals-value">{{ total() | currency }}</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button
+          type="button"
+          (click)="confirmCheckout()
+        "
+          [disabled]="checkoutLoading() || itemCount() === 0">
+          {{ checkoutLoading() ? 'Processing…' : 'Confirm Checkout' }}
+        </button>
+
+
+        <button type="button"(click)="goBack()">
+          Go back
+        </button>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #emptyCart>
+    <div class="empty">
+      <p>Your cart is empty.</p>
+      <button type="button"  (click)="goBack()">Go back</button>
+    </div>
+  </ng-template>
 </div>

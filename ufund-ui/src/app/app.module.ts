@@ -8,9 +8,9 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from "./app.component";
 import { MessagesComponent } from "./messages/messages.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
-import { SubscriptionDetailComponent } from "./subscriptions-detail/subscriptions-detail.component";
-import { SubscriptionsComponent } from "./subscriptions/subscriptions.component";
-import { SubscriptionSearchComponent } from "./subscriptions-search/subscriptions-search.component";
+import { SubscriptionDetailComponent } from "./subscriptions_component/subscriptions-detail/subscriptions-detail.component";
+import { SubscriptionsComponent } from "./subscriptions_component/subscriptions/subscriptions.component";
+import { SubscriptionSearchComponent } from "./subscriptions_component/subscriptions-search/subscriptions-search.component";
 import { HomepageComponent } from "./homepage/homepage.component";
 
 
@@ -31,7 +31,7 @@ import { HomepageComponent } from "./homepage/homepage.component";
         SubscriptionDetailComponent,
         SubscriptionsComponent,
         SubscriptionSearchComponent,
-        HomepageComponent
+        HomepageComponent,
         BrowserModule,              // required for running app in browser
         FormsModule,                // for template-driven forms
         AppRoutingModule,           // routing setup
