@@ -3,7 +3,9 @@
   <input #searchBox id="search-box" placeholder="Search needs..." (input)="search(searchBox.value)" />
   <ul class="search-result">
     <li *ngFor="let n of needs$ | async">
-      <a [routerLink]="['/need', n.id]">{{ n.name }}</a>
+      <a [routerLink]="['/need', n.name]">
+        {{ n.name }} — {{ n.currentQuantity }}/{{ n.requiredQuantity }}
+      </a>
     </li>
   </ul>
 </div>

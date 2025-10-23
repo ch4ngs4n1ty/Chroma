@@ -2,10 +2,17 @@ import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
-import { Need } from '../needs';              // interface from need.ts / needs.ts
 import { NeedsService } from '../needs.service';
 import { RouterModule } from '@angular/router';
 import { ProgressService } from '../progress.service';
+
+export type Need = {
+  name: string;
+  cost: number;
+  currentQuantity: number;
+  requiredQuantity: number;
+  type: string;
+};
 
 @Component({
   selector: 'app-needs-search',
@@ -28,16 +35,16 @@ export class NeedsSearchComponent implements OnInit {
   ngOnInit(): void {
     // restore previous term if any, and kick off a search
     const snap = this.progress.load();
-    const term = snap?.features?.needs?.searchTerm;
+    const term = snap?.features?.needs?.searchTerm as string | undefined;
     if (term) setTimeout(() => this.search(term), 0);
 
     this.needs$ = this.searchTerms.pipe(
       debounceTime(300),
       distinctUntilChanged(),
       switchMap((t: string) => {
-        this.progress.upsertFeature('needs', { searchTerm: t }); // persist on every query
+        this.progress.upsertFeature('needs', { searchTerm: t });
         return this.needsService.searchNeeds(t);
-      }),
+      })
     );
   }
 }

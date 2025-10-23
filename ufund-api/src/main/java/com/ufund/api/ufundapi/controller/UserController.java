@@ -1,6 +1,6 @@
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.model.User;
+import com.ufund.api.ufundapi.model.Users;
 import com.ufund.api.ufundapi.persistence.UserDAO;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -69,7 +69,7 @@ public class UserController {
      * @return HTTP 200 with a list of users, or 500 on server error
      */
     @GetMapping("")
-    public ResponseEntity<User[]> list() {
+    public ResponseEntity<Users[]> list() {
         try {
             return new ResponseEntity<>(userDao.getUsers(), HttpStatus.OK);
         } catch (IOException e) {
@@ -85,9 +85,9 @@ public class UserController {
      * @return HTTP 200 with the user if found, 404 if not found, or 500 on error
      */
     @GetMapping("/{id}")
-    public ResponseEntity<User> get(@PathVariable String id) {
+    public ResponseEntity<Users> get(@PathVariable String id) {
         try {
-            User u = userDao.getUser(id);
+            Users u = userDao.getUser(id);
             if (u == null)
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             return new ResponseEntity<>(u, HttpStatus.OK);
@@ -104,7 +104,7 @@ public class UserController {
      * @return HTTP 200 with matching users, or 500 on server error
      */
     @GetMapping("/search")
-    public ResponseEntity<User[]> search(@RequestParam(name = "q", required = false) String q) {
+    public ResponseEntity<Users[]> search(@RequestParam(name = "q", required = false) String q) {
         try {
             return new ResponseEntity<>(userDao.searchUsers(q), HttpStatus.OK);
         } catch (Exception e) {
@@ -120,7 +120,7 @@ public class UserController {
      * @return HTTP 201 with the created user, 409 on conflict, or 500 on error
      */
     @PostMapping("")
-    public ResponseEntity<?> create(@RequestBody User user) {
+    public ResponseEntity<?> create(@RequestBody Users user) {
         try {
             // Normalize and validate input
             String username = user.getUsername() == null ? "" : user.getUsername().trim();
@@ -132,7 +132,7 @@ public class UserController {
             }
 
             // Uniqueness validation
-            for (User existing : userDao.getUsers()) {
+            for (Users existing : userDao.getUsers()) {
                 if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(username)) {
                     return conflict("Username is already taken.");
                 }
@@ -144,7 +144,7 @@ public class UserController {
             // Proceed with creation
             user.setUsername(username);
             user.setEmail(email);
-            User created = userDao.createUser(user);
+            Users created = userDao.createUser(user);
             return new ResponseEntity<>(created, HttpStatus.CREATED);
 
         } catch (IOException e) {
@@ -167,7 +167,7 @@ public class UserController {
     @PatchMapping("/{id}")
     public ResponseEntity<?> patch(@PathVariable String id, @RequestBody Map<String, Object> patch) {
         try {
-            User current = userDao.getUser(id);
+            Users current = userDao.getUser(id);
             if (current == null)
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 
@@ -185,7 +185,7 @@ public class UserController {
             }
 
             // Uniqueness validation
-            for (User existing : userDao.getUsers()) {
+            for (Users existing : userDao.getUsers()) {
                 if (existing.getId() == null || existing.getId().equals(id)) continue;
                 if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(newUsername)) {
                     return conflict("Username is already taken.");
@@ -205,7 +205,7 @@ public class UserController {
             if (patch.containsKey("role"))
                 current.setRole(String.valueOf(patch.get("role")));
 
-            User updated = userDao.updateUser(current);
+            Users updated = userDao.updateUser(current);
             return new ResponseEntity<>(updated, HttpStatus.OK);
 
         } catch (IOException e) {
@@ -222,7 +222,7 @@ public class UserController {
      * @return HTTP 200 with updated user, 404 if not found, 409 on conflict, or 500 on error
      */
     @PutMapping("/{id}")
-    public ResponseEntity<?> put(@PathVariable String id, @RequestBody User user) {
+    public ResponseEntity<?> put(@PathVariable String id, @RequestBody Users user) {
         try {
             // Reserved username
             if (user.getUsername() != null && "admin".equalsIgnoreCase(user.getUsername().trim())) {
@@ -233,7 +233,7 @@ public class UserController {
             String targetUsername = user.getUsername() == null ? "" : user.getUsername().trim();
             String targetEmail = user.getEmail() == null ? "" : user.getEmail().trim();
 
-            for (User existing : userDao.getUsers()) {
+            for (Users existing : userDao.getUsers()) {
                 if (existing.getId() == null || existing.getId().equals(id)) continue;
                 if (existing.getUsername() != null && existing.getUsername().equalsIgnoreCase(targetUsername)) {
                     return conflict("Username is already taken.");
@@ -247,7 +247,7 @@ public class UserController {
             user.setUsername(targetUsername);
             user.setEmail(targetEmail);
 
-            User updated = userDao.updateUser(user);
+            Users updated = userDao.updateUser(user);
             if (updated == null)
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             return new ResponseEntity<>(updated, HttpStatus.OK);

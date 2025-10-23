@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { NeedsService } from '../needs.service';
-import type { Need } from '../needs';
+import type { Need } from '../needs'; 
 
 /**
  * NeedsDetailComponent
@@ -21,34 +21,32 @@ import type { Need } from '../needs';
   styleUrls: ['./needs-detail.component.css']
 })
 export class NeedsDetailComponent {
-  need: Need | undefined; // holds the currently selected Need
+  need: Need | undefined;
 
   constructor(
-    private route: ActivatedRoute, // grabs route parameters (id)
-    private needsService: NeedsService, // service for fetching/updating needs
-    private location: Location // Angular Location service for navigation
+    private route: ActivatedRoute,
+    private needsService: NeedsService,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
-    this.getNeed(); // load Need when component initializes
+    this.getNeed();
   }
 
   /**
-   * Retrieve Need by ID from route params and set to local state.
+   * Retrieve Need by NAME from route params and set to local state.
    */
   private getNeed(): void {
-    const id = this.route.snapshot.paramMap.get('id')!; // ! asserts non-null
-    this.needsService.getNeed(id).subscribe(n => (this.need = n)); // async call
+    const name = this.route.snapshot.paramMap.get('name')!; // route uses :name
+    this.needsService.getNeed(name).subscribe(n => (this.need = n || undefined));
   }
 
   goBack(): void {
-    this.location.back(); // navigate back in history
+    this.location.back();
   }
 
   save(): void {
-    // Only save if the Need is defined
     if (this.need) {
-      // updateNeed returns Observable, subscribe to trigger and go back
       this.needsService.updateNeed(this.need).subscribe(() => this.goBack());
     }
   }

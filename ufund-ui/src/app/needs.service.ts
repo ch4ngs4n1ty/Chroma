@@ -7,16 +7,16 @@ import { Need } from './needs';
 
 @Injectable({ providedIn: 'root' })
 export class NeedsService {
-  // Match backend controller path
+  // Matches Spring controller base path
   private needsUrl = 'http://localhost:8080/needs';
 
-  httpOptions = {
+  private httpOptions = {
     headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
   };
 
   constructor(private http: HttpClient, private messageService: MessageService) {}
 
-  /** GET: all needs */
+  /** GET: fetch all needs */
   getNeeds(): Observable<Need[]> {
     return this.http.get<Need[]>(this.needsUrl).pipe(
       tap(_ => this.log('fetched needs')),
@@ -24,19 +24,19 @@ export class NeedsService {
     );
   }
 
-  /** GET: single need by id */
-  getNeed(id: string): Observable<Need> {
-    const url = `${this.needsUrl}/${id}`;
+  /** GET: fetch a single need by name */
+  getNeed(name: string): Observable<Need> {
+    const url = `${this.needsUrl}/${encodeURIComponent(name)}`;
     return this.http.get<Need>(url).pipe(
-      tap(_ => this.log(`fetched need id=${id}`)),
-      catchError(this.handleError<Need>(`getNeed id=${id}` as any))
+      tap(_ => this.log(`fetched need name=${name}`)),
+      catchError(this.handleError<Need>(`getNeed name=${name}` as any))
     );
   }
 
-  /** PUT: update a need */
+  /** PUT: update an existing need */
   updateNeed(need: Need): Observable<any> {
     return this.http.put(this.needsUrl, need, this.httpOptions).pipe(
-      tap(_ => this.log(`updated need id=${need.id}`)),
+      tap(_ => this.log(`updated need name=${need.name}`)),
       catchError(this.handleError<any>('updateNeed'))
     );
   }
@@ -44,34 +44,35 @@ export class NeedsService {
   /** POST: create a new need */
   addNeed(need: Need): Observable<Need> {
     return this.http.post<Need>(this.needsUrl, need, this.httpOptions).pipe(
-      tap((n: Need) => this.log(`added need w/ id=${n.id}`)),
+      tap((n: Need) => this.log(`added need name=${n.name}`)),
       catchError(this.handleError<Need>('addNeed'))
     );
   }
 
-  /** DELETE: remove a need by id */
-  deleteNeed(id: string): Observable<Need> {
-    const url = `${this.needsUrl}/${id}`;
+  /** DELETE: remove a need by name */
+  deleteNeed(name: string): Observable<Need> {
+    const url = `${this.needsUrl}/${encodeURIComponent(name)}`;
     return this.http.delete<Need>(url, this.httpOptions).pipe(
-      tap(_ => this.log(`deleted need id=${id}`)),
+      tap(_ => this.log(`deleted need name=${name}`)),
       catchError(this.handleError<Need>('deleteNeed'))
     );
   }
 
-  /** GET: search needs by name (e.g., /needs?name=hotspot) */
+  /** GET: search needs by substring of name */
   searchNeeds(term: string): Observable<Need[]> {
     if (!term.trim()) return of([]);
-    return this.http.get<Need[]>(
-      `${this.needsUrl}?name=${encodeURIComponent(term)}`
-    ).pipe(
-      tap(list => list.length
-        ? this.log(`found needs matching "${term}"`)
-        : this.log(`no needs matching "${term}"`)),
+    const url = `${this.needsUrl}?name=${encodeURIComponent(term)}`;
+    return this.http.get<Need[]>(url).pipe(
+      tap(list =>
+        list.length
+          ? this.log(`found needs matching "${term}"`)
+          : this.log(`no needs matching "${term}"`)
+      ),
       catchError(this.handleError<Need[]>('searchNeeds', []))
     );
   }
 
-  /** Shared error handler (same pattern as SubscriptionService) */
+  /** Shared error handler */
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
       console.error(error);

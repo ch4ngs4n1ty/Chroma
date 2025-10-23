@@ -1,15 +1,22 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NeedsService } from '../needs.service';
 import { ProgressService } from '../progress.service';
-import type { Need } from '../needs';
+
+export type Need = {
+  name: string;
+  cost: number;
+  currentQuantity: number;
+  requiredQuantity: number;
+  type: string;
+};
 
 @Component({
   selector: 'app-needs',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, CurrencyPipe],
   templateUrl: './needs.component.html',
   styleUrls: ['./needs.component.css']
 })
@@ -24,47 +31,61 @@ export class NeedsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Restore tiny UI state
+    // Restore tiny UI state from ProgressService
     const snap = this.progress.load();
-    const feat = snap?.features?.needs;
+    const feat = snap?.features?.needs as {
+      draftName?: string;
+      selectedId?: string; // we’ll store the Need.name here
+      searchTerm?: string;
+      lastFromDashboardId?: string;
+    } | undefined;
+
     if (feat?.draftName) this.draftName = feat.draftName;
     if (feat?.selectedId) {
-      this.needsService.getNeed(feat.selectedId).subscribe(n => this.selected = n);
+      this.needsService.getNeed(feat.selectedId).subscribe(n => (this.selected = n || undefined));
     }
-
     this.getNeeds();
   }
 
   getNeeds(): void {
-    this.needsService.getNeeds().subscribe(list => this.needs = list);
+    this.needsService.getNeeds().subscribe(list => (this.needs = list || []));
   }
 
   onDraftChange(val: string) {
     this.draftName = val;
-    this.progress.upsertFeature('needs', { draftName: this.draftName, selectedId: this.selected?.id });
+    this.progress.upsertFeature('needs', { draftName: this.draftName, selectedId: this.selected?.name });
   }
 
   onSelect(n: Need) {
     this.selected = n;
-    this.progress.upsertFeature('needs', { draftName: this.draftName, selectedId: n.id });
+    this.progress.upsertFeature('needs', { draftName: this.draftName, selectedId: n.name });
   }
 
   add(name: string) {
     const trimmed = (name || '').trim();
     if (!trimmed) return;
 
-    const payload: Need = { id: '', name: trimmed, type: 'hardware', cost_usd: 0, quantity: 1 };
+    const payload: Need = {
+      name: trimmed,
+      type: 'hardware',
+      cost: 0,
+      currentQuantity: 0,
+      requiredQuantity: 1
+    };
+
     this.needsService.addNeed(payload).subscribe(n => {
-      this.needs.push(n);
-      this.draftName = '';
-      this.progress.upsertFeature('needs', { draftName: '', selectedId: this.selected?.id });
+      if (n) {
+        this.needs.push(n);
+        this.draftName = '';
+        this.progress.upsertFeature('needs', { draftName: '', selectedId: this.selected?.name });
+      }
     });
   }
 
   delete(n: Need) {
     this.needs = this.needs.filter(x => x !== n);
-    this.needsService.deleteNeed(n.id).subscribe();
-    if (this.selected?.id === n.id) this.selected = undefined;
-    this.progress.upsertFeature('needs', { draftName: this.draftName, selectedId: this.selected?.id });
+    this.needsService.deleteNeed(n.name).subscribe();
+    if (this.selected?.name === n.name) this.selected = undefined;
+    this.progress.upsertFeature('needs', { draftName: this.draftName, selectedId: this.selected?.name });
   }
 }
