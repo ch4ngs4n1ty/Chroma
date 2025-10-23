@@ -32,36 +32,6 @@
   "password" : "123",
   "role" : "HELPER",
   "shoppingCart" : {
-    "itemsInShoppingCart" : [ {
-      "name" : "Wi-Fi Router",
-      "cost" : 0.0,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Network Switch (24-Port)",
-      "cost" : 0.0,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Ethernet Cable (100ft Cat6)",
-      "cost" : 0.0,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Backup Power Supply (UPS)",
-      "cost" : 0.0,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    }, {
-      "name" : "Backup Power Supply (UPS)",
-      "cost" : 0.0,
-      "currentQuantity" : 1,
-      "requiredQuantity" : 0,
-      "type" : null
-    } ]
+    "itemsInShoppingCart" : [ ]
   }
 } ]
