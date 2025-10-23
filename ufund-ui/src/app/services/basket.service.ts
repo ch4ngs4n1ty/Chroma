@@ -10,7 +10,7 @@ export class BasketService {
   private http = inject(HttpClient);
 
   // If you don't have environment.apiUrl, replace with 'http://localhost:8080'
-  private readonly baseUrl = `$http://localhost:8080/users`;
+  private readonly baseUrl = `http://localhost:8080/users`;
 
   /** GET /users/{userId}/cart */
   getCart(userId: string): Observable<ShoppingCart> {

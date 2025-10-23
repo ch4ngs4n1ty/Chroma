@@ -93,4 +93,8 @@ export class CheckoutComponent {
       finalize(() => this.loading.set(false))
     ).subscribe();
   }
+
+  goBack(): void {
+    this.location.back();
+  }
 }
