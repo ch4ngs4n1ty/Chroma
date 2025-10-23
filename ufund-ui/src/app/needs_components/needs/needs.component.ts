@@ -1,17 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NeedsService } from '../../services/needs.service';
 import { ProgressService } from '../../progress.service';
-
-export type Need = {
-  name: string;
-  cost: number;
-  currentQuantity: number;
-  requiredQuantity: number;
-  type: string;
-};
+import { AuthService } from '../../services/auth.service';
+import { Need } from '../../models/needs';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-needs',
@@ -24,10 +19,13 @@ export class NeedsComponent implements OnInit {
   needs: Need[] = [];
   selected?: Need;
   draftName = '';
+  private auth = inject(AuthService)
+
+  isAdmin$: Observable<boolean> = this.auth.isManager$;
 
   constructor(
     private needsService: NeedsService,
-    private progress: ProgressService
+    private progress: ProgressService,
   ) {}
 
   ngOnInit(): void {
@@ -35,7 +33,7 @@ export class NeedsComponent implements OnInit {
     const snap = this.progress.load();
     const feat = snap?.features?.needs as {
       draftName?: string;
-      selectedId?: string; // we’ll store the Need.name here
+      selectedId?: string;
       searchTerm?: string;
       lastFromDashboardId?: string;
     } | undefined;

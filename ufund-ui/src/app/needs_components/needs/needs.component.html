@@ -1,26 +1,44 @@
-<!-- Input row -->
-<div class="toolbar">
-  <input
-    id="new-need"
-    placeholder="Add a new need…"
-    [(ngModel)]="draftName"
-    (ngModelChange)="onDraftChange($event)" />
-  <button type="button" (click)="add(draftName)" [disabled]="!draftName?.trim()">Add</button>
+<div style="max-width: 900px; margin: 30px auto;">
+  <h2 class="text-2xl font-semibold mb-3">Needs</h2>
+
+  <!-- Admin-only: quick add -->
+  <div *ngIf="isAdmin$ | async" class="mb-4 flex gap-2 items-center">
+    <input
+      type="text"
+      [ngModel]="draftName"
+      (ngModelChange)="onDraftChange($event)"
+      placeholder="New need name…"
+      class="border rounded px-2 py-1 w-72"
+    />
+    <button class="px-3 py-1 rounded bg-blue-600 text-white" (click)="add(draftName)">
+      Add
+    </button>
+  </div>
+
+  <table class="w-full border">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2 text-left">Name</th>
+        <th class="p-2 text-right">Cost</th>
+        <th class="p-2 text-right">Current</th>
+        <th class="p-2 text-right">Required</th>
+        <th class="p-2 text-left">Type</th>
+        <th class="p-2 text-right" *ngIf="isAdmin$ | async">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let n of needs" class="border-t">
+        <td class="p-2">
+          <a [routerLink]="['/needs', n.name]" class="text-blue-600 underline">{{ n.name }}</a>
+        </td>
+        <td class="p-2 text-right">{{ n.cost | currency }}</td>
+        <td class="p-2 text-right">{{ n.currentQuantity }}</td>
+        <td class="p-2 text-right">{{ n.requiredQuantity }}</td>
+        <td class="p-2">{{ n.type }}</td>
+        <td class="p-2 text-right" *ngIf="isAdmin$ | async">
+          <button class="px-2 py-1 rounded bg-red-600 text-white" (click)="delete(n)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </div>
-
-<!-- Grid -->
-<ul class="needs" *ngIf="needs && needs.length">
-  <li *ngFor="let n of needs">
-    <a [routerLink]="['/need', n.name]" class="card" (click)="onSelect(n)">
-      <div class="title">{{ n.name }}</div>
-      <div class="meta">
-        <span><strong>Type:</strong> {{ n.type }}</span>
-        <span><strong>Cost:</strong> {{ n.cost | currency:'USD' }}</span>
-        <span><strong>Progress:</strong> {{ n.currentQuantity }} / {{ n.requiredQuantity }}</span>
-      </div>
-    </a>
-    <button class="delete" title="Delete need" (click)="delete(n)">✕</button>
-  </li>
-</ul>
-
-<p *ngIf="needs && !needs.length" class="empty">No needs yet — add one above.</p>

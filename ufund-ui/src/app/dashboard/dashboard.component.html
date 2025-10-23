@@ -5,7 +5,7 @@
   <!-- Loop through needs and make them clickable -->
   <div class="needs-menu">
     <!-- routerLink = navigate to detail page -->
-    <a *ngFor="let n of needs" [routerLink]="['/need', n.name]">
+    <a *ngFor="let n of needs" [routerLink]="['/needs', toSlug(n.name)]">
       {{ n.name }}
     </a>
   </div>

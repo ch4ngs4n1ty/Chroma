@@ -10,6 +10,8 @@ import { NeedsDetailComponent } from './needs_components/needs-detail/needs-deta
 import { LoginComponent } from './auth_components/login/login.component';
 import { RegisterComponent } from './auth_components/register/register.component';
 import { CheckoutComponent } from './checkout/checkout.component';
+import { NeedsComponent } from './needs_components/needs/needs.component';
+import { roleGuard } from './role.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -22,7 +24,16 @@ export const routes: Routes = [
   { path: 'detail/:id', component: SubscriptionDetailComponent },
 
   // Needs
-  { path: 'need/:id', component: NeedsDetailComponent },
+  { path: 'needs', component: NeedsComponent },
+  { path: 'needs/:name', component: NeedsDetailComponent },
+  {
+    path: 'manage/needs',
+    component: NeedsComponent,
+    canActivate: [roleGuard],
+    data: { role: 'admin' } // requires Role = 'admin'
+  },
+  { path: 'need/:name', redirectTo: 'needs/:name', pathMatch: 'full' },
+  { path: 'need/:slug', redirectTo: 'needs/:slug', pathMatch: 'full' },
 
   // register / login
   { path: 'register', component: RegisterComponent},

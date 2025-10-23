@@ -1,4 +1,3 @@
-// src/app/services/basket.service.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -8,58 +7,77 @@ import { Need } from '../models/needs';
 @Injectable({ providedIn: 'root' })
 export class BasketService {
   private http = inject(HttpClient);
-
-  // If you don't have environment.apiUrl, replace with 'http://localhost:8080'
   private readonly baseUrl = `http://localhost:8080/users`;
 
-  /** GET /users/{userId}/cart */
-  getCart(userId: string): Observable<ShoppingCart> {
-    return this.http.get<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(userId)}/cart`);
+  /** GET /users/{id}/cart */
+  getCart(userId: string | number): Observable<ShoppingCart> {
+    return this.http.get<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(String(userId))}/cart`);
   }
 
-  /** POST /users/{userId}/cart/add */
-  addNeed(userId: string, need: Need | string): Observable<ShoppingCart> {
+  /** PUT /users/{id}/cart  (replace entire cart) */
+  setCart(userId: string | number, cart: ShoppingCart): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${encodeURIComponent(String(userId))}/cart`, cart);
+  }
+
+  /** POST /users/{id}/cart/items (add one item) */
+  addNeed(userId: string | number, need: Need | string): Observable<void> {
     const body: Partial<Need> = typeof need === 'string' ? needPayload(need) : need;
-    return this.http.post<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(userId)}/cart/add`, body);
+    return this.http.post<void>(`${this.baseUrl}/${encodeURIComponent(String(userId))}/cart/items`, body);
   }
 
-  /** POST /users/{userId}/cart/remove */
-  removeNeed(userId: string, need: Need | string): Observable<ShoppingCart> {
+  /** DELETE /users/{id}/cart/items (remove one item) — DELETE with body */
+  removeNeed(userId: string | number, need: Need | string): Observable<void> {
     const body: Partial<Need> = typeof need === 'string' ? { name: need } : { name: need.name };
-    return this.http.post<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(userId)}/cart/remove`, body);
+    return this.http.request<void>('DELETE', `${this.baseUrl}/${encodeURIComponent(String(userId))}/cart/items`, { body });
   }
 
-  /** PUT /users/{userId}/cart/increment */
-  increment(userId: string, need: Need | string): Observable<ShoppingCart> {
-    const body: Partial<Need> = typeof need === 'string'
-      ? { name: need, currentQuantity: 1 }
-      : { name: need.name, currentQuantity: 1 };
-    return this.http.put<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(userId)}/cart/increment`, body);
-  }
+  /* Convenience helpers that emulate increment/decrement by PUT-ing a new cart */
 
-  /** PUT /users/{userId}/cart/decrement */
-  decrement(userId: string, need: Need | string): Observable<ShoppingCart> {
-    const body: Partial<Need> = typeof need === 'string'
-      ? { name: need, currentQuantity: 1 }
-      : { name: need.name, currentQuantity: 1 };
-    return this.http.put<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(userId)}/cart/decrement`, body);
-  }
-
-  /** POST /users/{userId}/cart/checkout */
-  checkout(userId: string): Observable<ShoppingCart> {
-    return this.http.post<ShoppingCart>(`${this.baseUrl}/${encodeURIComponent(userId)}/cart/checkout`, {});
-  }
-
-  /** Helpers */
-  getItemCount(userId: string): Observable<number> {
+  increment(userId: string | number, needName: string): Observable<ShoppingCart> {
     return this.getCart(userId).pipe(
-      map(cart => cart.itemsInShoppingCart?.reduce((s, n) => s + (n.currentQuantity ?? 0), 0) ?? 0)
+      map(cart => {
+        const items = cart.itemsInShoppingCart ?? [];
+        const idx = items.findIndex(n => n.name === needName);
+        if (idx >= 0) items[idx] = { ...items[idx], currentQuantity: (items[idx].currentQuantity ?? 0) + 1 };
+        return { itemsInShoppingCart: items };
+      }),
+      // write back
+      // Note: fire-and-forget; chain another getCart() if you want the fresh value
+      // but returning the local mutated copy keeps the UI snappy
+      // You can switch to switchMap(() => this.getCart(userId)) if you prefer re-fetch
+      (updated$: any) => updated$.pipe(
+        // @ts-ignore
+        switchMap((updated: ShoppingCart) => this.setCart(userId, updated).pipe(map(() => updated)))
+      )
     );
   }
 
-  getTotal(userId: string): Observable<number> {
+  decrement(userId: string | number, needName: string): Observable<ShoppingCart> {
     return this.getCart(userId).pipe(
-      map(cart => cart.itemsInShoppingCart?.reduce((s, n) => s + (n.cost * (n.currentQuantity ?? 0)), 0) ?? 0)
+      map(cart => {
+        let items = cart.itemsInShoppingCart ?? [];
+        const idx = items.findIndex(n => n.name === needName);
+        if (idx >= 0) {
+          const nextQty = (items[idx].currentQuantity ?? 0) - 1;
+          if (nextQty <= 0) {
+            items = items.filter((_, i) => i !== idx);
+          } else {
+            items[idx] = { ...items[idx], currentQuantity: nextQty };
+          }
+        }
+        return { itemsInShoppingCart: items };
+      }),
+      // write back
+      (updated$: any) => updated$.pipe(
+        // @ts-ignore
+        switchMap((updated: ShoppingCart) => this.setCart(userId, updated).pipe(map(() => updated)))
+      )
     );
+  }
+
+  /** “Checkout” isn’t exposed by your controller; emulate by clearing and PUT-ing */
+  checkout(userId: string | number): Observable<void> {
+    const empty: ShoppingCart = { itemsInShoppingCart: [] };
+    return this.setCart(userId, empty);
   }
 }

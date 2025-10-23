@@ -5,14 +5,10 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { NeedsService } from '../../services/needs.service';
-import type { Need } from '../../models/needs'; 
+import { AuthService } from '../../services/auth.service';
+import { Observable } from 'rxjs';
+import { Need } from '../../models/needs';
 
-/**
- * NeedsDetailComponent
- * ---------------------
- * Displays details for a single Need object.
- * Allows editing and saving changes, as well as navigating back.
- */
 @Component({
   selector: 'app-needs-detail',
   standalone: true,
@@ -22,28 +18,44 @@ import type { Need } from '../../models/needs';
 })
 export class NeedsDetailComponent {
   need: Need | undefined;
+  isAdmin$: Observable<boolean>;
 
   constructor(
     private route: ActivatedRoute,
     private needsService: NeedsService,
-    private location: Location
-  ) {}
+    private location: Location,
+    auth: AuthService
+  ) {
+    this.isAdmin$ = auth.isManager$;
+  }
 
   ngOnInit(): void {
-    this.getNeed();
+    const slug = this.route.snapshot.paramMap.get('slug')!;
+    this.resolveBySlug(slug);
+  }
+
+  private toSlug(name: string): string {
+    return name
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
   }
 
   /**
-   * Retrieve Need by NAME from route params and set to local state.
+   * Load all needs, find the one whose slug matches the URL,
+   * then fetch the full object by its canonical name (server API).
    */
-  private getNeed(): void {
-    const name = this.route.snapshot.paramMap.get('name')!; // route uses :name
-    this.needsService.getNeed(name).subscribe(n => (this.need = n || undefined));
+  private resolveBySlug(slug: string): void {
+    this.needsService.getNeeds().subscribe(list => {
+      const match = (list || []).find(n => this.toSlug(n.name) === slug);
+      if (!match) { this.need = undefined; return; }
+      this.needsService.getNeed(match.name).subscribe(n => this.need = n || undefined);
+    });
   }
 
-  goBack(): void {
-    this.location.back();
-  }
+  goBack(): void { this.location.back(); }
 
   save(): void {
     if (this.need) {

@@ -23,6 +23,15 @@ export class DashboardComponent implements OnInit {
     private location: Location
   ) {}
 
+  toSlug(name: string): string {
+    return name
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, 'and')         // optional
+      .replace(/[^a-z0-9]+/g, '-')  // non-alphanum -> hyphen
+      .replace(/^-+|-+$/g, '');     // trim hyphens
+  }
+
   ngOnInit(): void {
     this.getNeeds();
   }

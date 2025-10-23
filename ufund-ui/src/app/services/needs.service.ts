@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -7,14 +7,14 @@ import { Need } from '../models/needs';
 
 @Injectable({ providedIn: 'root' })
 export class NeedsService {
-  // Matches Spring controller base path
+  private http = inject(HttpClient);
   private needsUrl = 'http://localhost:8080/needs';
 
   private httpOptions = {
     headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
   };
 
-  constructor(private http: HttpClient, private messageService: MessageService) {}
+  constructor(private messageService: MessageService) {}
 
   /** GET: fetch all needs */
   getNeeds(): Observable<Need[]> {
