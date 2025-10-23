@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { User } from './user';
+import { User } from './models/user';
 
 /**
  * Service for interacting with the backend User API.

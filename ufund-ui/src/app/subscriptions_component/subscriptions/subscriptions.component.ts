@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { Subscription } from '../subscriptions';
+import { Subscription } from '../../models/subscriptions';
 import { NgFor, NgIf, UpperCasePipe, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SubscriptionDetailComponent } from '../subscriptions-detail/subscriptions-detail.component';
-import { SubscriptionService } from '../subscriptions.service';
-import { MessageService } from '../message.service';
+import { SubscriptionService } from '../../services/subscriptions.service';
+import { MessageService } from '../../message.service';
 import { RouterModule } from '@angular/router';
-import { ProgressService } from '../progress.service';
+import { ProgressService } from '../../progress.service';
 import { Location } from '@angular/common';
 
 @Component({

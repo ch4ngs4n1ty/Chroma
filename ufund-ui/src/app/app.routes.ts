@@ -3,12 +3,12 @@ import { Routes } from '@angular/router';
 
 // Existing components
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { SubscriptionsComponent } from './subscriptions/subscriptions.component';
-import { SubscriptionDetailComponent } from './subscriptions-detail/subscriptions-detail.component';
+import { SubscriptionsComponent } from './subscriptions_component/subscriptions/subscriptions.component';
+import { SubscriptionDetailComponent } from './subscriptions_component/subscriptions-detail/subscriptions-detail.component';
 import { HomepageComponent } from './homepage/homepage.component';
-import { NeedsDetailComponent } from './needs-detail/needs-detail.component';
-import { LoginComponent } from './login/login.component';
-import { RegisterComponent } from './register/register.component';
+import { NeedsDetailComponent } from './needs_components/needs-detail/needs-detail.component';
+import { LoginComponent } from './auth_components/login/login.component';
+import { RegisterComponent } from './auth_components/register/register.component';
 import { CheckoutComponent } from './checkout/checkout.component';
 
 export const routes: Routes = [

@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
-import { Subscription } from '../subscriptions';
-import { SubscriptionService } from '../subscriptions.service';
+import { Subscription } from '../../models/subscriptions';
+import { SubscriptionService } from '../../services/subscriptions.service';
 import { RouterModule } from '@angular/router';
 
 @Component({

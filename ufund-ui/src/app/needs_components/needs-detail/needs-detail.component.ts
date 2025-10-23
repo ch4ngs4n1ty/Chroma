@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Location } from '@angular/common';
 
-import { NeedsService } from '../needs.service';
-import type { Need } from '../needs'; 
+import { NeedsService } from '../../services/needs.service';
+import type { Need } from '../../models/needs'; 
 
 /**
  * NeedsDetailComponent

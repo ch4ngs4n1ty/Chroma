@@ -2,7 +2,7 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, map, tap } from 'rxjs';
-import { User } from './user';
+import { User } from '../models/user';
 import { UserService } from './user.service';
 
 @Injectable({ providedIn: 'root' })

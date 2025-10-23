@@ -5,14 +5,13 @@
   <!-- Loop through needs and make them clickable -->
   <div class="needs-menu">
     <!-- routerLink = navigate to detail page -->
-    <a *ngFor="let n of needs" [routerLink]="['/need', n.id]">
+    <a *ngFor="let n of needs" [routerLink]="['/need', n.name]">
       {{ n.name }}
     </a>
   </div>
 
   <!-- Search bar component for needs -->
   <app-needs-search></app-needs-search>
-
 
   <!-- back button -->
   <button type="button" (click)="goBack()">Go back</button>

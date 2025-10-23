@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { Observable, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
-import { NeedsService } from '../needs.service';
+import { NeedsService } from '../../services/needs.service';
 import { RouterModule } from '@angular/router';
-import { ProgressService } from '../progress.service';
+import { ProgressService } from '../../progress.service';
 
 export type Need = {
   name: string;

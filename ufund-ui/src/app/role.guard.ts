@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService, Role } from './auth.service';
+import { AuthService, Role } from './services/auth.service';
 import { map } from 'rxjs/operators';
 
 /**

@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { NeedsService } from '../needs.service';
-import { ProgressService } from '../progress.service';
+import { NeedsService } from '../../services/needs.service';
+import { ProgressService } from '../../progress.service';
 
 export type Need = {
   name: string;

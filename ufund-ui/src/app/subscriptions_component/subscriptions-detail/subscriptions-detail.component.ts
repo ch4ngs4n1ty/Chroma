@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { Subscription } from '../subscriptions';
+import { Subscription } from '../../models/subscriptions';
 import { NgIf, UpperCasePipe, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { SubscriptionService } from '../subscriptions.service';
+import { SubscriptionService } from '../../services/subscriptions.service';
 import { Location } from '@angular/common';
 
 @Component({

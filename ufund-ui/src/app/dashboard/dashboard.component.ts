@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf, CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { NeedsService } from '../needs.service';
-import type { Need } from '../needs';
-import { NeedsSearchComponent } from '../needs-search/needs-search.component';
+import { NeedsService } from '../services/needs.service';
+import type { Need } from '../models/needs';
+import { NeedsSearchComponent } from '../needs_components/needs-search/needs-search.component';
 import { ProgressService } from '../progress.service';
 import { Location } from '@angular/common';
 
@@ -17,23 +17,25 @@ import { Location } from '@angular/common';
 export class DashboardComponent implements OnInit {
   needs: Need[] = [];
 
-  constructor(private needsService: NeedsService, private progress: ProgressService, private location: Location) {}
+  constructor(
+    private needsService: NeedsService,
+    private progress: ProgressService,
+    private location: Location
+  ) {}
 
   ngOnInit(): void {
     this.getNeeds();
   }
 
   getNeeds(): void {
-    this.needsService.getNeeds().subscribe(list => (this.needs = list));
+    this.needsService.getNeeds().subscribe(list => (this.needs = list || []));
   }
 
   remember(n: Need) {
-    this.progress.upsertFeature('needs', { lastFromDashboardId: n.id });
+    this.progress.upsertFeature('needs', { lastFromDashboardId: n.name });
   }
 
   goBack(): void {
     this.location.back();
   }
 }
-
-
