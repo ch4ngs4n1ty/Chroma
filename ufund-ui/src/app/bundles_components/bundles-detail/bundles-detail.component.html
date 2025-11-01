@@ -1,0 +1,42 @@
+<div *ngIf="bundle as b" class="wrap" style="max-width: 900px; margin: 30px auto;">
+  <h2 class="text-2xl font-semibold mb-3">Edit Bundle</h2>
+
+  <div class="field">
+    <label><strong>ID:</strong></label>
+    <input [(ngModel)]="b.id" readonly />
+  </div>
+
+  <div class="field">
+    <label><strong>Name:</strong></label>
+    <input [(ngModel)]="b.name" />
+  </div>
+
+  <div class="field">
+    <label><strong>Description:</strong></label>
+    <input [(ngModel)]="b.description" />
+  </div>
+
+  <h3 class="text-xl font-semibold mt-4">Needs in Bundle</h3>
+  <div class="grid grid-cols-2 gap-2 mt-2">
+    <label *ngFor="let n of allNeeds" class="flex items-center gap-2">
+      <input
+        type="checkbox"
+        [checked]="b.needNames?.includes(n.name)"
+        (change)="toggleNeed(n)"
+      />
+      <span>{{ n.name }}</span>
+    </label>
+  </div>
+
+  <div class="actions mt-4">
+    <button type="button" (click)="goBack()">Go back</button>
+    <button type="button" class="btn success" (click)="save()" *ngIf="isAdmin$ | async">Save</button>
+  </div>
+</div>
+
+<div *ngIf="!bundle" class="wrap empty">
+  <h3>Bundle not found</h3>
+  <p>The requested bundle could not be located.</p>
+  <button (click)="goBack()">Go back</button>
+</div>
+

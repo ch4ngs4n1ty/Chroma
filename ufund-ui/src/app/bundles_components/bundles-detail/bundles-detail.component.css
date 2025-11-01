@@ -1,0 +1,4 @@
+/* basic spacing */
+.field { margin: 8px 0; display: flex; gap: 8px; align-items: center; }
+.field input { flex: 1; }
+

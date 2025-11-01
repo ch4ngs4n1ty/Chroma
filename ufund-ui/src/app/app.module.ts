@@ -12,6 +12,8 @@ import { SubscriptionDetailComponent } from "./subscriptions_component/subscript
 import { SubscriptionsComponent } from "./subscriptions_component/subscriptions/subscriptions.component";
 import { SubscriptionSearchComponent } from "./subscriptions_component/subscriptions-search/subscriptions-search.component";
 import { HomepageComponent } from "./homepage/homepage.component";
+import { BundlesComponent } from './bundles_components/bundles/bundles.component';
+import { BundlesDetailComponent } from './bundles_components/bundles-detail/bundles-detail.component';
 
 
 // Root Angular module (used in older Angular setups)
@@ -40,7 +42,10 @@ import { HomepageComponent } from "./homepage/homepage.component";
         SubscriptionDetailComponent,// standalone component
         SubscriptionsComponent,     // standalone component
         SubscriptionSearchComponent,// standalone component
-        HomepageComponent           // standalone component
+        HomepageComponent,          // standalone component
+        // Manager Bundles (standalone components)
+        BundlesComponent,
+        BundlesDetailComponent
     ],
 
     providers: [],                  // dependency injection providers

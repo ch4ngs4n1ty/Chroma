@@ -10,6 +10,8 @@ import { RegisterComponent } from './auth_components/register/register.component
 import { CheckoutComponent } from './checkout/checkout.component';
 import { NeedsComponent } from './needs_components/needs/needs.component';
 import { roleGuard } from './role.guard';
+import { BundlesComponent } from './bundles_components/bundles/bundles.component';
+import { BundlesDetailComponent } from './bundles_components/bundles-detail/bundles-detail.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -33,6 +35,20 @@ export const routes: Routes = [
   {
     path: 'manage/needs',
     component: NeedsComponent,
+    canActivate: [roleGuard],
+    data: { role: 'admin' }
+  },
+
+  // Bundles (Manager only)
+  {
+    path: 'manage/bundles',
+    component: BundlesComponent,
+    canActivate: [roleGuard],
+    data: { role: 'admin' }
+  },
+  {
+    path: 'manage/bundles/:id',
+    component: BundlesDetailComponent,
     canActivate: [roleGuard],
     data: { role: 'admin' }
   },

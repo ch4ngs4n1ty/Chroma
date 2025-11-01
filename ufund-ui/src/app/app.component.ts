@@ -15,6 +15,8 @@ import { HomepageComponent } from './homepage/homepage.component';
 import { NeedsComponent } from './needs_components/needs/needs.component';
 import { NeedsSearchComponent } from './needs_components/needs-search/needs-search.component';
 import { NeedsDetailComponent } from './needs_components/needs-detail/needs-detail.component';
+import { BundlesComponent } from './bundles_components/bundles/bundles.component';
+import { BundlesDetailComponent } from './bundles_components/bundles-detail/bundles-detail.component';
 
 
 @Component({
@@ -31,7 +33,9 @@ import { NeedsDetailComponent } from './needs_components/needs-detail/needs-deta
     HomepageComponent,
     NeedsComponent,
     NeedsSearchComponent,
-    NeedsDetailComponent
+    NeedsDetailComponent,
+    BundlesComponent,
+    BundlesDetailComponent
   ],
   templateUrl: './app.component.html',  // external HTML template
   styleUrls: ['./app.component.css']    // external CSS styles

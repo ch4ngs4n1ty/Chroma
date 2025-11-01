@@ -1,0 +1,53 @@
+<div style="max-width: 900px; margin: 30px auto;">
+  <h2 class="text-2xl font-semibold mb-3">Bundles</h2>
+
+  <!-- Admin create form -->
+  <div *ngIf="isAdmin$ | async" class="mb-4 flex gap-2 items-center">
+    <input
+      type="text"
+      [(ngModel)]="draftName"
+      placeholder="Bundle name"
+      class="border rounded px-2 py-1 w-64"
+    />
+    <input
+      type="text"
+      [(ngModel)]="draftDescription"
+      placeholder="Description (optional)"
+      class="border rounded px-2 py-1 flex-1"
+    />
+    <button class="px-3 py-1 rounded bg-blue-600 text-white" style="margin-left: 10px;"(click)="add()">
+      Create
+    </button>
+  </div>
+
+  <table class="w-full border">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2 text-left">Name</th>
+        <th class="p-2 text-left">Description</th>
+        <th class="p-2 text-right">Needs</th>
+        <th class="p-2 text-right" *ngIf="isAdmin$ | async">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let b of bundles" class="border-t">
+        <td class="p-2">
+          <a [routerLink]="['/manage/bundles', b.id]" class="text-blue-600 underline">
+            {{ b.name }}
+          </a>
+        </td>
+        <td class="p-2">{{ b.description || '-' }}</td>
+        <td class="p-2 text-right">{{ b.needNames?.length || 0 }}</td>
+        <td class="p-2 text-right" *ngIf="isAdmin$ | async">
+          <button class="px-2 py-1 rounded bg-red-600 text-white" (click)="remove(b)">
+            Delete
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <button type="button" (click)="goBack()">
+    Go back
+  </button>
+</div>
+
