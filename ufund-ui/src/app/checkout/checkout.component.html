@@ -78,6 +78,15 @@
           {{ checkoutLoading() ? 'Processing…' : 'Confirm Checkout' }}
         </button>
 
+        <!-- Remove all items from cart (with confirmation) -->
+        <button
+          type="button"
+          class="warn"
+          (click)="removeAll()"
+          [disabled]="clearAllLoading() || itemCount() === 0"
+          [attr.aria-busy]="clearAllLoading() ? 'true' : 'false'">
+          {{ clearAllLoading() ? 'Clearing…' : 'Remove All' }}
+        </button>
 
         <!-- Secondary: go back to previous page -->
         <button type="button" (click)="goBack()">

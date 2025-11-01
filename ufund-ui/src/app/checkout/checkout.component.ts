@@ -32,6 +32,7 @@ export class CheckoutComponent {
   loading = signal(false);
   errorMsg = signal<string | null>(null);
   successMsg = signal<string | null>(null);
+  clearAllLoading = signal(false);
 
   cart = signal<ShoppingCart | null>(null);
 
@@ -272,5 +273,43 @@ export class CheckoutComponent {
   /** Navigate back to previous page */
   goBack(): void {
     this.location.back();
+  }
+
+  /**
+   * Remove all items from the cart with confirmation and a success toast.
+   */
+  removeAll(): void {
+    this.errorMsg.set(null);
+    this.successMsg.set(null);
+
+    const ok = window.confirm('Remove all items from your cart?');
+    if (!ok) return;
+
+    this.clearAllLoading.set(true);
+
+    this.auth.user$.pipe(
+      take(1),
+      switchMap(user => {
+        if (!user) {
+          this.errorMsg.set('You must be logged in to modify your cart.');
+          return of(null);
+        }
+        const principal = (user as any).id ?? (user as any).username;
+        const empty: ShoppingCart = { itemsInShoppingCart: [] };
+        return this.basket.setCart(principal, empty).pipe(
+          switchMap(() => this.basket.getCart(principal)),
+          switchMap(cart => this.enrichCosts(cart)),
+          tap(cart => {
+            this.cart.set(cart);
+            this.successMsg.set('Removed all items from your cart.');
+          }),
+          catchError(() => {
+            this.errorMsg.set('Failed to clear your cart. Please try again.');
+            return of(null);
+          })
+        );
+      }),
+      finalize(() => this.clearAllLoading.set(false))
+    ).subscribe();
   }
 }
