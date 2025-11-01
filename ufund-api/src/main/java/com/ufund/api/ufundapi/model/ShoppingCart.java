@@ -21,10 +21,36 @@ public class ShoppingCart {
     }
 
     /**
-     * adds an item to the shopping cart
-     * @param item
+     * Adds an item to the shopping cart. If an item with the same name is already
+     * present, increments its quantity instead of creating a duplicate line.
+     * @param item the Need to add (uses name as identity)
      */
     public void addItem(Need item){
+        if (item == null || item.getName() == null) return;
+        int addQty = item.getCurrentQuantity();
+        if (addQty <= 0) addQty = 1;
+
+        for (Need cartItem : ShoppingCart) {
+            if (cartItem.getName().equals(item.getName())) {
+                // Merge quantities
+                cartItem.setCurrentQuantity(Math.max(0, cartItem.getCurrentQuantity()) + addQty);
+                // If cost provided on the new item and missing on existing, adopt it
+                if (cartItem.getCost() == 0 && item.getCost() != 0) {
+                    cartItem.setCost(item.getCost());
+                }
+                // Optionally sync type/requiredQuantity if not set
+                if (cartItem.getType() == null && item.getType() != null) {
+                    cartItem.setType(item.getType());
+                }
+                if (cartItem.getRequiredQuantity() == 0 && item.getRequiredQuantity() != 0) {
+                    cartItem.setRequiredQuantity(item.getRequiredQuantity());
+                }
+                return;
+            }
+        }
+
+        // If no existing line found, ensure a positive quantity and add new line
+        item.setCurrentQuantity(addQty);
         this.ShoppingCart.add(item);
     }
 

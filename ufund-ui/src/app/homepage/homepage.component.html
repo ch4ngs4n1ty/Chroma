@@ -8,7 +8,6 @@
     <a class="link" *ngIf="(isHelper$ | async)" routerLink="/checkout">Shopping Cart</a>  
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/dashboard">Needs</a>
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/bundles">Bundles</a>
-    <a class="link" *ngIf="(isManager$ | async)" routerLink="/manage/bundles">Manage Bundles</a>
     <!--    <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/subscriptions">Plans</a>              -->
 
     <!-- Show Login when logged out -->

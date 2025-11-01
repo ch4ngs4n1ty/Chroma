@@ -71,6 +71,7 @@ export class BundlesComponent implements OnInit {
         if (created) {
           // optimistic append + refresh to reflect server state
           this.bundles = [...this.bundles, created];
+          this.showToast(`Created bundle "${created.name}"`);
         }
         this.draftName = '';
         this.draftDescription = '';
@@ -89,6 +90,7 @@ export class BundlesComponent implements OnInit {
     if (!ok) return;
     this.api.deleteBundle(b.id).subscribe(() => {
       this.bundles = this.bundles.filter(x => x.id !== b.id);
+      this.showToast(`Deleted bundle "${b.name}"`);
     });
   }
 
