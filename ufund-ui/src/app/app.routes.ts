@@ -39,6 +39,9 @@ export const routes: Routes = [
     data: { role: 'admin' }
   },
 
+  // Bundles (Helper-visible list; admin sees extra controls)
+  { path: 'bundles', component: BundlesComponent },
+
   // Bundles (Manager only)
   {
     path: 'manage/bundles',

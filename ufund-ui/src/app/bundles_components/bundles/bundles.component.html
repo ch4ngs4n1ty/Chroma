@@ -1,4 +1,5 @@
 <div style="max-width: 1200px; margin: 30px auto;">
+  <div *ngIf="toast as t" class="toast">{{ t }}</div>
   <h2 class="text-2xl font-semibold mb-3">Bundles</h2>
 
   <!-- Admin create form -->
@@ -26,28 +27,60 @@
         <th class="p-2 text-left">Name</th>
         <th class="p-2 text-left">Description</th>
         <th class="p-2 text-right">Needs</th>
-        <th class="p-2 text-right" *ngIf="isAdmin$ | async">Actions</th>
+        <th class="p-2 text-right">Action</th>
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let b of bundles" class="border-t">
-        <td class="p-2">
-          <a [routerLink]="['/manage/bundles', b.id]" class="text-blue-600 underline">
-            {{ b.name }}
-          </a>
-        </td>
-        <td class="p-2 desc-cell">{{ b.description || '-' }}</td>
-        <td class="p-2 text-right">{{ b.needNames?.length || 0 }}</td>
-        <td class="p-2 text-right" *ngIf="isAdmin$ | async">
-          <button class="px-2 py-1 rounded bg-red-600 text-white" (click)="remove(b)">
-            Delete
-          </button>
-        </td>
-      </tr>
+      <ng-container *ngFor="let b of bundles">
+        <tr class="border-t">
+          <td class="p-2">
+            <ng-container *ngIf="isAdmin$ | async; else plainName">
+              <a [routerLink]="['/manage/bundles', b.id]" class="text-blue-600 underline">
+                {{ b.name }}
+              </a>
+            </ng-container>
+            <ng-template #plainName>
+              {{ b.name }}
+            </ng-template>
+          </td>
+          <td class="p-2 desc-cell">{{ b.description || '-' }}</td>
+          <td class="p-2 text-right">{{ b.needNames?.length || 0 }}</td>
+          <td class="p-2 text-right">
+            <ng-container *ngIf="isAdmin$ | async; else helperActions">
+              <button class="px-2 py-1 rounded bg-red-600 text-white" (click)="remove(b)">
+                Delete
+              </button>
+            </ng-container>
+            <ng-template #helperActions>
+              <div class="actions">
+                <button class="px-2 py-1 rounded bg-gray-200 text-gray-900" (click)="viewBundle(b)">
+                  {{ expandedId === b.id ? 'Hide Bundle' : 'View Bundle' }}
+                </button>
+                <button class="px-2 py-1 rounded bg-blue-600 text-white" (click)="addBundle(b)" [disabled]="addingId === b.id">
+                  {{ addingId === b.id ? 'Adding…' : 'Add Bundle' }}
+                </button>
+              </div>
+            </ng-template>
+          </td>
+        </tr>
+        <tr *ngIf="expandedId === b.id" class="bundle-details-row">
+          <td class="p-2" colspan="4">
+            <div class="bundle-details">
+              <strong>Includes:</strong>
+              <ul>
+                <li *ngFor="let n of (details.get(b.id) || [])">
+                  <a [routerLink]="['/needs', n.name]">{{ n.name }}</a>
+                  <span class="muted">— {{ n.cost | currency }}</span>
+                </li>
+                <li *ngIf="(details.get(b.id) || []).length === 0" class="muted">No items yet.</li>
+              </ul>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
     </tbody>
   </table>
   <button type="button" (click)="goBack()">
-      Go back
+    Go back
   </button>
 </div>
-

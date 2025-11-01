@@ -32,3 +32,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.actions { display: inline-flex; gap: 8px; }
+.bundle-details-row { background: #fafafa; }
+.bundle-details { padding: 8px 4px; }
+.bundle-details ul { margin: 6px 0 0 18px; }
+.bundle-details .muted { color: #6b7280; }
+
+/* Simple toast popup */
+.toast {
+  position: sticky; /* stay at top within container */
+  top: 0;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+}
