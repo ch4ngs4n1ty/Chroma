@@ -49,7 +49,7 @@ import com.ufund.api.ufundapi.model.Need;
  *   <li>500 INTERNAL SERVER ERROR — I/O or persistence error</li>
  * </ul>
  */
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {"http://localhost:4200","http://localhost:4000"})
 @RestController
 @RequestMapping("/users")
 
