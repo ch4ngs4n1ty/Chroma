@@ -55,6 +55,11 @@ A donor-facing web app where authenticated users can browse Needs, search/filter
 ### Enhancements
 > _**[Sprint 4]** Describe what enhancements you have implemented for the project._
 
+- Added manager-only Bundles feature in UI:
+  - New routes `manage/bundles` (list/create) and `manage/bundles/:id` (edit)
+  - Admins can curate bundles by grouping multiple Needs for easier donor support
+  - Frontend BundlesService prepared for REST API at `http://localhost:8080/bundles`
+
 
 ## Application Domain
 
