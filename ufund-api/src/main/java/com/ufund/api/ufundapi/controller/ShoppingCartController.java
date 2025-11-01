@@ -15,7 +15,7 @@ import com.ufund.api.ufundapi.persistence.NeedDAO;
 
 
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {"http://localhost:4200","http://localhost:4000"})
 @RestController
 @RequestMapping("cart")
 

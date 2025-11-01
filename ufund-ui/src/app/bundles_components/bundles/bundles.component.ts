@@ -53,11 +53,19 @@ export class BundlesComponent implements OnInit {
       needNames: []
     };
 
-    this.api.addBundle(newBundle).subscribe(created => {
-      if (created) {
-        this.bundles = [...this.bundles, created];
+    this.api.addBundle(newBundle).subscribe({
+      next: (created) => {
+        if (created) {
+          // optimistic append + refresh to reflect server state
+          this.bundles = [...this.bundles, created];
+        }
         this.draftName = '';
         this.draftDescription = '';
+        this.load();
+      },
+      error: () => {
+        // fallback: refresh list to reflect any server changes
+        this.load();
       }
     });
   }
@@ -75,4 +83,3 @@ export class BundlesComponent implements OnInit {
       this.location.back();
   }
 }
-

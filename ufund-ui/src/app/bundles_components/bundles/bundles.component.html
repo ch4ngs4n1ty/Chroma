@@ -1,4 +1,4 @@
-<div style="max-width: 900px; margin: 30px auto;">
+<div style="max-width: 1200px; margin: 30px auto;">
   <h2 class="text-2xl font-semibold mb-3">Bundles</h2>
 
   <!-- Admin create form -->
@@ -15,12 +15,12 @@
       placeholder="Description (optional)"
       class="border rounded px-2 py-1 flex-1"
     />
-    <button class="px-3 py-1 rounded bg-blue-600 text-white" style="margin-left: 10px;"(click)="add()">
+    <button class="px-3 py-1 rounded bg-blue-600 text-white" (click)="add()">
       Create
     </button>
   </div>
 
-  <table class="w-full border">
+  <table class="w-full border bundles-table">
     <thead>
       <tr class="bg-gray-100">
         <th class="p-2 text-left">Name</th>
@@ -36,7 +36,7 @@
             {{ b.name }}
           </a>
         </td>
-        <td class="p-2">{{ b.description || '-' }}</td>
+        <td class="p-2 desc-cell">{{ b.description || '-' }}</td>
         <td class="p-2 text-right">{{ b.needNames?.length || 0 }}</td>
         <td class="p-2 text-right" *ngIf="isAdmin$ | async">
           <button class="px-2 py-1 rounded bg-red-600 text-white" (click)="remove(b)">
@@ -47,7 +47,7 @@
     </tbody>
   </table>
   <button type="button" (click)="goBack()">
-    Go back
+      Go back
   </button>
 </div>
 

@@ -13,7 +13,7 @@ import com.ufund.api.ufundapi.persistence.BundleDAO;
 import com.ufund.api.ufundapi.persistence.NeedDAO;
 import com.ufund.api.ufundapi.model.Need;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = {"http://localhost:4200","http://localhost:4000"})
 @RestController
 @RequestMapping("bundles")
 public class BundleController {
@@ -50,6 +50,12 @@ public class BundleController {
             LOG.log(Level.SEVERE, e.getLocalizedMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    // Also support /bundles?name=term (no trailing slash) for parity with some clients
+    @GetMapping(value = "", params = "name")
+    public ResponseEntity<Bundle[]> searchBundlesNoSlash(@RequestParam String name) {
+        return searchBundles(name);
     }
 
     @GetMapping("/{id}")
