@@ -4,17 +4,17 @@
   "target" : [ "Students", "Low-income" ],
   "down_up_mbps" : "50/10",
   "data_policy" : "Unlimited (network management above 500 GB)",
-  "monthly_price_usd" : 35,
-  "subsidized_price_usd" : 12,
+  "monthly_price_usd" : 35.0,
+  "subsidized_price_usd" : 12.0,
   "ten_percent_bundle_enhancement" : true
 }, {
   "id" : "sub-200",
-  "name" : "Student Plus",
+  "name" : "Student Plus+",
   "target" : [ "Students" ],
-  "down_up_mbps" : "200/20",
-  "data_policy" : "Unlimited (network management above 1 TB)",
-  "monthly_price_usd" : 55,
-  "subsidized_price_usd" : 20,
+  "down_up_mbps" : "300/30",
+  "data_policy" : "Unlimited (network management above 1.5 TB)",
+  "monthly_price_usd" : 65.0,
+  "subsidized_price_usd" : 25.0,
   "ten_percent_bundle_enhancement" : true
 }, {
   "id" : "sub-300",
@@ -22,15 +22,34 @@
   "target" : [ "Families", "Shared housing" ],
   "down_up_mbps" : "500/50",
   "data_policy" : "Unlimited",
-  "monthly_price_usd" : 75,
-  "subsidized_price_usd" : 28,
+  "monthly_price_usd" : 75.0,
+  "subsidized_price_usd" : 28.0,
   "ten_percent_bundle_enhancement" : true
-},
-{ "id": "sub-301", "name": "Fallback One" },
-{ "id": "sub-302", "name": "Fallback Two" },
-{ "id": "sub-303", "name": "Fallback Three" }
-]
-
-
-
-
+}, {
+  "id" : "sub-301",
+  "name" : "Fallback One",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
+}, {
+  "id" : "sub-302",
+  "name" : "Fallback Two",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
+}, {
+  "id" : "sub-303",
+  "name" : "Fallback Three",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
+} ]
