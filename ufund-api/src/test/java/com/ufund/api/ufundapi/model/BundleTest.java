@@ -46,7 +46,7 @@ public class BundleTest {
         Bundle bundle = new Bundle("id", "n", "d", null, null);
         // should default to empty list, not null
         assertEquals(new ArrayList<String>(), bundle.getNeedNames());
-        // totalCostUsd should be whatever was passed (null here)
+        // totalCostUsd should be whatever was passed
         assertEquals(null, bundle.getTotalCostUsd());
     }
 
