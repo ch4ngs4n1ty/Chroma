@@ -1,19 +1,21 @@
 package com.ufund.api.ufundapi.persistence;
 
 import java.io.IOException;
-import java.util.Optional;
-import java.util.List;
 
 import com.ufund.api.ufundapi.model.Subscription;
 
-public class SubscriptionDAO {
+public interface SubscriptionDAO {
 
-    List<Subscription> findAll() throws IOException;
+    Subscription[] getSubscriptions() throws IOException;
 
-    Optional<Subscription> findById(String id) throws IOException;
+    Subscription[] findSubscriptions(String containsText) throws IOException; // search by name
 
-    Subscription save(Subscription sub) throws IOException;   // create or update
+    Subscription getSubscription(String id) throws IOException;
 
-    boolean delete(String id) throws IOException;
+    Subscription createSubscription(Subscription subscription) throws IOException;
+
+    Subscription updateSubscription(Subscription subscription) throws IOException;
+
+    boolean deleteSubscription(String id) throws IOException;
     
 }
