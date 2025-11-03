@@ -8,10 +8,12 @@ import java.util.TreeMap;
 import java.util.logging.Logger;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.api.ufundapi.model.Subscription;
 
+@Component
 public class SubscriptionFileDAO implements SubscriptionDAO{
     
     private static final Logger LOG = Logger.getLogger(SubscriptionFileDAO.class.getName());
