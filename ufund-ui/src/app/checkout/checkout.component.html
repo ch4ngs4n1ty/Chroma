@@ -26,14 +26,29 @@
             <div class="item-meta">
               Qty: <strong>{{ item.currentQuantity }}</strong>
               &nbsp;•&nbsp;
-              Cost: <strong>{{ item.cost | currency }}</strong>
-              <!-- Note: currency pipe uses default locale/currency unless you pass args -->
+              Cost:
+              <ng-container *ngIf="discountEligible().has(item.name); else regularCost">
+                <strong>
+                  <s>{{ item.cost | currency }}</s>
+                  → {{ (item.cost * 0.95) | currency }}
+                </strong>
+                <span class="badge">5% bundle discount</span>
+              </ng-container>
+              <ng-template #regularCost>
+                <strong>{{ item.cost | currency }}</strong>
+              </ng-template>
             </div>
           </div>
 
           <!-- Line total = unit cost * quantity -->
           <div class="item-total">
-            {{ (item.cost * (item.currentQuantity || 0)) | currency }}
+            <ng-container *ngIf="discountEligible().has(item.name); else regularTotal">
+              <s>{{ (item.cost * (item.currentQuantity || 0)) | currency }}</s>
+              → {{ ((item.cost * 0.95) * (item.currentQuantity || 0)) | currency }}
+            </ng-container>
+            <ng-template #regularTotal>
+              {{ (item.cost * (item.currentQuantity || 0)) | currency }}
+            </ng-template>
           </div>
 
           <!-- Per-item actions -->
@@ -58,10 +73,19 @@
           <div class="totals-value">{{ itemCount() }}</div>
         </div>
 
-        <div class="totals-row grand">
+        <div class="totals-row">
           <div class="totals-label">Order total</div>
-          <!-- total is a computed signal using cartTotal(cart) -->
           <div class="totals-value">{{ total() | currency }}</div>
+        </div>
+
+        <div class="totals-row" *ngIf="totalSavings() > 0">
+          <div class="totals-label">Bundle discount</div>
+          <div class="totals-value">-{{ totalSavings() | currency }}</div>
+        </div>
+
+        <div class="totals-row grand">
+          <div class="totals-label">Total after discount</div>
+          <div class="totals-value">{{ discountedTotal() | currency }}</div>
         </div>
       </div>
 

@@ -8,6 +8,8 @@ import { BasketService } from '../services/basket.service';
 import { ShoppingCart, cartTotal } from '../models/basket';
 import { NeedsService } from '../services/needs.service';
 import { Need } from '../models/needs';
+import { BundlesService } from '../services/bundles.service';
+import { Bundle } from '../models/bundle';
 
 @Component({
   selector: 'app-checkout',
@@ -24,6 +26,7 @@ export class CheckoutComponent {
   private auth = inject(AuthService);
   private basket = inject(BasketService);
   private needsService = inject(NeedsService);
+  private bundlesService = inject(BundlesService);
 
   // -------------------------------
   // Reactive UI State (Signals)
@@ -36,6 +39,9 @@ export class CheckoutComponent {
 
   cart = signal<ShoppingCart | null>(null);
 
+  // Bundles / discount state
+  discountEligible = signal<Set<string>>(new Set());
+
   // -------------------------------
   // Computed / Derived Signals
   // -------------------------------
@@ -46,6 +52,24 @@ export class CheckoutComponent {
 
   total = computed(() => cartTotal(this.cart() || undefined));
 
+  // Discounted totals
+  discountedTotal = computed(() => {
+    const c = this.cart();
+    if (!c?.itemsInShoppingCart) return 0;
+    const eligible = this.discountEligible();
+    return c.itemsInShoppingCart.reduce((sum, item) => {
+      const qty = Math.max(0, Number(item.currentQuantity) || 0);
+      const base = Number(item.cost) || 0;
+      const unit = eligible.has(item.name) ? base * 0.95 : base;
+      return sum + unit * qty;
+    }, 0);
+  });
+
+  totalSavings = computed(() => {
+    const savings = (this.total() || 0) - (this.discountedTotal() || 0);
+    return savings > 0 ? savings : 0;
+  });
+
   // Track per-item removing state (for spinners)
   removing = signal<Set<string>>(new Set());
   isRemoving = (name: string) => this.removing().has(name);
@@ -55,6 +79,18 @@ export class CheckoutComponent {
   // -------------------------------
   ngOnInit(): void {
     this.loadCart();
+    this.loadBundles();
+  }
+
+  /**
+   * Load bundle definitions and compute which item names are discount-eligible
+   */
+  private loadBundles(): void {
+    this.bundlesService.getBundles().pipe(take(1), catchError(() => of([] as Bundle[]))).subscribe((bundles: Bundle[]) => {
+      const names = new Set<string>();
+      (bundles || []).forEach(b => (b?.needNames || []).forEach(n => n && names.add(n)));
+      this.discountEligible.set(names);
+    });
   }
 
   /**
