@@ -79,4 +79,13 @@
   "monthly_price_usd" : null,
   "subsidized_price_usd" : null,
   "ten_percent_bundle_enhancement" : null
+}, {
+  "id" : "sub-307",
+  "name" : "Testingtest",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
 } ]
