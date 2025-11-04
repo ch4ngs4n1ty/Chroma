@@ -53,7 +53,7 @@ public class Subscription {
         this.subsidizedPriceUsd = subsidizedPriceUsd;
         this.tenPercentBundleEnhancement = tenPercentBundleEnhancement;
     }
-
+    
     // Getters and setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }

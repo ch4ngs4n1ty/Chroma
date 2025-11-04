@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -21,6 +23,11 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
     private Map<String, Subscription> subscriptions; // keyed by id
     private final ObjectMapper objectMapper;
     private final String filename;
+
+    private static final String ID_PREFIX = "sub-";
+    private static final Pattern SUB_ID = Pattern.compile("^sub-(\\d+)$"); // <-- parse "sub-123"
+
+    private int nextNumericId = 1;  // at the top of the class
 
     public SubscriptionFileDAO(
             @Value("${subscriptions.file}") String filename,
@@ -65,6 +72,22 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
             // initialize empty store (or seed if you prefer)
             save();
         }
+
+        int max = 0;
+
+        for (String k : subscriptions.keySet()) {
+
+            Matcher m = SUB_ID.matcher(k);
+
+            if (m.matches()) {
+
+                int n = Integer.parseInt(m.group(1));
+
+                if (n > max) max = n;
+            }
+        }
+        nextNumericId = Math.max(max + 1, 1);
+
         return true;
     }
 
@@ -87,8 +110,28 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
     @Override
     public Subscription createSubscription(Subscription subscription) throws IOException {
         synchronized (subscriptions) {
-            if (subscription.getId() == null) return null;      // require id
-            if (subscriptions.containsKey(subscription.getId())) return null; // conflict
+            
+            // Server assigns ID if missing
+            if (subscription.getId() == null || subscription.getId().isBlank()) {
+
+                subscription.setId("sub-" + (nextNumericId++));// -> "sub-1", "sub-2", ...
+
+            } else {
+
+                // If a client-sent ID comes in numeric-only, normalize to "sub-<num>" (optional)
+                Matcher mNumOnly = Pattern.compile("^(\\d+)$").matcher(subscription.getId());
+                if (mNumOnly.matches()) {
+
+                    subscription.setId(ID_PREFIX + mNumOnly.group(1));
+
+                }
+                // If it’s already "sub-###", we keep it; if it’s something else, you can also normalize or reject.
+            }
+
+            // Prevent duplicates
+
+            if (subscriptions.containsKey(subscription.getId())) return null;
+
             subscriptions.put(subscription.getId(), subscription);
             save();
             return subscription;

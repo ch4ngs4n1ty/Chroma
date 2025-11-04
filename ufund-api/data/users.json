@@ -67,4 +67,13 @@
       "type" : null
     } ]
   }
+}, {
+  "id" : "6",
+  "username" : "eeeee",
+  "email" : "eeeee@gmail.com",
+  "password" : "eeeee",
+  "role" : "HELPER",
+  "shoppingCart" : {
+    "itemsInShoppingCart" : [ ]
+  }
 } ]

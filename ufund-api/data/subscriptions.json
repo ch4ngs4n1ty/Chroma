@@ -36,7 +36,7 @@
   "ten_percent_bundle_enhancement" : null
 }, {
   "id" : "sub-302",
-  "name" : "Fallback Two",
+  "name" : "Pro Plan",
   "target" : [ ],
   "down_up_mbps" : null,
   "data_policy" : null,
@@ -45,7 +45,7 @@
   "ten_percent_bundle_enhancement" : null
 }, {
   "id" : "sub-303",
-  "name" : "Fallback Three",
+  "name" : "Testing Plan",
   "target" : [ ],
   "down_up_mbps" : null,
   "data_policy" : null,

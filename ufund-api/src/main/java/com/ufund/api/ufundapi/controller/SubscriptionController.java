@@ -78,20 +78,19 @@ public class SubscriptionController {
     public ResponseEntity<Subscription> createSubscription(@RequestBody Subscription subscription) {
         LOG.info("POST /subscriptions " + subscription);
         try {
-            // prevent id conflict
-            if (subscription.getId() == null || subscription.getId().isBlank()) {
-                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-            }
-            if (subscriptionDao.getSubscription(subscription.getId()) != null) {
-                return new ResponseEntity<>(HttpStatus.CONFLICT);
-            }
+
+            // Let DAO assign the ID (sub-###). Do not pre-check id here.
             Subscription created = subscriptionDao.createSubscription(subscription);
-            if (created != null) return new ResponseEntity<>(created, HttpStatus.CREATED);
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        } catch (IOException e) {
-            LOG.log(Level.SEVERE, e.getLocalizedMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            if (created == null) return new ResponseEntity<>(HttpStatus.CONFLICT);
+            return new ResponseEntity<>(created, HttpStatus.CREATED);
+
+    } catch (IOException e) {
+
+        LOG.log(Level.SEVERE, e.getLocalizedMessage());
+        return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        
         }
+        
     }
 
     @PutMapping("")
