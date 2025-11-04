@@ -32,6 +32,8 @@ public class SubscriptionController {
         this.subscriptionDao = subscriptionDao;
     }
 
+    // Helper and Admin
+    // GET /subscriptions
     @GetMapping("")
     public ResponseEntity<Subscription[]> getSubscriptions() {
         LOG.info("GET /subscriptions");
@@ -44,6 +46,7 @@ public class SubscriptionController {
         }
     }
 
+    // 
     @GetMapping("/")
     public ResponseEntity<Subscription[]> searchSubscriptions(@RequestParam String name) {
         LOG.info("GET /subscriptions/?name=" + name);
@@ -74,6 +77,8 @@ public class SubscriptionController {
         }
     }
 
+    // Admin
+    // POST /subscriptions
     @PostMapping("")
     public ResponseEntity<Subscription> createSubscription(@RequestBody Subscription subscription) {
         LOG.info("POST /subscriptions " + subscription);
@@ -93,6 +98,8 @@ public class SubscriptionController {
         
     }
 
+    // Admin
+    // PUT /subscriptions
     @PutMapping("")
     public ResponseEntity<Subscription> updateSubscription(@RequestBody Subscription subscription) {
         LOG.info("PUT /subscriptions " + subscription);

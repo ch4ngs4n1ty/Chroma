@@ -383,6 +383,7 @@ public class UserController {
     }
 
     // GET current subscription for a user
+    // Check user current plan
     @GetMapping("/{id}/subscription")
     public ResponseEntity<Subscription> getUserSubscription(@PathVariable String id) {
         try {
@@ -402,6 +403,8 @@ public class UserController {
     }
 
     // ASSIGN / SWITCH subscription for a user
+    // Basically user subscribes to that plan and the id of the subscription gets stored to user's inventory
+    // Subscription Backend
     @PutMapping("/{id}/subscription")
     public ResponseEntity<Subscription> assignSubscription(
             @PathVariable String id,
