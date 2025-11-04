@@ -30,7 +30,7 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
     private int nextNumericId = 1;  // at the top of the class
 
     public SubscriptionFileDAO(
-            @Value("${subscriptions.file}") String filename,
+            @Value("${subscriptions.file:data/subscriptions.json}") String filename,
             ObjectMapper objectMapper) throws IOException {
         this.filename = filename;
         this.objectMapper = objectMapper;
