@@ -9,7 +9,7 @@
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/dashboard">Needs</a>
     <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/bundles">Bundles</a>
     <!-- OLIVER TODO - subscription page already implemented, just polish it in subscriptions_component folder -->
-    <a class="link" *ngIf="(isHelper$ | async)" routerLink="/subscriptions">Subscriptions</a>             
+    <a class="link" *ngIf="(isHelper$ | async) || (isManager$ | async)" routerLink="/subscriptions">Subscriptions</a>             
 
     <!-- Show Login when logged out -->
     <a class="btn auth-buttons" routerLink="/login" *ngIf="!(isLoggedIn$ | async)">Login</a>

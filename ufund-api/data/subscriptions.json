@@ -1,6 +1,6 @@
 [ {
   "id" : "sub-100",
-  "name" : "Chroma Basic",
+  "name" : "Yay",
   "target" : [ "Students", "Low-income" ],
   "down_up_mbps" : "50/10",
   "data_policy" : "Unlimited (network management above 500 GB)",
