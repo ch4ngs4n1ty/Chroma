@@ -1,16 +1,31 @@
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.model.User;
-import com.ufund.api.ufundapi.persistence.UserDAO;
-import org.springframework.http.*;
-import org.springframework.web.bind.annotation.*;
-
 import java.io.IOException;
-import java.util.*;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import com.ufund.api.ufundapi.model.ShoppingCart;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Subscription;
+import com.ufund.api.ufundapi.model.User;
+import com.ufund.api.ufundapi.persistence.SubscriptionDAO;
+import com.ufund.api.ufundapi.persistence.UserDAO;
 
 /**
  * REST controller that handles HTTP requests related to {@link User} resources.
@@ -49,9 +64,6 @@ import com.ufund.api.ufundapi.model.Need;
  *   <li>500 INTERNAL SERVER ERROR — I/O or persistence error</li>
  * </ul>
  */
-@CrossOrigin(origins = {"http://localhost:4200","http://localhost:4000"})
-@RestController
-@RequestMapping("/users")
 
 /**
  * Controller for handling User-related API requests
@@ -59,9 +71,20 @@ import com.ufund.api.ufundapi.model.Need;
  * @author kf5601
  * @author qth9368
  */
+@CrossOrigin(origins = {"http://localhost:4200","http://localhost:4000"})
+@RestController
+@RequestMapping("/users")
 public class UserController {
     private static final Logger LOG = Logger.getLogger(UserController.class.getName());
     private final UserDAO userDao;
+    private final SubscriptionDAO subscriptionDao;
+
+
+    @Autowired
+    public UserController(UserDAO userDao, SubscriptionDAO subscriptionDao) {
+        this.userDao = userDao;
+        this.subscriptionDao = subscriptionDao;
+    }
 
     /**
      * Constructs a {@code UserController} with the specified DAO dependency.
@@ -70,6 +93,7 @@ public class UserController {
      */
     public UserController(UserDAO userDao) {
         this.userDao = userDao;
+        this.subscriptionDao = null;
     }
 
     /**
@@ -357,6 +381,63 @@ public class UserController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+    // GET current subscription for a user
+    @GetMapping("/{id}/subscription")
+    public ResponseEntity<Subscription> getUserSubscription(@PathVariable String id) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+            String subId = user.getSubscriptionId();
+            if (subId == null || subId.isBlank()) return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+
+            Subscription sub = subscriptionDao.getSubscription(subId);
+            if (sub == null) return ResponseEntity.status(HttpStatus.NO_CONTENT).build(); // dangling id
+            return ResponseEntity.ok(sub);
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    // ASSIGN / SWITCH subscription for a user
+    @PutMapping("/{id}/subscription")
+    public ResponseEntity<Subscription> assignSubscription(
+            @PathVariable String id,
+            @RequestParam String planId) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+            Subscription plan = subscriptionDao.getSubscription(planId);
+            if (plan == null) return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+
+            user.setSubscriptionId(planId);
+            userDao.updateUser(user);
+            return ResponseEntity.ok(plan); // return the plan that was assigned
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    // CANCEL user subscription
+    @DeleteMapping("/{id}/subscription")
+    public ResponseEntity<Void> cancelSubscription(@PathVariable String id) {
+        try {
+            User user = userDao.getUser(id);
+            if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+            user.setSubscriptionId(null);
+            userDao.updateUser(user);
+            return ResponseEntity.noContent().build();
+        } catch (IOException e) {
+            LOG.log(Level.SEVERE, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 
     /**
      * Helper method that returns an HTTP 409 CONFLICT response with a descriptive message.

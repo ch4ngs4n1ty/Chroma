@@ -21,14 +21,22 @@ public class User {
     @JsonProperty("shoppingCart")
     private ShoppingCart shoppingCart;
 
+    @JsonProperty("subscription_id")
+    private String subscriptionId;
+
     public User() {}
 
     public User(String id, String username, String email, String password, String role) {
+        this(id, username, email, password, role, null);
+    }
+
+    public User(String id, String username, String email, String password, String role, String subscriptionId) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.password = password;
         this.role = role;
+        this.subscriptionId = subscriptionId;
         this.shoppingCart = new ShoppingCart();
     }
 
@@ -62,4 +70,9 @@ public class User {
     public void removeFromShoppingCart(Need item) {
         getShoppingCart().removeItem(item);
     }
+
+    public String getSubscriptionId() { return subscriptionId; }
+    
+    public void setSubscriptionId(String subscriptionId) { this.subscriptionId = subscriptionId; }
+
 }

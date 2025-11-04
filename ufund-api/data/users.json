@@ -12,7 +12,8 @@
       "requiredQuantity" : 0,
       "type" : null
     } ]
-  }
+  },
+  "subscription_id" : null
 }, {
   "id" : "2",
   "username" : "jane_smith",
@@ -21,7 +22,8 @@
   "role" : "HELPER",
   "shoppingCart" : {
     "itemsInShoppingCart" : [ ]
-  }
+  },
+  "subscription_id" : null
 }, {
   "id" : "3",
   "username" : "admin",
@@ -30,7 +32,8 @@
   "role" : "ADMIN",
   "shoppingCart" : {
     "itemsInShoppingCart" : [ ]
-  }
+  },
+  "subscription_id" : null
 }, {
   "id" : "4",
   "username" : "quang",
@@ -39,7 +42,8 @@
   "role" : "HELPER",
   "shoppingCart" : {
     "itemsInShoppingCart" : [ ]
-  }
+  },
+  "subscription_id" : null
 }, {
   "id" : "5",
   "username" : "quang1",
@@ -66,7 +70,8 @@
       "requiredQuantity" : 0,
       "type" : null
     } ]
-  }
+  },
+  "subscription_id" : null
 }, {
   "id" : "6",
   "username" : "eeeee",
@@ -75,5 +80,6 @@
   "role" : "HELPER",
   "shoppingCart" : {
     "itemsInShoppingCart" : [ ]
-  }
+  },
+  "subscription_id" : null
 } ]

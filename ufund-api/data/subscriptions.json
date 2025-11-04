@@ -52,4 +52,31 @@
   "monthly_price_usd" : null,
   "subsidized_price_usd" : null,
   "ten_percent_bundle_enhancement" : null
+}, {
+  "id" : "sub-304",
+  "name" : "Chroma Basic",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
+}, {
+  "id" : "sub-305",
+  "name" : "Diamondback",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
+}, {
+  "id" : "sub-306",
+  "name" : "Gold",
+  "target" : [ ],
+  "down_up_mbps" : null,
+  "data_policy" : null,
+  "monthly_price_usd" : null,
+  "subsidized_price_usd" : null,
+  "ten_percent_bundle_enhancement" : null
 } ]
