@@ -303,6 +303,7 @@ Benefits: Prevents accidental reassignment, improves code clarity, enables bette
 
 ![SonarQube Issue 4: Readonly Fields](images/sonarqube-issue4-readonly.png)
 
+> _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
 
 ## Testing
 > _This section will provide information about the testing performed
