@@ -287,6 +287,7 @@ private readonly bundlesService = inject(BundlesService);
 ```
 Benefits: Prevents accidental reassignment, improves code clarity, enables better optimizations by the TypeScript compiler.
 
+> _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
 
 ## Testing
 > _This section will provide information about the testing performed
