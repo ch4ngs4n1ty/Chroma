@@ -164,12 +164,129 @@ This section describes the web interface and flow; this is how the user views an
 > _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
 
 ## Static Code Analysis/Future Design Improvements
-> _**[Sprint 4]** With the results from the Static Code Analysis exercise, 
-> **Identify 3-4** areas within your code that have been flagged by the Static Code 
-> Analysis Tool (SonarQube) and provide your analysis and recommendations.  
-> Include any relevant screenshot(s) with each area._
 
-> _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
+SonarQube analysis identified 175 issues in the Java backend and 134 issues in the TypeScript frontend. Below are four key areas that represent different categories of code quality concerns:
+
+### 1. High Cognitive Complexity in ShoppingCart Model (Java)
+**Location:** `ShoppingCart.java:28` (addItem method)
+**Rule:** java:S3776
+**Severity:** Major
+
+**Issue:**
+The `addItem()` method has a cognitive complexity of 18, exceeding the recommended threshold of 15. The method contains nested conditionals for merging item quantities and syncing properties when an item with the same name already exists in the cart.
+
+```java
+public void addItem(Need item){
+    if (item == null || item.getName() == null) return;
+    int addQty = item.getCurrentQuantity();
+    if (addQty <= 0) addQty = 1;
+
+    for (Need cartItem : shoppingCart) {
+        if (cartItem.getName().equals(item.getName())) {
+            cartItem.setCurrentQuantity(Math.max(0, cartItem.getCurrentQuantity()) + addQty);
+            if (cartItem.getCost() == 0 && item.getCost() != 0) {
+                cartItem.setCost(item.getCost());
+            }
+            if (cartItem.getType() == null && item.getType() != null) {
+                cartItem.setType(item.getType());
+            }
+            // ... more nested conditions
+        }
+    }
+}
+```
+
+**Analysis:**
+Multiple levels of nesting make the method difficult to understand and test. The method handles validation, searching, quantity merging, and property syncing all in one place, violating the Single Responsibility Principle.
+
+**Recommendations:**
+- Extract property synchronization logic into a separate `syncMissingProperties()` helper method
+- Extract the merge logic into a `mergeItemQuantities()` method
+- Consider using early returns to reduce nesting depth
+- This would improve testability and maintainability while reducing cognitive load
+
+### 2. Inefficient Logging in Controllers (Java)
+**Location:** Multiple controllers (ShoppingCartController, NeedController, BundleController)
+**Rule:** java:S2629
+**Severity:** Minor (Performance Impact)
+
+**Issue:**
+String concatenation occurs before the logging framework checks if the log level is enabled. Example from `ShoppingCartController.java:48`:
+
+```java
+LOG.info(String.format("GET /cart/%s", usernameString));
+```
+
+**Analysis:**
+The `String.format()` method executes even when INFO logging is disabled, creating unnecessary String objects and impacting performance. This pattern appears ~20+ times across controllers.
+
+**Recommendations:**
+- Use parameterized logging: `LOG.log(Level.INFO, "GET /cart/{0}", usernameString);`
+- This defers string formatting until the log level check passes
+- Alternatively, migrate to SLF4J for cleaner syntax: `LOG.info("GET /cart/{}", usernameString);`
+
+### 3. Missing OnInit Interface Implementation (TypeScript)
+**Location:** `checkout.component.ts:80`, `login.component.ts:30`, `needs-detail.component.ts:62`
+**Rule:** typescript:S7655
+**Severity:** Blocker
+
+**Issue:**
+Components define `ngOnInit()` lifecycle methods but don't implement the `OnInit` interface, violating Angular style guide recommendations.
+
+```typescript
+export class CheckoutComponent {
+  // ... fields
+
+  ngOnInit(): void {  // Missing 'implements OnInit' on class
+    this.loadCart();
+    this.loadBundles();
+  }
+}
+```
+
+**Analysis:**
+While the code functions correctly, not implementing the interface reduces type safety and makes the code less self-documenting. TypeScript cannot verify the lifecycle method signature matches the interface contract.
+
+**Recommendations:**
+```typescript
+export class CheckoutComponent implements OnInit {
+  ngOnInit(): void {
+    this.loadCart();
+    this.loadBundles();
+  }
+}
+```
+Benefits: Improved type safety, better IDE support, adherence to Angular best practices.
+
+### 4. Dependency Injection Fields Not Marked Readonly (TypeScript)
+**Location:** Throughout Angular components and services (90+ instances)
+**Rule:** typescript:S2933
+**Severity:** Major
+
+**Issue:**
+Injected dependencies are never reassigned but aren't marked as `readonly`. Example from `checkout.component.ts:25-29`:
+
+```typescript
+private location = inject(Location);
+private auth = inject(AuthService);
+private basket = inject(BasketService);
+private needsService = inject(NeedsService);
+private bundlesService = inject(BundlesService);
+```
+
+**Analysis:**
+These fields are assigned once during initialization and never reassigned. Marking them as `readonly` provides compile-time guarantees and documents the immutability contract. This is especially important for dependency injection where reassignment would break the service pattern.
+
+**Recommendations:**
+```typescript
+private readonly location = inject(Location);
+private readonly auth = inject(AuthService);
+private readonly basket = inject(BasketService);
+private readonly needsService = inject(NeedsService);
+private readonly bundlesService = inject(BundlesService);
+```
+Benefits: Prevents accidental reassignment, improves code clarity, enables better optimizations by the TypeScript compiler.
+
 
 ## Testing
 > _This section will provide information about the testing performed
