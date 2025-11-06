@@ -205,6 +205,10 @@ Multiple levels of nesting make the method difficult to understand and test. The
 - Consider using early returns to reduce nesting depth
 - This would improve testability and maintainability while reducing cognitive load
 
+**SonarQube Screenshot:**
+
+![SonarQube Issue 1: High Cognitive Complexity](images/sonarqube-issue1-cognitive-complexity.png)
+
 ### 2. Inefficient Logging in Controllers (Java)
 **Location:** Multiple controllers (ShoppingCartController, NeedController, BundleController)
 **Rule:** java:S2629
@@ -224,6 +228,10 @@ The `String.format()` method executes even when INFO logging is disabled, creati
 - Use parameterized logging: `LOG.log(Level.INFO, "GET /cart/{0}", usernameString);`
 - This defers string formatting until the log level check passes
 - Alternatively, migrate to SLF4J for cleaner syntax: `LOG.info("GET /cart/{}", usernameString);`
+
+**SonarQube Screenshot:**
+
+![SonarQube Issue 2: Inefficient Logging](images/sonarqube-issue2-logging.png)
 
 ### 3. Missing OnInit Interface Implementation (TypeScript)
 **Location:** `checkout.component.ts:80`, `login.component.ts:30`, `needs-detail.component.ts:62`
@@ -258,6 +266,10 @@ export class CheckoutComponent implements OnInit {
 ```
 Benefits: Improved type safety, better IDE support, adherence to Angular best practices.
 
+**SonarQube Screenshot:**
+
+![SonarQube Issue 3: Missing OnInit Interface](images/sonarqube-issue3-oninit.png)
+
 ### 4. Dependency Injection Fields Not Marked Readonly (TypeScript)
 **Location:** Throughout Angular components and services (90+ instances)
 **Rule:** typescript:S2933
@@ -286,6 +298,10 @@ private readonly needsService = inject(NeedsService);
 private readonly bundlesService = inject(BundlesService);
 ```
 Benefits: Prevents accidental reassignment, improves code clarity, enables better optimizations by the TypeScript compiler.
+
+**SonarQube Screenshot:**
+
+![SonarQube Issue 4: Readonly Fields](images/sonarqube-issue4-readonly.png)
 
 
 ## Testing
