@@ -10,7 +10,8 @@
   <section class="subs-header">
     <div class="title-wrap">
       <h1>Subscriptions</h1>
-      <p class="subtitle">Create and manage internet plans</p>
+      <p class="subtitle" *ngIf="isManager$ | async">Create and manage internet plans</p>
+      <p class="subtitle" *ngIf="isHelper$ | async">Browse and subscribe to internet plans</p>
     </div>
 
     <!-- Meta summary: shows total count -->
@@ -24,9 +25,32 @@
   </section>
 
   <!-- ========================================================= -->
-  <!-- Add Subscription Input / Actions -->
+  <!-- My Current Subscription (Helper Only) -->
   <!-- ========================================================= -->
-  <div class="actions">
+  <div *ngIf="isHelper$ | async" class="current-subscription">
+    <ng-container *ngIf="userSubscription$ | async as currentSub; else noSubscription">
+      <div class="current-sub-card">
+        <h3>My Current Subscription</h3>
+        <div class="sub-details">
+          <p><strong>Plan:</strong> {{ currentSub.name }}</p>
+          <p><strong>ID:</strong> {{ currentSub.id }}</p>
+          <button type="button" class="cancel-btn" (click)="cancelSubscription()">
+            Cancel Subscription
+          </button>
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #noSubscription>
+      <div class="no-sub-card">
+        <p>You don't have an active subscription. Browse plans below to subscribe!</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Add Subscription Input / Actions (Manager Only) -->
+  <!-- ========================================================= -->
+  <div class="actions" *ngIf="isManager$ | async">
     <!-- Accessibility: visually hidden label for screen readers -->
     <label for="new-subscription" class="visually-hidden">Subscription name</label>
 
@@ -89,15 +113,35 @@
         <span class="shine" aria-hidden="true"></span>
       </a>
 
-      <!-- Delete button for each item -->
-      <!-- Calls delete(s) from component -->
-      <button
-        type="button"
-        class="delete"
-        title="Delete subscription"
-        (click)="delete(s)">
-        ✕
-      </button>
+      <!-- Role-based actions -->
+      <!-- Manager sees delete button -->
+      <ng-container *ngIf="isManager$ | async">
+        <button
+          type="button"
+          class="delete"
+          title="Delete subscription"
+          (click)="delete(s)">
+          ✕
+        </button>
+      </ng-container>
+
+      <!-- Helper sees subscribe button (only if not already subscribed) -->
+      <ng-container *ngIf="isHelper$ | async">
+        <ng-container *ngIf="userSubscription$ | async as currentSub; else showSubscribe">
+          <!-- If helper already has this subscription, show "Current" badge -->
+          <span *ngIf="currentSub.id === s.id" class="current-badge">Current Plan</span>
+        </ng-container>
+        <ng-template #showSubscribe>
+          <!-- Helper has no subscription, show subscribe button -->
+          <button
+            type="button"
+            class="subscribe-btn"
+            title="Subscribe to this plan"
+            (click)="subscribeToplan(s.id)">
+            Subscribe
+          </button>
+        </ng-template>
+      </ng-container>
     </li>
   </ul>
 

@@ -15,13 +15,21 @@
 
   <hr />
 
-  <!-- Editable field -->
+  <!-- Editable field (Manager only) or Read-only (Helper) -->
   <div>
     <label for="subscription-name">Product name: </label>
-    <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
+    <ng-container *ngIf="isManager$ | async; else readOnlyName">
+      <!-- Manager: Editable input -->
+      <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
+    </ng-container>
+    <ng-template #readOnlyName>
+      <!-- Helper: Read-only display -->
+      <span>{{ subscription.name }}</span>
+    </ng-template>
   </div>
 
   <!-- Buttons -->
   <button type="button" (click)="goBack()">Go back</button>
-  <button type="button" (click)="save()">Save</button>
+  <!-- Save button only visible to Managers -->
+  <button type="button" *ngIf="isManager$ | async" (click)="save()">Save</button>
 </div>

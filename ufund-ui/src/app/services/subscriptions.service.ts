@@ -1,22 +1,31 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Subscription } from '../models/subscriptions';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { MessageService } from './message.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class SubscriptionService {
   // Base URL of the subscriptions API (your backend)
   private subscriptionsUrl = 'http://localhost:8080/subscriptions';
 
-  // HTTP options: sets content type to JSON
-  httpOptions = {
-    headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-  };
+  // Inject dependencies
+  private messageService = inject(MessageService);
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
 
-  // Inject dependencies: MessageService for logging, HttpClient for API calls
-  constructor(private messageService: MessageService, private http: HttpClient) {}
+  // Helper method to get HTTP options with user ID header for authorization
+  private getHttpOptions(): { headers: HttpHeaders } {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    const userId = this.auth.currentUserId;
+
+    if (userId) {
+      return { headers: headers.set('X-User-Id', userId) };
+    }
+    return { headers };
+  }
 
   // Fetch all subscriptions
   getSubscriptions(): Observable<Subscription[]> {
@@ -36,25 +45,28 @@ export class SubscriptionService {
   }
 
   // Update a subscription (PUT request)
+  // Requires admin role - sends X-User-Id header for backend authorization
   updateSubscription(subscription: Subscription): Observable<any> {
-    return this.http.put(this.subscriptionsUrl, subscription, this.httpOptions).pipe(
+    return this.http.put(this.subscriptionsUrl, subscription, this.getHttpOptions()).pipe(
       tap(_ => this.log(`updated subscription id=${subscription.id}`)),
       catchError(this.handleError<any>('updateSubscription'))
     );
   }
 
   // Add a new subscription (POST request)
+  // Requires admin role - sends X-User-Id header for backend authorization
   addSubscription(subscription: Subscription): Observable<Subscription> {
-    return this.http.post<Subscription>(this.subscriptionsUrl, subscription, this.httpOptions).pipe(
+    return this.http.post<Subscription>(this.subscriptionsUrl, subscription, this.getHttpOptions()).pipe(
       tap((s: Subscription) => this.log(`added subscription w/ id=${s.id}`)),
       catchError(this.handleError<Subscription>('addSubscription'))
     );
   }
 
   // Delete a subscription by ID
+  // Requires admin role - sends X-User-Id header for backend authorization
   deleteSubscription(id: string): Observable<Subscription> {
     const url = `${this.subscriptionsUrl}/${id}`;
-    return this.http.delete<Subscription>(url, this.httpOptions).pipe(
+    return this.http.delete<Subscription>(url, this.getHttpOptions()).pipe(
       tap(_ => this.log(`deleted subscription id=${id}`)),
       catchError(this.handleError<Subscription>('deleteSubscription'))
     );
