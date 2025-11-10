@@ -27,7 +27,7 @@
               Qty: <strong>{{ item.currentQuantity }}</strong>
               &nbsp;•&nbsp;
               Cost:
-              <ng-container *ngIf="discountEligible().has(item.name); else regularCost">
+              <ng-container *ngIf="item?.bundleId; else regularCost">
                 <strong>
                   <s>{{ item.cost | currency }}</s>
                   → {{ (item.cost * 0.95) | currency }}
@@ -42,7 +42,7 @@
 
           <!-- Line total = unit cost * quantity -->
           <div class="item-total">
-            <ng-container *ngIf="discountEligible().has(item.name); else regularTotal">
+            <ng-container *ngIf="item?.bundleId; else regularTotal">
               <s>{{ (item.cost * (item.currentQuantity || 0)) | currency }}</s>
               → {{ ((item.cost * 0.95) * (item.currentQuantity || 0)) | currency }}
             </ng-container>

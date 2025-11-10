@@ -61,7 +61,12 @@ export class BasketService {
    * @param need - the Need object or just its name
    * @param quantity - optional explicit quantity to add
    */
-  addNeed(userId: string | number, need: Need | string, quantity?: number): Observable<void> {
+  addNeed(
+    userId: string | number,
+    need: Need | string,
+    quantity?: number,
+    options?: { bundleId?: string }
+  ): Observable<void> {
     const name = typeof need === 'string' ? need : need.name;
     const cost = typeof need === 'string' ? undefined : need.cost;
     const fallbackQty = typeof need === 'string' ? 1 : (need.currentQuantity ?? 1);
@@ -72,6 +77,7 @@ export class BasketService {
 
     const body: any = { name, currentQuantity: qty };
     if (typeof cost !== 'undefined') body.cost = cost;
+    if (options?.bundleId) body.bundleId = options.bundleId;
 
     return this.http.post<void>(
       `${this.baseUrl}/${encodeURIComponent(String(userId))}/cart/items`,

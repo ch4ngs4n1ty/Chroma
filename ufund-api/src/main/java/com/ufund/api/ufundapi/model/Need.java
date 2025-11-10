@@ -16,6 +16,8 @@ public class Need {
     @JsonProperty("currentQuantity") private int currentQuantity;
     @JsonProperty("requiredQuantity") private int requiredQuantity;
     @JsonProperty("type") private String type;
+    // Optional: identifies the bundle this item was added from (if any)
+    @JsonProperty("bundleId") private String bundleId;
 
     /**
      * Need constructor
@@ -30,6 +32,7 @@ public class Need {
         this.currentQuantity = currentQuantity; 
         this.requiredQuantity = requiredQuantity; 
         this.type = type;
+        // bundleId is optional and may be set via setter when deserialized
     }
 
     /**
@@ -78,6 +81,17 @@ public class Need {
      */
     public void setType(String type){
         this.type = type;
+    }
+
+    /**
+     * Optional bundle identifier if the item was added via Bundles UI
+     */
+    public String getBundleId() {
+        return this.bundleId;
+    }
+
+    public void setBundleId(String bundleId) {
+        this.bundleId = bundleId;
     }
 
     /**
