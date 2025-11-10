@@ -1,29 +1,44 @@
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.model.Need;
-import com.ufund.api.ufundapi.model.ShoppingCart;
-import com.ufund.api.ufundapi.model.User;
-import com.ufund.api.ufundapi.persistence.UserDAO;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import com.ufund.api.ufundapi.model.Need;
+import com.ufund.api.ufundapi.model.ShoppingCart;
+import com.ufund.api.ufundapi.model.Subscription;
+import com.ufund.api.ufundapi.model.User;
+import com.ufund.api.ufundapi.persistence.SubscriptionDAO;
+import com.ufund.api.ufundapi.persistence.UserDAO;
 
 class UserControllerTest {
 
     private UserDAO userDao;
+    private SubscriptionDAO subscriptionDao;
     private UserController controller;
 
     @BeforeEach
     void setup() {
         userDao = mock(UserDAO.class);
-        controller = new UserController(userDao);
+        subscriptionDao = mock(SubscriptionDAO.class);
+        controller = new UserController(userDao, subscriptionDao);
+    }
+
+    private Subscription sub(String id, String name) {
+        return new Subscription(id, name, Arrays.asList("Students"), "50/10", "U", 10.0, 5.0, false);
     }
 
     @Test
@@ -388,6 +403,173 @@ class UserControllerTest {
         when(userDao.getUser("1")).thenThrow(IOException.class);
         Need item = new Need("Router", 49.0, 1, 10, "hardware");
         ResponseEntity<?> res = controller.removeFromShoppingCart("1", item);
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
+    }
+        /* ---------------- GET /users/{id}/subscription ---------------- */
+
+    @Test
+    void getUserSubscription_ok() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        u.setSubscriptionId("sub-1");
+        when(userDao.getUser("u1")).thenReturn(u);
+        Subscription s = sub("sub-1", "Basic");
+        when(subscriptionDao.getSubscription("sub-1")).thenReturn(s);
+
+        ResponseEntity<Subscription> res = controller.getUserSubscription("u1");
+
+        assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals(s, res.getBody());
+    }
+
+    @Test
+    void getUserSubscription_userNotFound() throws IOException {
+        when(userDao.getUser("missing")).thenReturn(null);
+
+        ResponseEntity<Subscription> res = controller.getUserSubscription("missing");
+
+        assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
+    }
+
+    @Test
+    void getUserSubscription_noCurrentPlan_returns204() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        u.setSubscriptionId(null); // no plan
+        when(userDao.getUser("u1")).thenReturn(u);
+
+        ResponseEntity<Subscription> res = controller.getUserSubscription("u1");
+
+        assertEquals(HttpStatus.NO_CONTENT, res.getStatusCode());
+    }
+
+    @Test
+    void getUserSubscription_danglingPlanId_returns204() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        u.setSubscriptionId("sub-zzz");
+        when(userDao.getUser("u1")).thenReturn(u);
+        when(subscriptionDao.getSubscription("sub-zzz")).thenReturn(null);
+
+        ResponseEntity<Subscription> res = controller.getUserSubscription("u1");
+
+        assertEquals(HttpStatus.NO_CONTENT, res.getStatusCode());
+    }
+
+    @Test
+    void getUserSubscription_ioError() throws IOException {
+        when(userDao.getUser("u1")).thenThrow(new IOException("boom"));
+
+        ResponseEntity<Subscription> res = controller.getUserSubscription("u1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
+    }
+
+    /* ---------------- PUT /users/{id}/subscription?planId=... ---------------- */
+
+    @Test
+    void assignSubscription_ok() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        when(userDao.getUser("u1")).thenReturn(u);
+
+        Subscription plan = sub("sub-5", "Plus");
+        when(subscriptionDao.getSubscription("sub-5")).thenReturn(plan);
+
+        ResponseEntity<Subscription> res = controller.assignSubscription("u1", "sub-5");
+
+        assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals(plan, res.getBody());
+        // ensure we saved the change
+        verify(userDao, times(1)).updateUser(argThat(saved -> "sub-5".equals(saved.getSubscriptionId())));
+    }
+
+    @Test
+    void assignSubscription_userNotFound() throws IOException {
+        when(userDao.getUser("missing")).thenReturn(null);
+
+        ResponseEntity<Subscription> res = controller.assignSubscription("missing", "sub-1");
+
+        assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
+    }
+
+    @Test
+    void assignSubscription_planNotFound_badRequest() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        when(userDao.getUser("u1")).thenReturn(u);
+        when(subscriptionDao.getSubscription("nope")).thenReturn(null);
+
+        ResponseEntity<Subscription> res = controller.assignSubscription("u1", "nope");
+
+        assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
+        verify(userDao, times(0)).updateUser(any());
+    }
+
+    @Test
+    void assignSubscription_ioOnLookupUser() throws IOException {
+        when(userDao.getUser("u1")).thenThrow(new IOException("io"));
+
+        ResponseEntity<Subscription> res = controller.assignSubscription("u1", "sub-1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
+    }
+
+    @Test
+    void assignSubscription_ioOnLookupPlan() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        when(userDao.getUser("u1")).thenReturn(u);
+        when(subscriptionDao.getSubscription("sub-1")).thenThrow(new IOException("io"));
+
+        ResponseEntity<Subscription> res = controller.assignSubscription("u1", "sub-1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
+    }
+
+    @Test
+    void assignSubscription_ioOnUpdateUser() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        when(userDao.getUser("u1")).thenReturn(u);
+        when(subscriptionDao.getSubscription("sub-1")).thenReturn(sub("sub-1", "Basic"));
+        doThrow(new IOException("save-fail")).when(userDao).updateUser(any(User.class));
+
+        ResponseEntity<Subscription> res = controller.assignSubscription("u1", "sub-1");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
+    }
+
+    /* ---------------- DELETE /users/{id}/subscription ---------------- */
+
+    @Test
+    void cancelSubscription_noContent() throws IOException {
+        User u = new User();
+        u.setId("u1");
+        u.setSubscriptionId("sub-2");
+        when(userDao.getUser("u1")).thenReturn(u);
+
+        ResponseEntity<Void> res = controller.cancelSubscription("u1");
+
+        assertEquals(HttpStatus.NO_CONTENT, res.getStatusCode());
+        verify(userDao, times(1)).updateUser(argThat(saved -> saved.getSubscriptionId() == null));
+    }
+
+    @Test
+    void cancelSubscription_userNotFound() throws IOException {
+        when(userDao.getUser("missing")).thenReturn(null);
+
+        ResponseEntity<Void> res = controller.cancelSubscription("missing");
+
+        assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
+    }
+
+    @Test
+    void cancelSubscription_io() throws IOException {
+        when(userDao.getUser("u1")).thenThrow(new IOException("io"));
+
+        ResponseEntity<Void> res = controller.cancelSubscription("u1");
+
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
     }
 }
