@@ -1,13 +1,4 @@
 [ {
-  "id" : "sub-100",
-  "name" : "Yay",
-  "target" : [ "Students", "Low-income" ],
-  "down_up_mbps" : "50/10",
-  "data_policy" : "Unlimited (network management above 500 GB)",
-  "monthly_price_usd" : 35.0,
-  "subsidized_price_usd" : 12.0,
-  "ten_percent_bundle_enhancement" : true
-}, {
   "id" : "sub-200",
   "name" : "Student Plus+",
   "target" : [ "Students" ],
