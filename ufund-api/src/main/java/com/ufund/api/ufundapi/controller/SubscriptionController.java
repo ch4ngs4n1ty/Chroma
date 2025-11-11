@@ -23,17 +23,30 @@ import com.ufund.api.ufundapi.persistence.SubscriptionDAO;
 @CrossOrigin(origins = {"http://localhost:4200","http://localhost:4000"})
 @RestController
 @RequestMapping("subscriptions")
+/**
+ * REST controller for managing {@link com.ufund.api.ufundapi.model.Subscription} resources.
+ *
+ * Exposes endpoints to list, search, fetch by id, create, update, and delete
+ * subscription products. Certain operations are intended for admin usage.
+ */
 public class SubscriptionController {
     private static final Logger LOG = Logger.getLogger(SubscriptionController.class.getName());
 
     private final SubscriptionDAO subscriptionDao;
 
+    /**
+     * Creates a controller backed by the provided Subscription DAO.
+     * @param subscriptionDao persistence gateway for subscriptions
+     */
     public SubscriptionController(SubscriptionDAO subscriptionDao) {
         this.subscriptionDao = subscriptionDao;
     }
 
     // Helper and Admin
-    // GET /subscriptions
+    /**
+     * GET /subscriptions
+     * Returns all subscriptions.
+     */
     @GetMapping("")
     public ResponseEntity<Subscription[]> getSubscriptions() {
         LOG.info("GET /subscriptions");
@@ -46,7 +59,11 @@ public class SubscriptionController {
         }
     }
 
-    // 
+    /**
+     * GET /subscriptions/?name={term}
+     * Searches for subscriptions by case-insensitive name match. Trailing slash kept
+     * for compatibility with existing clients.
+     */
     @GetMapping("/")
     public ResponseEntity<Subscription[]> searchSubscriptions(@RequestParam String name) {
         LOG.info("GET /subscriptions/?name=" + name);
@@ -60,10 +77,15 @@ public class SubscriptionController {
     }
 
     @GetMapping(value = "", params = "name")
+    /** Delegates to {@link #searchSubscriptions(String)} for non-slash query style. */
     public ResponseEntity<Subscription[]> searchSubscriptionsNoSlash(@RequestParam String name) {
         return searchSubscriptions(name);
     }
 
+    /**
+     * GET /subscriptions/{id}
+     * Fetch a single subscription by id.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<Subscription> getSubscription(@PathVariable String id) {
         LOG.info("GET /subscriptions/" + id);
@@ -78,7 +100,11 @@ public class SubscriptionController {
     }
 
     // Admin
-    // POST /subscriptions
+    /**
+     * POST /subscriptions
+     * Creates a new subscription. The DAO assigns the id (e.g., sub-###) when missing.
+     * Returns 409 if a duplicate id would be created.
+     */
     @PostMapping("")
     public ResponseEntity<Subscription> createSubscription(@RequestBody Subscription subscription) {
         LOG.info("POST /subscriptions " + subscription);
@@ -99,7 +125,11 @@ public class SubscriptionController {
     }
 
     // Admin
-    // PUT /subscriptions
+    /**
+     * PUT /subscriptions
+     * Updates an existing subscription. Requires a non-blank id in the payload.
+     * Returns 404 if the subscription does not exist, or 400 if id is blank.
+     */
     @PutMapping("")
     public ResponseEntity<Subscription> updateSubscription(@RequestBody Subscription subscription) {
         LOG.info("PUT /subscriptions " + subscription);
@@ -116,6 +146,10 @@ public class SubscriptionController {
         }
     }
 
+    /**
+     * DELETE /subscriptions/{id}
+     * Deletes a subscription by id.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<HttpStatus> deleteSubscription(@PathVariable String id) {
         LOG.info("DELETE /subscriptions/" + id);
