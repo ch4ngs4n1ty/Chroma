@@ -114,4 +114,78 @@ public class ShoppingCartTest {
         cart.setItemsInShoppingCart(null);
         assertEquals(0, cart.getItemsInShoppingCart().length);
     }
+
+    @Test
+    public void testAddItem_MergeQuantity_DefaultIncomingToOne() {
+        ShoppingCart cart = new ShoppingCart();
+        Need base = new Need("Router", 0.0, 2, 0, null);
+        cart.addItem(base);
+
+        // Merge with positive incoming quantity
+        Need inc = new Need("Router", 0.0, 3, 0, null);
+        cart.addItem(inc);
+        assertEquals(5, base.getCurrentQuantity());
+
+        // Merge with non-positive incoming quantity -> defaults to +1
+        Need incZero = new Need("Router", 0.0, 0, 0, null);
+        cart.addItem(incZero);
+        assertEquals(6, base.getCurrentQuantity());
+
+        Need incNeg = new Need("Router", 0.0, -7, 0, null);
+        cart.addItem(incNeg);
+        assertEquals(7, base.getCurrentQuantity());
+    }
+
+    @Test
+    public void testAddItem_AdoptsMissingCostTypeRequiredAndBundle() {
+        ShoppingCart cart = new ShoppingCart();
+        // Existing line has missing fields: cost=0, type=null, required=0, bundleId=null
+        Need existing = new Need("Switch", 0.0, 2, 0, null);
+        cart.addItem(existing);
+
+        Need incoming = new Need("Switch", 12.34, 3, 50, "hardware");
+        incoming.setBundleId("BUNDLE-1");
+        cart.addItem(incoming);
+
+        assertEquals(5, existing.getCurrentQuantity());
+        assertEquals(12.34, existing.getCost(), 0.0001);
+        assertEquals("hardware", existing.getType());
+        assertEquals(50, existing.getRequiredQuantity());
+        assertEquals("BUNDLE-1", existing.getBundleId());
+    }
+
+    @Test
+    public void testAddItem_DoesNotOverwritePreexistingFields() {
+        ShoppingCart cart = new ShoppingCart();
+        Need existing = new Need("Modem", 9.99, 4, 10, "oldType");
+        existing.setBundleId("EXISTING");
+        cart.addItem(existing);
+
+        Need incoming = new Need("Modem", 42.0, 2, 99, "newType");
+        incoming.setBundleId("NEW-ONE");
+        cart.addItem(incoming);
+
+        // Quantity merges
+        assertEquals(6, existing.getCurrentQuantity());
+        // Fields remain unchanged because existing has values set
+        assertEquals(9.99, existing.getCost(), 0.0001);
+        assertEquals("oldType", existing.getType());
+        assertEquals(10, existing.getRequiredQuantity());
+        assertEquals("EXISTING", existing.getBundleId());
+    }
+
+    @Test
+    public void testAddItem_ClampNegativeExistingQuantityBeforeMerge() {
+        ShoppingCart cart = new ShoppingCart();
+        Need existing = new Need("AP", 5.0, 1, 0, "hw");
+        cart.addItem(existing);
+        // Simulate corrupted negative quantity already in cart
+        existing.setCurrentQuantity(-5);
+
+        Need incoming = new Need("AP", 0.0, 2, 0, null);
+        cart.addItem(incoming);
+
+        // Math.max(0, -5) + 2 => 2
+        assertEquals(2, existing.getCurrentQuantity());
+    }
 }
