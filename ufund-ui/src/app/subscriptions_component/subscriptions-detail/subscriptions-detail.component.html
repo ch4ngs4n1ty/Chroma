@@ -2,26 +2,86 @@
 <div *ngIf="subscription" style="text-align: center; max-width: 400px; margin: 50px auto;">
   <h2>{{ subscription.name | uppercase }} Details</h2>
 
-  <!-- Display details -->
+  <!-- Display / Edit details -->
   <div><strong>ID:</strong> {{ subscription.id }}</div>
-  <div><strong>Targets:</strong> {{ subscription.target?.join(', ') }}</div>
-  <div><strong>Speed:</strong> {{ subscription.down_up_mbps }}</div>
-  <div><strong>Data Policy:</strong> {{ subscription.data_policy }}</div>
-  <div><strong>Monthly Price:</strong> ${{ subscription.monthly_price_usd }}</div>
-  <div><strong>Subsidized Price:</strong> ${{ subscription.subsidized_price_usd }}</div>
-  <div><strong>Bundle Enhancement:</strong> 
-    {{ subscription.ten_percent_bundle_enhancement ? 'Yes (10%)' : 'No' }}
+
+  <div>
+    <label for="targets">Targets:</label>
+    <ng-container *ngIf="isManager$ | async; else readOnlyTargets">
+      <input id="targets" [(ngModel)]="targetCsv" placeholder="e.g., Students, Low-income" />
+    </ng-container>
+    <ng-template #readOnlyTargets>
+      <span>{{ subscription.target?.join(', ') }}</span>
+    </ng-template>
+  </div>
+
+  <div>
+    <label for="speed">Speed:</label>
+    <ng-container *ngIf="isManager$ | async; else readOnlySpeed">
+      <input id="speed" [(ngModel)]="subscription.down_up_mbps" placeholder="e.g., 50/10" />
+    </ng-container>
+    <ng-template #readOnlySpeed>
+      <span>{{ subscription.down_up_mbps }}</span>
+    </ng-template>
+  </div>
+
+  <div>
+    <label for="policy">Data Policy:</label>
+    <ng-container *ngIf="isManager$ | async; else readOnlyPolicy">
+      <input id="policy" [(ngModel)]="subscription.data_policy" placeholder="e.g., Unlimited (managed above 500 GB)" />
+    </ng-container>
+    <ng-template #readOnlyPolicy>
+      <span>{{ subscription.data_policy }}</span>
+    </ng-template>
+  </div>
+
+  <div>
+    <label for="price">Monthly Price (USD):</label>
+    <ng-container *ngIf="isManager$ | async; else readOnlyPrice">
+      <input id="price" type="number" step="0.01" [(ngModel)]="subscription.monthly_price_usd" />
+    </ng-container>
+    <ng-template #readOnlyPrice>
+      <span>${{ subscription.monthly_price_usd }}</span>
+    </ng-template>
+  </div>
+
+  <div>
+    <label for="subsidized">Subsidized Price (USD):</label>
+    <ng-container *ngIf="isManager$ | async; else readOnlySubsidized">
+      <input id="subsidized" type="number" step="0.01" [(ngModel)]="subscription.subsidized_price_usd" />
+    </ng-container>
+    <ng-template #readOnlySubsidized>
+      <span>${{ subscription.subsidized_price_usd }}</span>
+    </ng-template>
+  </div>
+
+  <div>
+    <label for="bundleEnh">Bundle Enhancement (10%):</label>
+    <ng-container *ngIf="isManager$ | async; else readOnlyEnh">
+      <input id="bundleEnh" type="checkbox" [(ngModel)]="subscription.ten_percent_bundle_enhancement" />
+    </ng-container>
+    <ng-template #readOnlyEnh>
+      <span>{{ subscription.ten_percent_bundle_enhancement ? 'Yes (10%)' : 'No' }}</span>
+    </ng-template>
   </div>
 
   <hr />
 
-  <!-- Editable field -->
+  <!-- Editable field (Manager only) or Read-only (Helper) -->
   <div>
     <label for="subscription-name">Product name: </label>
-    <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
+    <ng-container *ngIf="isManager$ | async; else readOnlyName">
+      <!-- Manager: Editable input -->
+      <input id="subscription-name" [(ngModel)]="subscription.name" placeholder="name" />
+    </ng-container>
+    <ng-template #readOnlyName>
+      <!-- Helper: Read-only display -->
+      <span>{{ subscription.name }}</span>
+    </ng-template>
   </div>
 
   <!-- Buttons -->
   <button type="button" (click)="goBack()">Go back</button>
-  <button type="button" (click)="save()">Save</button>
+  <!-- Save button only visible to Managers -->
+  <button type="button" *ngIf="isManager$ | async" (click)="save()">Save</button>
 </div>

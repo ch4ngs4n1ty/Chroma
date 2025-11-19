@@ -110,7 +110,7 @@ export class BundlesComponent implements OnInit {
         if (names.length === 0) return of(null);
         // Run adds sequentially to avoid backend race conditions
         return from(names).pipe(
-          concatMap(n => this.basket.addNeed(principal, n, 1).pipe(take(1), catchError(() => of(null)))) ,
+          concatMap(n => this.basket.addNeed(principal, n, 1, { bundleId: b.id }).pipe(take(1), catchError(() => of(null)))) ,
           toArray(),
           finalize(() => { this.addingId = null; })
         );

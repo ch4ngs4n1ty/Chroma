@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, catchError, of } from 'rxjs';
 import { User } from '../models/user';
+import { Subscription } from '../models/subscriptions';
 
 /**
  * Service for interacting with the backend User API.
@@ -89,11 +90,11 @@ export class UserService {
 
   /**
    * TEMPORARY: Client-side login simulation.
-   * 
+   *
    * This method mimics an authentication process by:
    *  - Fetching all users matching the given username.
    *  - Checking the first user whose password matches exactly.
-   * 
+   *
    * Once a real authentication endpoint is added (e.g., `/auth/login`),
    * this should be replaced with proper token-based login.
    *
@@ -109,5 +110,45 @@ export class UserService {
         return u && u.password === password ? u : null;
       })
     );
+  }
+
+  /**
+   * Gets the current subscription for a user.
+   *
+   * @param userId The user's unique identifier.
+   * @returns An observable that emits the user's current {@link Subscription} or null if none.
+   */
+  getUserSubscription(userId: string): Observable<Subscription | null> {
+    return this.http.get<Subscription>(`${this.baseUrl}/${userId}/subscription`).pipe(
+      catchError((error) => {
+        // If 204 No Content or 404, return null (no subscription)
+        if (error.status === 204 || error.status === 404) {
+          return of(null);
+        }
+        throw error;
+      })
+    );
+  }
+
+  /**
+   * Assigns a subscription plan to a user (or switches their current plan).
+   *
+   * @param userId The user's unique identifier.
+   * @param planId The subscription plan ID to assign.
+   * @returns An observable that emits the assigned {@link Subscription}.
+   */
+  assignSubscription(userId: string, planId: string): Observable<Subscription> {
+    const params = new HttpParams().set('planId', planId);
+    return this.http.put<Subscription>(`${this.baseUrl}/${userId}/subscription`, null, { params });
+  }
+
+  /**
+   * Cancels a user's current subscription.
+   *
+   * @param userId The user's unique identifier.
+   * @returns An observable that completes when the subscription is cancelled.
+   */
+  cancelSubscription(userId: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${userId}/subscription`);
   }
 }

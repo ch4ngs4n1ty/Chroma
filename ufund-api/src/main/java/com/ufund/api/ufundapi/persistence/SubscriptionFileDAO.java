@@ -15,6 +15,13 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ufund.api.ufundapi.model.Subscription;
 
+/**
+ * JSON file-backed implementation of {@link SubscriptionDAO}.
+ *
+ * Stores subscriptions in a single JSON file and assigns ids in the form
+ * {@code sub-<n>} when missing. Thread-safety is provided by synchronizing on
+ * the internal map for all read/write operations.
+ */
 @Component
 public class SubscriptionFileDAO implements SubscriptionDAO{
     
@@ -29,6 +36,11 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
 
     private int nextNumericId = 1;  // at the top of the class
 
+    /**
+     * Creates a file-backed DAO for subscriptions and loads existing data.
+     * @param filename path to the JSON file
+     * @param objectMapper Jackson mapper used for serialization
+     */
     public SubscriptionFileDAO(
             @Value("${subscriptions.file:data/subscriptions.json}") String filename,
             ObjectMapper objectMapper) throws IOException {
@@ -40,6 +52,7 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
     /** helpers */
     private Subscription[] toArray() { return toArray(null); }
 
+    /** Converts the map into a filtered array by name, if provided. */
     private Subscription[] toArray(String containsText) {
         ArrayList<Subscription> list = new ArrayList<>();
         for (Subscription s : subscriptions.values()) {
@@ -53,6 +66,7 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
         return list.toArray(new Subscription[list.size()]);
     }
 
+    /** Writes the current state to disk. */
     private boolean save() throws IOException {
         Subscription[] arr = toArray();
         objectMapper.writerWithDefaultPrettyPrinter()
@@ -60,6 +74,7 @@ public class SubscriptionFileDAO implements SubscriptionDAO{
         return true;
     }
 
+    /** Loads the JSON file and initializes the id counter. */
     private boolean load() throws IOException {
         subscriptions = new TreeMap<>();
         File file = new File(filename);

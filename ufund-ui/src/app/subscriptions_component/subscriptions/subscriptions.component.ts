@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Subscription } from '../../models/subscriptions';
-import { NgFor, NgIf, UpperCasePipe, CommonModule } from '@angular/common';
+import { NgFor, NgIf, UpperCasePipe, CommonModule, AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SubscriptionDetailComponent } from '../subscriptions-detail/subscriptions-detail.component';
 import { SubscriptionService } from '../../services/subscriptions.service';
@@ -8,12 +8,15 @@ import { MessageService } from '../../services/message.service';
 import { RouterModule } from '@angular/router';
 import { ProgressService } from '../../services/progress.service';
 import { Location } from '@angular/common';
+import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../services/user.service';
+import { Observable, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-subscriptions', // Renders as <app-subscriptions>
   standalone: true,
   // Standalone component: import Angular features + child components directly
-  imports: [NgFor, FormsModule, NgIf, UpperCasePipe, SubscriptionDetailComponent, RouterModule, CommonModule],
+  imports: [NgFor, FormsModule, NgIf, UpperCasePipe, SubscriptionDetailComponent, RouterModule, CommonModule, AsyncPipe],
   templateUrl: './subscriptions.component.html',
   styleUrls: ['./subscriptions.component.css']
 })
@@ -28,12 +31,29 @@ export class SubscriptionsComponent implements OnInit {
   /** Input model for the "Add new subscription" text field. */
   draftName: string = '';
 
+  /** Role observables for conditional UI rendering */
+  isManager$ = this.auth.isManager$;
+  isHelper$ = this.auth.isHelper$;
+
+  /** Current user's subscription (for Helpers) */
+  userSubscription$: Observable<Subscription | null>;
+
   constructor(
     private subscriptionService: SubscriptionService, // CRUD operations for subscriptions
     private messageService: MessageService,           // Optional logging/toasts
     private progress: ProgressService,                // Lightweight UI state persistence
-    private location: Location                        // Browser back navigation
-  ) {}
+    private location: Location,                       // Browser back navigation
+    private auth: AuthService,                        // Authentication and role checking
+    private userService: UserService                  // User operations
+  ) {
+    // Set up user subscription observable - load user's current subscription
+    this.userSubscription$ = this.auth.user$.pipe(
+      switchMap(user => {
+        if (!user || !user.id) return of(null);
+        return this.userService.getUserSubscription(user.id);
+      })
+    );
+  }
 
   /**
    * Lifecycle: initialize UI state.
@@ -161,5 +181,56 @@ export class SubscriptionsComponent implements OnInit {
   /** Simple back navigation helper (uses browser history). */
   goBack(): void {
     this.location.back();
+  }
+
+  /**
+   * Subscribe the current user to a subscription plan (Helper action).
+   * @param planId The ID of the subscription plan to subscribe to
+   */
+  subscribeToplan(planId: string): void {
+    const userId = this.auth.currentUserId;
+    if (!userId) {
+      this.messageService.add('Error: You must be logged in to subscribe');
+      return;
+    }
+
+    this.userService.assignSubscription(userId, planId).subscribe({
+      next: (subscription) => {
+        this.messageService.add(`Successfully subscribed to ${subscription.name}!`);
+        // Refresh the user subscription observable by triggering a re-fetch
+        this.userSubscription$ = of(null).pipe(
+          switchMap(() => this.userService.getUserSubscription(userId))
+        );
+      },
+      error: (err) => {
+        this.messageService.add(`Error subscribing: ${err.message || 'Unknown error'}`);
+      }
+    });
+  }
+
+  /**
+   * Cancel the current user's subscription (Helper action).
+   */
+  cancelSubscription(): void {
+    const userId = this.auth.currentUserId;
+    if (!userId) {
+      this.messageService.add('Error: You must be logged in to cancel');
+      return;
+    }
+
+    if (!confirm('Are you sure you want to cancel your subscription?')) {
+      return;
+    }
+
+    this.userService.cancelSubscription(userId).subscribe({
+      next: () => {
+        this.messageService.add('Subscription cancelled successfully');
+        // Refresh the user subscription observable
+        this.userSubscription$ = of(null);
+      },
+      error: (err) => {
+        this.messageService.add(`Error cancelling subscription: ${err.message || 'Unknown error'}`);
+      }
+    });
   }
 }

@@ -45,6 +45,17 @@ public class ShoppingCart {
                 if (cartItem.getRequiredQuantity() == 0 && item.getRequiredQuantity() != 0) {
                     cartItem.setRequiredQuantity(item.getRequiredQuantity());
                 }
+                // Carry over bundleId if incoming item indicates it and existing is unset
+                try {
+                    // Method exists after adding bundleId to Need
+                    String incomingBundle = item.getBundleId();
+                    String existingBundle = cartItem.getBundleId();
+                    if (existingBundle == null && incomingBundle != null) {
+                        cartItem.setBundleId(incomingBundle);
+                    }
+                } catch (Exception ignored) {
+                    // Safe-guard: if older Need class without bundleId methods, ignore
+                }
                 return;
             }
         }

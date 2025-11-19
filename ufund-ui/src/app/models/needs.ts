@@ -5,4 +5,6 @@ export interface Need {
   currentQuantity: number;   // how many have been funded so far
   requiredQuantity: number;  // total required amount
   type: string;              // category (e.g., "hardware", "service")
+  // Optional: present when added via a Bundle; used for discount at checkout
+  bundleId?: string;
 }

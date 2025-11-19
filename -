@@ -1,0 +1,20 @@
+        if (user != null) {
+            ShoppingCart cart = user.getShoppingCart();
+            if (cart == null) cart = new ShoppingCart();
+            cart.removeItem(item);
+            user.setShoppingCart(cart);
+            users.put(user.getId(), user);
+            save();
+        }
+    }
+
+    /** Delete a user by id */
+    @Override
+    public boolean deleteUser(String id) throws IOException {
+        if (users.remove(id) != null) {
+            save();
+            return true;
+        }
+        return false;
+    }
+}
