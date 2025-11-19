@@ -142,32 +142,49 @@ Both the ViewModel and Model are built using Java and Spring Framework. Details 
 ### Overview of User Interface
 
 This section describes the web interface and flow; this is how the user views and interacts with the web application.
->_For the reference below, provide an initial draft image/sketch of possible layout of a mayor page of your User Interface and a brief description of the elements it contains **[Sprint 1]**_
 
-![Replace with your First concept of a layout for a mayor page in the User Interface](draft-layout-ui.png)
+The primary page in the application is the **Needs & Bundles catalog**, which donors see immediately after logging in. A fixed top navigation bar exposes global actions (browse catalog, open cart, view profile, manager dashboard) while the central content area shows a grid of Need and Bundle cards. Each card highlights impact (title, description, progress bar, cost) and provides quick actions to view details or add the item to the cart. A footer summarizes the mission and offers secondary links such as “How it works” and “Contact.”
 
-### 
-> _Provide a summary of the application's user interface.  Describe, from the user's perspective, the flow of the pages/navigation in the web application.
->  (Add low-fidelity mockups prior to initiating your **[Sprint 2]**  work so you have a good idea of the user interactions.) Eventually replace with representative screen shots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )_
+Below is a low‑fidelity sketch of the catalog layout from the donor’s perspective:
+![Overview of User Interface](overview_of_user_interface.png)
 
+### Navigation and Page Flow
+
+From the user’s perspective, the application behaves as a single‑page experience driven by the Angular router:
+
+- **Entry / Authentication:** Unauthenticated visitors land on a lightweight marketing/home view with a prominent “Browse Needs” and “Sign in / Sign up” actions. After successful login, the router redirects to the Needs catalog at `/needs`.
+- **Catalog Browsing:** On `/needs`, donors scroll through Need and Bundle cards, apply filters (e.g., category, urgency), and search by keyword. Clicking a card opens the **Need Detail** or **Bundle Detail** page (e.g., `/needs/:id`, `/bundles/:id`) showing richer descriptions, progress, and impact stories.
+- **Cart Interaction:** The cart icon in the top navigation shows the current item count and opens the **Cart** view (`/cart`) when clicked. The cart lists each selected Need/Bundle with quantity controls, subtotals, and a running total. Donors can adjust quantities or remove items and see the totals update in real time.
+- **Checkout Flow:** From the cart, donors proceed to a **Checkout** page that confirms items, summarizes impact, and collects minimal mock payment details. Submitting the form triggers a checkout request, shows a **Confirmation** screen with a receipt, and then clears the cart while updating need progress indicators.
+- **Manager Experience:** Users with the Manager role see an additional **Dashboard** link in the navigation. This leads to admin views for managing Needs and Bundles (e.g., `/admin/needs`, `/admin/bundles`), including create/edit forms and a simple reporting dashboard showing inventory, funding progress, and recent donations.
+
+Overall, the UI keeps donors in a smooth, linear flow: discover Needs → inspect details → add to cart → review cart → checkout → see confirmation, while managers follow a parallel flow focused on configuring and monitoring the catalog.
 
 ### View Tier
-> _**[Sprint 4]** Provide a summary of the View Tier UI of your architecture.
-> Describe the types of components in the tier and describe their
-> responsibilities.  This should be a narrative description, i.e. it has
-> a flow or "story line" that the reader can follow._
 
-> _**[Sprint 4]** You must  provide at least **2 sequence diagrams** as is relevant to a particular aspects 
-> of the design that you are describing.  (**For example**, in a shopping experience application you might create a 
-> sequence diagram of a customer searching for an item and adding to their cart.)
-> As these can span multiple tiers, be sure to include an relevant HTTP requests from the client-side to the server-side 
-> to help illustrate the end-to-end flow._
+The **View Tier** is implemented as an Angular Single Page Application. It consists of components, templates, and routing configuration that render the UI described above and orchestrate user interactions without exposing business rules directly to the browser.
 
-> _**[Sprint 4]** To adequately show your system, you will need to present the **class diagrams** where relevant in your design. Some additional tips:_
- >* _Class diagrams only apply to the **ViewModel** and **Model** Tier_
->* _A single class diagram of the entire system will not be effective. You may start with one, but will be need to break it down into smaller sections to account for requirements of each of the Tier static models below._
- >* _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
- >* _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
+At the top level, `AppComponent` hosts the application shell: a persistent navigation bar, a router outlet for page content, and a footer. The navigation bar component (`NavbarComponent`) shows the Chroma logo, primary links (Needs, Bundles, Dashboard), and the cart summary indicator; it subscribes to a cart service to display the current item count. The router maps URL fragments to page‑level components such as `NeedsListComponent`, `BundleListComponent`, `NeedDetailComponent`, `BundleDetailComponent`, `CartComponent`, `CheckoutComponent`, and `AdminDashboardComponent`.
+
+Page‑level components compose smaller presentational components. For example, `NeedsListComponent` renders a `FilterBarComponent` (for search, filter, and sort controls) above a grid of `NeedCardComponent` and `BundleCardComponent` instances. Each card displays an image, title, brief description, cost, and a progress bar; user actions on the card (e.g., “View”, “Add to cart”) raise events that the parent component handles by delegating to Angular services in the ViewModel tier.
+
+The **Cart** and **Checkout** views are optimized for clarity and feedback. `CartComponent` presents a list of line items with quantity steppers and immediate updates to subtotals and totals. When the user clicks “Checkout,” the component navigates to `CheckoutComponent`, which shows a summary of the donation, a mock payment form, and impact messaging. Upon successful checkout, the confirmation view thanks the donor and offers navigation back to the catalog.
+
+Manager‑facing views reuse many of the same visual building blocks but surface additional controls. For example, `AdminNeedsTableComponent` shows Needs in a tabular layout with actions to create, edit, or archive items; `NeedFormComponent` and `BundleFormComponent` encapsulate the forms used to manage catalog entries. These components are kept visually consistent with donor views but add validation messages and role‑specific controls.
+
+#### Sequence Diagram 1 – Add Need to Cart
+
+The following sequence diagram shows how a donor adds a Need to their cart, spanning the View, ViewModel, and Model tiers and including the HTTP request:
+![Add Need To Cart](add_need_to_cart.png)
+
+From the donor’s perspective, this interaction is nearly instantaneous. They click “Add to cart,” see the cart badge increment in the navbar, and receive visual confirmation that their action succeeded, while the actual persistence and domain logic remains on the server.
+
+#### Sequence Diagram 2 – Checkout and Inventory Update
+
+The next sequence diagram illustrates the checkout flow, where a donor submits their cart and the system updates Need inventory:
+![Checkout and Inventory Update](checkout_and_inventory_update.png)
+
+In the UI, the donor simply sees the checkout spinner, then a confirmation screen with a receipt and updated impact indicators; behind the scenes, the ViewModel and Model tiers ensure that inventory is updated consistently and the cart is cleared.
 
 ### ViewModel Tier
 **Controllers**
@@ -176,14 +193,19 @@ This section describes the web interface and flow; this is how the user views an
 - `ShoppingCartController` — alternative cart endpoints by username (used during refactors).
 - *(Enhancement)* `BundleController` — list bundles, get bundle, add/remove.
 
-> _**[Sprint 4]** Provide a summary of this tier of your architecture. This
-> section will follow the same instructions that are given for the View
-> Tier above._
+The **ViewModel Tier** mediates between the Angular View components and the domain Model. In the backend, this tier is realized primarily by Spring `@RestController` classes (`NeedController`, `UserController`, `ShoppingCartController`, `BundleController`) and their corresponding service classes. On the frontend, Angular services (e.g., `NeedApiService`, `BundleApiService`, `CartService`, `AuthService`) encapsulate HTTP calls and expose observables/signals to components.
 
-> _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
-> static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
-![Replace with your ViewModel Tier class diagram 1, etc.](model-placeholder.png)
+`NeedController` exposes CRUD and search endpoints for Needs. It delegates to `NeedService`, which in turn talks to a repository or DAO responsible for persistence. `BundleController` behaves similarly for Bundles, orchestrating the retrieval of Bundles and their composition from Needs and optional Subscriptions. These controllers focus on request validation, HTTP concerns (status codes, parameter binding), and mapping between DTOs and domain objects—leaving business rules to services and models.
+
+`UserController` and `ShoppingCartController` are responsible for cart‑related operations. `UserController` owns the “cart for a specific user” endpoints (`/users/{id}/cart`), including checkout, while `ShoppingCartController` offers alternative cart operations keyed by username and is used during refactors or migrations. Both controllers delegate to `ShoppingCartService` for operations such as `addItem`, `incrementItem`, `removeItem`, and `checkout`, and to `UserService` for user lookups and authorization checks.
+
+On the client side, Angular services mirror this structure. For example, `NeedApiService` wraps calls to `/needs`, converts raw JSON into TypeScript models, and exposes methods such as `getAllNeeds()`, `searchNeeds(query)`, and `getNeedById(id)`. `CartService` hides the details of the cart API and maintains the cart summary in client‑side state so that multiple components (navbar, cart view, checkout) can reactively display consistent information.
+
+The following UML class diagram summarizes the main elements and relationships in the ViewModel tier (backend side):
+![Viewmodel Tier](viewmodeltier.png)
+
+
+This tier ensures that controllers remain thin and focused on HTTP concerns, while services handle orchestration and communicate with repositories/DAOs and the Model tier.
 
 ### Model Tier
 **Models**
@@ -192,14 +214,18 @@ This section describes the web interface and flow; this is how the user views an
 - `Need`
 - *(Enhancement)* `Bundle`, `BundleLineItem`, `Subscription`
 
-> _**[Sprint 2, 3 & 4]** Provide a summary of this tier of your architecture. This
-> section will follow the same instructions that are given for the View
-> Tier above._
+The **Model Tier** captures the core domain concepts of Chroma U‑Fund and enforces the invariants of the donation and inventory system. These classes are persisted by repositories but are designed independently of any particular storage technology.
 
-> _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
-> static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
-![Replace with your Model Tier class diagram 1, etc.](model-placeholder.png)
+`Need` represents a tangible item or service that donors can fund. It tracks identifying information (id, name), descriptive metadata (description, category, image URL), cost, and inventory fields such as `requiredQuantity` and `currentQuantity`. Business methods such as `incrementCurrentQuantity(amount)` and `isFullyFunded()` centralize the rules for how inventory changes and when a Need is considered complete.
+
+`User` represents an authenticated participant in the system (donor or manager). Each User is associated with exactly one `ShoppingCart`, which holds their current donation selections. The `ShoppingCart` aggregates a collection of Need line items and provides methods such as `addItem(need, qty)`, `incrementItem(need)`, `decrementItem(need)`, `removeItem(need)`, and `clear()`. `ShoppingCart` is also responsible for computing derived values like total cost, total monthly subscription commitment, and an itemized breakdown used in checkout receipts.
+
+The enhancement introduces `Bundle`, `BundleLineItem`, and `Subscription` to allow curated packages and recurring donations. A `Bundle` has a name, description, optional image, and a collection of `BundleLineItem` objects that reference Needs and/or a `Subscription`. A `BundleLineItem` includes a reference to the underlying Need (if applicable) and the quantity for that Need within the bundle. `Subscription` models recurring donations and includes fields such as `monthlyAmount`, `frequency`, and `durationMonths`.
+
+The following UML class diagram shows the relationships among the primary Model classes:
+![Model Tier](modeltier.png)
+
+By concentrating cart manipulation and inventory rules in these Model classes, the application ensures that both REST controllers and Angular views rely on a consistent source of truth for business behavior.
 
 ## OO Design Principles
 - **Single Responsibility (SRP):** Controllers only orchestrate HTTP; DAOs handle I/O; Angular services handle HTTP; components render UI.  
@@ -207,10 +233,12 @@ This section describes the web interface and flow; this is how the user views an
 - **Separation of Concerns:** View vs. ViewModel vs. Model; UI state (signals) distinct from transport (services).  
 - **Encapsulation:** Domain methods (`addItem`, `incrementItem`) keep cart mutation logic centralized.
 
+Across all tiers, the design applies these OO principles in a consistent way:
 
-> _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
-
-> _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
+- **Single Responsibility (SRP):** Angular components focus solely on presenting data and handling user interactions; they delegate data fetching and mutations to Angular services. Backend controllers focus on HTTP‑level concerns and delegate all business rules to services and Model classes. Repository/DAO classes are responsible only for persistence logic for a specific aggregate (e.g., `NeedRepository`, `UserRepository`, `BundleRepository`).
+- **Open/Closed (OCP):** The 10% enhancement (Bundles and Subscriptions) extends the system primarily by adding `Bundle`, `BundleLineItem`, and `Subscription` models plus `BundleController`/`BundleService` and related views. Existing `Need`, `ShoppingCart`, and `User` behavior remains largely unchanged, demonstrating that core abstractions were stable and could be extended without modification.
+- **Separation of Concerns:** The View tier handles layout and interaction; the ViewModel tier (controllers and services on both client and server) translates between HTTP/JSON and domain objects; the Model tier encapsulates domain rules such as inventory updates and checkout consistency. This separation is visible in the sequence diagrams: UI components never manipulate domain objects directly and are unaware of persistence details.
+- **Encapsulation:** Cart and inventory mutation logic is encapsulated within `ShoppingCart` and `Need` methods rather than being duplicated across controllers or views. Likewise, `Bundle` and `Subscription` hide the details of how total donation amounts and recurring commitments are computed. Callers rely on well‑named methods (`addItem`, `incrementCurrentQuantity`, `getTotalAmount`) instead of reaching into fields, which reduces coupling and makes it easier to evolve the implementation over time.
 
 ## Static Code Analysis/Future Design Improvements
 
