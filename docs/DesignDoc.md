@@ -175,6 +175,7 @@ Manager‑facing views reuse many of the same visual building blocks but surface
 #### Sequence Diagram 1 – Add Need to Cart
 
 The following sequence diagram shows how a donor adds a Need to their cart, spanning the View, ViewModel, and Model tiers and including the HTTP request:
+
 ![Add Need To Cart](add_need_to_cart.png)
 
 From the donor’s perspective, this interaction is nearly instantaneous. They click “Add to cart,” see the cart badge increment in the navbar, and receive visual confirmation that their action succeeded, while the actual persistence and domain logic remains on the server.
