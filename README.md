@@ -26,7 +26,10 @@ An online U-Fund system built in Java **24** and Angular
 4. Open in your browser `http://localhost:4200/`
 
 ## Known bugs and disclaimers
-(It may be the case that your implementation is not perfect.)
+- Angular services point to `http://localhost:8080` (see `ufund-ui/src/app/services/*`), so the browser must run on the same machine as the API unless you update the URLs and rebuild.
+- API CORS currently allows only `http://localhost:4200` and `http://localhost:4000` (see `ufund-api/src/main/java/com/ufund/api/ufundapi/WebConfig.java`); other origins will be blocked.
+- Persistence is JSON-file based under `ufund-api/data`; concurrent writes are not guarded and data can be reset by replacing those files, so treat this as demo storage only.
+- No authentication/authorization is enforced; keep deployments on trusted networks only.
 
 Document any known bug or nuisance.
 If any shortcomings, make clear what these are and where they are located.
