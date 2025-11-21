@@ -1,5 +1,4 @@
 # U-Fund:  Charitable Crowdfunding Platform
-# Modify this document to expand any and all sections that are applicable for a better understanding from your users/testers/collaborators (remove this comment and other instructions areas for your FINAL release)
 
 An online U-Fund system built in Java **24** and Angular
   
@@ -64,12 +63,16 @@ To run tests on all the tiers in isolation do this:
 3. The generated PDF will be in `PROJECT_DOCS_HOME/` directory
 
 
-## How to setup/run/test program 
-1. Tester, first obtain the Acceptance Test plan
-2. IP address of target machine running the app
-3. Execute ________
-4. ...
-5. ...
+## How to setup/run/test program
+1. Get the latest Acceptance Test Plan from `etc/2251-swen-261-03-chroma.xlsx`.
+2. Identify the IP/hostname of the machine that will host the app (API on port 8080, UI on port 4200 must be reachable).
+3. Start the API on that machine: `cd ufund-api && mvn clean compile exec:java`.
+4. Start the Angular UI in another shell: `cd ufund-ui && npm install && ng serve --host 0.0.0.0 --port 4200`.
+5. Verify connectivity from the tester machine:
+   - `curl http://<host>:8080/needs` should return JSON.
+   - Open `http://<host>:4200/` in a browser; the UI home page should load.
+6. Execute every scenario in the Acceptance Test Plan using `<host>` instead of `localhost`, recording pass/fail notes in the plan.
+
 
 ## License
 
