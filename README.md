@@ -1,3 +1,5 @@
+<p><img src="docs/portfolio-banner.svg" width="100%" alt="Chroma — project notes in Ethan Chang's portfolio visual style"></p>
+
 # Chroma
 **Charitable crowdfunding · Angular + Spring Boot · Team project**
 
